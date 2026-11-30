@@ -12,6 +12,58 @@ import { recordLevel2Mission } from '@/lib/level2Progress';
 const SPEED_X = 16.5;
 const SPEED_Y = 13.0;
 
+function lerpVal(a, b, t) {
+  const clamped = Math.max(0, Math.min(1, t));
+  return a + (b - a) * clamped;
+}
+
+// Batas garis ngarep wit gedhe sing ambruk (diagonal kiwa-ndhuwur menyang tengen-ngisor)
+// supaya karakter ora bisa mlaku nglumpati gambar wit sadurunge ditebang 100%.
+function getUncutTreeMinY(x) {
+  const pts = [
+    [18, 76.0],
+    [26, 64.5],
+    [42, 63.5],
+    [52, 64.5],
+    [56, 67.5],
+    [61, 73.0],
+    [64, 77.5],
+  ];
+  if (x <= pts[0][0]) return pts[0][1];
+  if (x >= pts[pts.length - 1][0]) return pts[pts.length - 1][1];
+  for (let i = 0; i < pts.length - 1; i++) {
+    const [x0, y0] = pts[i];
+    const [x1, y1] = pts[i + 1];
+    if (x >= x0 && x <= x1) {
+      return lerpVal(y0, y1, (x - x0) / (x1 - x0));
+    }
+  }
+  return 65.0;
+}
+
+// Koridor dalan lemah sing kabukak ing tengah wit sawise ditebang 100%
+function getCutCorridorBoundsX(y) {
+  const pts = [
+    [36.5, 64.0, 68.2],
+    [44.0, 61.5, 65.2],
+    [51.0, 60.5, 62.4],
+    [56.5, 59.0, 61.5],
+    [60.5, 54.5, 62.0],
+    [65.0, 39.0, 64.0],
+  ];
+  if (y <= pts[0][0]) return [pts[0][1], pts[0][2]];
+  if (y >= pts[pts.length - 1][0]) return [pts[pts.length - 1][1], pts[pts.length - 1][2]];
+  for (let i = 0; i < pts.length - 1; i++) {
+    const [y0, l0, r0] = pts[i];
+    const [y1, l1, r1] = pts[i + 1];
+    if (y >= y0 && y <= y1) {
+      const t = (y - y0) / (y1 - y0);
+      return [lerpVal(l0, l1, t), lerpVal(r0, r1, t)];
+    }
+  }
+  return [44.0, 63.5];
+}
+
 export default function Level2AlasKapakPage() {
   const router = useRouter();
   const supabase = createClient();
@@ -19,6 +71,7 @@ export default function Level2AlasKapakPage() {
   const walkStopTimerRef = useRef(null);
   const audioCtxRef = useRef(null);
   const doneRef = useRef(false);
+  const lastBlockToastRef = useRef(0);
 
   const [loading, setLoading] = useState(true);
   const [charPos, setCharPos] = useState({ x: 22, y: 84 });
@@ -111,37 +164,71 @@ export default function Level2AlasKapakPage() {
     return () => clearTimeout(t);
   }, [toast]);
 
-  const isNearTree = (pos) => pos.x >= 40 && pos.x <= 78 && pos.y >= 48 && pos.y <= 80;
+  const isNearTree = (pos) => pos.x >= 39 && pos.x <= 63 && pos.y >= 61 && pos.y <= 76;
 
   const moveCharacter = useCallback(
     (dx, dy) => {
       if (doneRef.current) return;
-
-      if (dx < -0.02) setFacingLeft(true);
-      else if (dx > 0.02) setFacingLeft(false);
 
       setIsWalking(true);
       if (walkStopTimerRef.current) clearTimeout(walkStopTimerRef.current);
       walkStopTimerRef.current = setTimeout(() => setIsWalking(false), 180);
 
       const prev = charPosRef.current;
-      const minY = treeClearedRef.current ? 36.5 : 54;
-      const maxX = treeClearedRef.current ? 97 : 86;
-      const nx = Math.max(10, Math.min(maxX, prev.x + dx));
-      const ny = Math.max(minY, Math.min(93, prev.y + dy));
+      let nx = prev.x + dx;
+      let ny = prev.y + dy;
+
+      if (!treeClearedRef.current) {
+        // Sadurunge 100%, karakter ora oleh ngliwati gambar wit ambruk (wit dadi halangan)
+        nx = Math.max(18, Math.min(64, nx));
+        const barrierY = getUncutTreeMinY(nx);
+        if (dy < -0.04 && ny < barrierY - 0.05) {
+          const nowMs = Date.now();
+          if (nowMs - lastBlockToastRef.current > 3200) {
+            lastBlockToastRef.current = nowMs;
+            setToast({
+              text: hasAxeRef.current
+                ? '🪵 Wit gedhe ngalangi dalan! Tebang wit nganti 100% dhisik!'
+                : '🪵 Wit gedhe ngalangi dalan! Jupuk kapak ing lemah dhisik!',
+              type: 'info',
+            });
+          }
+        }
+        ny = Math.max(barrierY, Math.min(93, ny));
+      } else {
+        // Sawise 100%, dalan tengah wit kabukak; bagean wit kiwa & tengen tetep dadi wates
+        if (prev.y >= 65.0 && prev.x < 39.0) {
+          nx = Math.max(18, Math.min(64, nx));
+          const leftTrunkBarrierY = getUncutTreeMinY(nx);
+          ny = Math.max(leftTrunkBarrierY, Math.min(93, ny));
+        } else {
+          ny = Math.max(36.5, Math.min(93, ny));
+          if (ny < 65.0) {
+            const [minCorridorX, maxCorridorX] = getCutCorridorBoundsX(ny);
+            nx = Math.max(minCorridorX, Math.min(maxCorridorX, nx));
+          } else {
+            nx = Math.max(18, Math.min(64, nx));
+          }
+        }
+      }
+
+      const actualDx = nx - prev.x;
+      if (actualDx < -0.02 || dx < -0.04) setFacingLeft(true);
+      else if (actualDx > 0.02 || dx > 0.04) setFacingLeft(false);
+
       const nextPos = { x: nx, y: ny };
       charPosRef.current = nextPos;
       setCharPos(nextPos);
 
-      if (!hasAxeRef.current && nx >= 37 && nx <= 52 && ny >= 66 && ny <= 88) {
+      if (!hasAxeRef.current && nx >= 37 && nx <= 54 && ny >= 68 && ny <= 89) {
         hasAxeRef.current = true;
         setHasAxe(true);
         playSound('pickup');
         setToast({ text: '🪓 Kapak dijupuk! Maju menyang ngarep wit gedhe!', type: 'success' });
       }
 
-      // Sawise wit ditebang, mlaku nganti mentok pucuk dalan alas / pinggir layar sadurunge pindah!
-      if (treeClearedRef.current && !doneRef.current && (ny <= 38.5 || nx >= 95.5)) {
+      // Sawise wit ditebang 100%, mlaku ngliwati tengah wit nganti mentok pucuk dalan alas sadurunge pindah!
+      if (treeClearedRef.current && !doneRef.current && ny <= 37.5) {
         doneRef.current = true;
         analogRef.current = { x: 0, y: 0, active: false };
         setIsWalking(false);
@@ -250,11 +337,13 @@ export default function Level2AlasKapakPage() {
     );
   }
 
-  const bgSrc = hasAxe
+  const bgSrc = treeCleared
+    ? '/assets/level2/screen_alas_pohon_terbelah.jpg'
+    : hasAxe
     ? '/assets/level2/screen_alas_tanpa_cewe_kosong.jpg'
     : '/assets/level2/screen_alas_tanpa_cewe_kapak.jpg';
   const nearTree = isNearTree(charPos);
-  const depthScale = Math.max(0.46, Math.min(1.03, 0.46 + ((charPos.y - 36.5) / 52) * 0.57));
+  const depthScale = Math.max(0.38, Math.min(1.03, 0.38 + ((charPos.y - 36.5) / 52) * 0.65));
 
   return (
     <div className="relative w-screen h-screen bg-[#020705] text-stone-100 flex flex-col items-center justify-center overflow-hidden select-none font-sans">
@@ -348,7 +437,7 @@ export default function Level2AlasKapakPage() {
 
         {hasAxe && !treeCleared && (
           <div
-            className={`absolute left-[42%] top-[48%] w-[32%] h-[24%] rounded-3xl z-[15] pointer-events-none transition-all ${
+            className={`absolute left-[47%] top-[41%] w-[19%] h-[20%] rounded-3xl z-[15] pointer-events-none transition-all ${
               nearTree
                 ? 'border-2 border-emerald-400/80 bg-emerald-400/10'
                 : 'border border-dashed border-yellow-400/40 bg-yellow-400/5'
@@ -427,6 +516,14 @@ export default function Level2AlasKapakPage() {
             analogRef.current = v;
           }}
         />
+
+        {/* Preload kabeh tahapan background supaya pergantian 0% -> kapak -> 100% instan tanpa kedhip */}
+        <div className="hidden" aria-hidden="true">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/assets/level2/screen_alas_tanpa_cewe_kosong.jpg" alt="" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/assets/level2/screen_alas_pohon_terbelah.jpg" alt="" />
+        </div>
       </div>
 
       {toast && (
