@@ -1,5 +1,5 @@
 /**
- * Dialog data for the 3 quest stages of Haroku Adventure (in Javanese)
+ * Dialog data for the 3 quest stages of Naroku Adventure (in Javanese)
  */
 export const stageDialogs = {
   1: {

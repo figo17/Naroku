@@ -82,7 +82,7 @@ export default function GuruLayout({ children }) {
       <div className="md:hidden flex items-center justify-between p-4 bg-amber-950 border-b border-amber-800">
         <div className="flex items-center space-x-2">
           <span className="text-2xl">⚔️</span>
-          <span className="font-serif font-bold text-lg text-yellow-500 tracking-wider">HAROKU GURU</span>
+          <span className="font-serif font-bold text-lg text-yellow-500 tracking-wider">NAROKU GURU</span>
         </div>
         <button
           onClick={() => setSidebarOpen(!sidebarOpen)}
@@ -104,7 +104,7 @@ export default function GuruLayout({ children }) {
             <div className="flex items-center space-x-3">
               <span className="text-3xl">📜</span>
               <div>
-                <h1 className="font-serif font-black text-xl text-yellow-500 tracking-wider">HAROKU</h1>
+                <h1 className="font-serif font-black text-xl text-yellow-500 tracking-wider">NAROKU</h1>
                 <p className="text-xs text-amber-300/80 font-mono tracking-widest uppercase">Portal Guru</p>
               </div>
             </div>
@@ -167,7 +167,7 @@ export default function GuruLayout({ children }) {
             <h2 className="text-lg font-serif font-bold text-amber-200">
               Wilujeng Sumping, {profile?.nama_lengkap || "Guru"}
             </h2>
-            <p className="text-xs text-stone-400">Selamat datang di Panel Manajemen Pembelajaran Haroku</p>
+            <p className="text-xs text-stone-400">Selamat datang di Panel Manajemen Pembelajaran Naroku</p>
           </div>
           <div className="flex items-center space-x-4">
             <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-950 text-emerald-400 border border-emerald-800">

@@ -1,5 +1,5 @@
 export const metadata = {
-  title: 'Haroku Adventure - Petualangan 2D Dewi Kilisuci',
+  title: 'Naroku Adventure - Petualangan 2D Dewi Kilisuci',
   description: 'Media pembelajaran interaktif cerita rakyat Mula Bukan Grojogan Rara Kuning berbasis 2D Top-Down RPG Grid',
 };
 

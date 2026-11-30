@@ -183,7 +183,7 @@ export default function CpTpPage() {
 
       {/* FOOTER */}
       <footer className="relative z-10 w-full py-2.5 text-center text-[11px] text-emerald-400/60 bg-[#03150c]/80 border-t border-emerald-950">
-        Haroku Adventure • Pasinaon Basa Jawa Legenda Mula Bukan Grojogan Rara Kuning
+        Naroku Adventure • Pasinaon Basa Jawa Legenda Mula Bukan Grojogan Rara Kuning
       </footer>
     </div>
   );

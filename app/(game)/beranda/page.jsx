@@ -117,7 +117,7 @@ export default function StudentHomePage() {
                 👤 {studentProfile.nama_lengkap}
               </span>
               <span className="text-[10px] text-emerald-300">
-                {studentProfile.nomor_induk ? `NIS: ${studentProfile.nomor_induk}` : 'Murid Haroku'}
+                {studentProfile.nomor_induk ? `NIS: ${studentProfile.nomor_induk}` : 'Murid Naroku'}
               </span>
             </div>
           )}
@@ -197,7 +197,7 @@ export default function StudentHomePage() {
 
       {/* FOOTER */}
       <footer className="relative z-10 w-full py-2 text-center text-[11px] text-emerald-400/70 bg-[#03150c]/85 border-t border-emerald-950">
-        Haroku Adventure • Media Pasinaon Basa Jawa Legenda Grojogan Rara Kuning
+        Naroku Adventure • Media Pasinaon Basa Jawa Legenda Grojogan Rara Kuning
       </footer>
     </div>
   );

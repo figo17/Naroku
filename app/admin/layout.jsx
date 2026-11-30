@@ -79,7 +79,7 @@ export default function AdminLayout({ children }) {
             <span className="text-2xl">👑</span>
             <div>
               <h2 className="font-extrabold text-amber-100 text-lg tracking-wide leading-tight">
-                Haroku Admin
+                Naroku Admin
               </h2>
               <p className="text-xs text-yellow-500/80 uppercase font-semibold">
                 Kraton Control
@@ -111,7 +111,7 @@ export default function AdminLayout({ children }) {
 
         {/* Footer Sidebar / App Info */}
         <div className="p-4 border-t border-amber-900/40 text-xs text-stone-400">
-          Haroku Adventure v1.0
+          Naroku Adventure v1.0
         </div>
       </aside>
 

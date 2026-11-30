@@ -116,7 +116,7 @@ export default function RekapLevel3Page() {
     const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
     const link = document.createElement("a");
     link.href = url;
-    link.download = `Rekap_Level3_Lengkap_Haroku_${new Date().toISOString().slice(0, 10)}.csv`;
+    link.download = `Rekap_Level3_Lengkap_Naroku_${new Date().toISOString().slice(0, 10)}.csv`;
     link.click();
     URL.revokeObjectURL(url);
   };

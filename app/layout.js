@@ -12,7 +12,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata = {
-  title: "Haroku Adventure - Game Edukasi Bahasa Jawa",
+  title: "Naroku Adventure - Game Edukasi Bahasa Jawa",
   description: "Media pembelajaran interaktif bahasa Jawa berbasis cerita rakyat Grojogan Rara Kuning",
 };
 

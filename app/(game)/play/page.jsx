@@ -326,7 +326,7 @@ function PlayPageContent() {
     return (
       <div className="w-full h-full flex flex-col items-center justify-center bg-stone-950 text-amber-200 gap-3">
         <div className="text-4xl animate-spin">⏳</div>
-        <div className="font-serif text-lg">Nyiapake Jagad Haroku Adventure...</div>
+        <div className="font-serif text-lg">Nyiapake Jagad Naroku Adventure...</div>
       </div>
     );
   }
@@ -403,7 +403,7 @@ export default function PlayPage() {
     <Suspense
       fallback={
         <div className="w-screen h-screen bg-[#061e12] flex items-center justify-center text-yellow-300 font-bold">
-          Memuat Petualangan Haroku...
+          Memuat Petualangan Naroku...
         </div>
       }
     >

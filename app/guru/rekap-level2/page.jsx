@@ -136,7 +136,7 @@ export default function RekapLevel2Page() {
       [headers.join(","), ...rows.map((r) => r.join(","))].join("\n");
     const link = document.createElement("a");
     link.setAttribute("href", encodeURI(csv));
-    link.setAttribute("download", `Rekap_Level2_Haroku_${new Date().toISOString().slice(0, 10)}.csv`);
+    link.setAttribute("download", `Rekap_Level2_Naroku_${new Date().toISOString().slice(0, 10)}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);

@@ -271,7 +271,7 @@ export default function GuruKelasPage() {
                 </label>
                 <textarea
                   rows={3}
-                  placeholder="Contoh: Kelas pembelajaran cerita rakyat Haroku Dewi Kilisuci tahun ajaran 2026/2027"
+                  placeholder="Contoh: Kelas pembelajaran cerita rakyat Naroku Dewi Kilisuci tahun ajaran 2026/2027"
                   value={deskripsi}
                   onChange={(e) => setDeskripsi(e.target.value)}
                   className="w-full px-3 py-2 bg-stone-950 border border-stone-700 rounded-lg text-sm text-stone-100 focus:outline-none focus:border-amber-500"

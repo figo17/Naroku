@@ -1,5 +1,5 @@
 /**
- * Glossary of Javanese terms ("Pamilihe Tembung") for Haroku Adventure
+ * Glossary of Javanese terms ("Pamilihe Tembung") for Naroku Adventure
  */
 export const glossaryData = [
   {

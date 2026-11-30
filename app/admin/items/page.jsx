@@ -175,7 +175,7 @@ export default function AdminItemsPage() {
             <span>🎒</span> Master Data Barang (Items)
           </h1>
           <p className="text-xs text-stone-400 mt-1">
-            Nata sedaya data pusaka, piranti, lan barang inventaris murid ing njero game Haroku.
+            Nata sedaya data pusaka, piranti, lan barang inventaris murid ing njero game Naroku.
           </p>
         </div>
 

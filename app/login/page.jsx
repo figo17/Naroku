@@ -124,7 +124,7 @@ function LoginForm() {
             </span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-amber-100 tracking-wide drop-shadow-md">
-            Haroku Adventure
+            Naroku Adventure
           </h1>
           <p className="text-xs text-stone-300 mt-1 italic font-serif">
             &quot;Mula Bukan Grojogan Rara Kuning&quot;

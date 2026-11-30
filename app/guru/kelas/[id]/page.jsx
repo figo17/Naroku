@@ -191,7 +191,7 @@ export default function GuruKelasDetailPage({ params }) {
     const encodedUri = encodeURI(csvContent);
     const link = document.createElement("a");
     link.setAttribute("href", encodedUri);
-    const fileName = `Rekap_Kelas_${(classData?.nama_kelas || "Haroku").replace(/\s+/g, "_")}_${new Date().toISOString().slice(0, 10)}.csv`;
+    const fileName = `Rekap_Kelas_${(classData?.nama_kelas || "Naroku").replace(/\s+/g, "_")}_${new Date().toISOString().slice(0, 10)}.csv`;
     link.setAttribute("download", fileName);
     document.body.appendChild(link);
     link.click();
@@ -291,7 +291,7 @@ export default function GuruKelasDetailPage({ params }) {
           <div className="py-12 text-center bg-stone-900/60 rounded-xl border border-stone-800 space-y-2">
             <p className="text-stone-300 font-medium">Belum ada murid yang bergabung.</p>
             <p className="text-xs text-stone-500 max-w-sm mx-auto">
-              Bagikan kode kelas <strong className="text-yellow-400 font-mono">{classData.class_code}</strong> ke murid Anda saat mereka login ke Haroku Adventure.
+              Bagikan kode kelas <strong className="text-yellow-400 font-mono">{classData.class_code}</strong> ke murid Anda saat mereka login ke Naroku Adventure.
             </p>
           </div>
         ) : (

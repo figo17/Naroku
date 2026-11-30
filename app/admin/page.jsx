@@ -114,7 +114,7 @@ export default async function AdminDashboardPage() {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <h1 className="text-2xl font-black text-amber-100 flex items-center gap-3">
-              <span>Sugeng Rawuh ing Kraton Admin Haroku!</span> 🪓
+              <span>Sugeng Rawuh ing Kraton Admin Naroku!</span> 🪓
             </h1>
             <p className="text-stone-300 text-sm mt-1 max-w-2xl leading-relaxed">
               Panel administrasi kagem nata sedaya data pangguna, kelas pasinaon, bank pitakon
