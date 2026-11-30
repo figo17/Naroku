@@ -109,7 +109,7 @@ export default function StudentProfilePage() {
         {/* Navigation Bar */}
         <div className="flex items-center justify-between border-b border-amber-800/40 pb-4">
           <Link
-            href="/play"
+            href="/peta"
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-900/60 hover:bg-amber-800 text-amber-200 text-xs font-bold border border-amber-600/40 transition-all"
           >
             ← Bali menyang Game

@@ -58,7 +58,7 @@ export default function CpTpPage() {
           <span>›</span>
           <Link href="/peta" className="hover:text-yellow-400 transition-colors">Peta Petualangan</Link>
           <span>›</span>
-          <Link href="/play" className="hover:text-yellow-400 transition-colors">Ngulandara</Link>
+          <Link href="/peta" className="hover:text-yellow-400 transition-colors">Ngulandara</Link>
           <span>›</span>
           <span className="hover:text-yellow-400 transition-colors cursor-pointer">Jurnal</span>
           <span>›</span>

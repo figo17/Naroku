@@ -50,8 +50,15 @@ export async function middleware(request) {
     if (level === '1') {
       url.pathname = '/level1';
       url.search = '';
+    } else if (level === '2') {
+      url.pathname = '/level2';
+      url.search = '';
+    } else if (level === '3') {
+      url.pathname = '/level3';
+      url.search = '';
     } else if (level) {
-      url.pathname = '/play';
+      url.pathname = '/peta';
+      url.search = '';
     } else {
       url.pathname = '/beranda';
       url.search = '';
@@ -62,7 +69,6 @@ export async function middleware(request) {
   const isProtectedPath =
     pathname.startsWith('/admin') ||
     pathname.startsWith('/guru') ||
-    pathname.startsWith('/play') ||
     pathname.startsWith('/peta') ||
     pathname.startsWith('/level1') ||
     pathname.startsWith('/profile') ||
@@ -130,9 +136,8 @@ export async function middleware(request) {
     return supabaseResponse;
   }
 
-  // 8. Protect murid routes (/play, /peta, /level1, /profile, /beranda)
+  // 8. Protect murid routes (/peta, /level1, /profile, /beranda)
   if (
-    pathname.startsWith('/play') ||
     pathname.startsWith('/peta') ||
     pathname.startsWith('/level1') ||
     pathname.startsWith('/profile')

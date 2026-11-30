@@ -98,7 +98,7 @@ export default function StudentHomePage() {
             Peta Petualangan
           </Link>
           <span>›</span>
-          <Link href="/play" className="hover:text-yellow-400 transition-colors">
+          <Link href="/peta" className="hover:text-yellow-400 transition-colors">
             Ngulandara
           </Link>
           <span>›</span>

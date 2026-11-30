@@ -11,8 +11,12 @@ function JoinClassContent() {
     const level = searchParams?.get('level');
     if (level === '1') {
       router.replace('/level1');
+    } else if (level === '2') {
+      router.replace('/level2');
+    } else if (level === '3') {
+      router.replace('/level3');
     } else if (level) {
-      router.replace(`/play?level=${level}`);
+      router.replace('/peta');
     } else {
       router.replace('/beranda');
     }
