@@ -70,6 +70,7 @@ export default function Level2OrientasiPerawatanPage() {
   // Feedback & Completion
   const [feedback, setFeedback] = useState(null);
   const [isSaving, setIsSaving] = useState(false);
+  const [isLocked, setIsLocked] = useState(false);
   const [showSuccessModal, setShowSuccessModal] = useState(false);
   const [showHelpModal, setShowHelpModal] = useState(false);
   const [showStoryModal, setShowStoryModal] = useState(false);
@@ -108,12 +109,14 @@ export default function Level2OrientasiPerawatanPage() {
           .maybeSingle();
 
         if (savedData) {
+          const rk = savedData.rara_kuning_treatments || [];
+          const rr = savedData.rara_runting_treatments || [];
           setAppliedTreatments({
-            rara_kuning: savedData.rara_kuning_treatments || [],
-            rara_runting: savedData.rara_runting_treatments || [],
+            rara_kuning: rk,
+            rara_runting: rr,
           });
-          if (savedData.is_completed) {
-            // Already completed
+          if (savedData.is_completed || rk.length + rr.length === 4) {
+            setIsLocked(true);
           }
         }
       } catch (err) {
@@ -151,6 +154,13 @@ export default function Level2OrientasiPerawatanPage() {
 
   // 3. Item Selection & Drag Handlers
   const handleItemStart = (itemId, clientX, clientY) => {
+    if (isLocked) {
+      setFeedback({
+        type: 'info',
+        text: '🔒 Misi perawatan wis rampung lan dikunci. Klik "✏️ Edit / Baleni" yen arep ngowahi.',
+      });
+      return;
+    }
     setActiveItem(itemId);
     setIsDragging(true);
     updatePointer(clientX, clientY);
@@ -174,6 +184,15 @@ export default function Level2OrientasiPerawatanPage() {
   // 4. Apply Item to Target (Princess)
   const applyItemToTarget = async (targetPrincess) => {
     if (!activeItem) return;
+    if (isLocked) {
+      setFeedback({
+        type: 'info',
+        text: '🔒 Misi perawatan wis rampung lan dikunci. Klik "✏️ Edit / Baleni" yen arep ngowahi.',
+      });
+      setActiveItem(null);
+      setIsDragging(false);
+      return;
+    }
 
     const itemData = treatmentItems.find((it) => it.id === activeItem);
     if (!itemData) return;
@@ -212,6 +231,7 @@ export default function Level2OrientasiPerawatanPage() {
         setActiveItem(null);
         setIsDragging(false);
         setHoveredTarget(null);
+        setIsLocked(true);
         await saveCompletion(updated, true);
         router.push('/level2/orientasi/hasil');
         return;
@@ -281,11 +301,12 @@ export default function Level2OrientasiPerawatanPage() {
     }
   };
 
-  // Reset Perawatan
+  // Reset / Edit Perawatan
   const handleReset = () => {
+    setIsLocked(false);
     setAppliedTreatments({ rara_kuning: [], rara_runting: [] });
     setActiveItem(null);
-    setFeedback({ type: 'info', text: 'Pilihan perawatan direset. Mangga wiwiti maneh!' });
+    setFeedback({ type: 'info', text: 'Pilihan perawatan dibukak maneh. Mangga pilih bahan perawatan!' });
   };
 
   const totalCompleted = appliedTreatments.rara_kuning.length + appliedTreatments.rara_runting.length;
@@ -335,7 +356,7 @@ export default function Level2OrientasiPerawatanPage() {
            ======================================================== */}
         {/* Logo -> Beranda */}
         <Link
-          href="/"
+          href="/beranda"
           title="Legenda Rara Kuning"
           className="absolute left-[2.5%] top-[1.5%] w-[18%] h-[8%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30"
         />
@@ -582,7 +603,7 @@ export default function Level2OrientasiPerawatanPage() {
           </div>
         )}
 
-        {/* Floating Reset Button */}
+        {/* Floating Controls (Kiri Bawah) */}
         <div className="absolute bottom-2.5 left-4 z-30 flex items-center gap-2">
           <Link
             href="/level2"
@@ -590,14 +611,36 @@ export default function Level2OrientasiPerawatanPage() {
           >
             <span>⬅</span> Adegan 2
           </Link>
-          <button
-            type="button"
-            onClick={handleReset}
-            className="flex items-center gap-1 px-3 py-1.5 rounded-full bg-black/75 hover:bg-black/90 border border-stone-600 hover:border-yellow-500/60 text-stone-300 hover:text-yellow-300 text-[11px] font-bold backdrop-blur-md shadow-md active:scale-95 transition-all"
-            title="Reset Pilihan Perawatan"
-          >
-            <span>🔄</span> Reset
-          </button>
+          {isLocked ? (
+            <>
+              <span className="px-2.5 py-1 rounded-full bg-emerald-950/90 border border-emerald-400/80 text-emerald-200 text-[11px] font-bold shadow">
+                🔒 Misi Rampung
+              </span>
+              <button
+                type="button"
+                onClick={handleReset}
+                className="flex items-center gap-1 px-3 py-1.5 rounded-full bg-amber-500 hover:bg-amber-400 text-stone-950 text-[11px] font-black shadow-md active:scale-95 transition-all cursor-pointer"
+                title="Owahi utawa Baleni Pilihan Perawatan"
+              >
+                <span>✏️</span> Edit / Baleni
+              </button>
+              <Link
+                href="/level2/orientasi/hasil"
+                className="flex items-center gap-1 px-3 py-1.5 rounded-full bg-gradient-to-r from-yellow-400 to-amber-500 text-stone-950 text-[11px] font-black shadow-md"
+              >
+                Banjur ➜
+              </Link>
+            </>
+          ) : (
+            <button
+              type="button"
+              onClick={handleReset}
+              className="flex items-center gap-1 px-3 py-1.5 rounded-full bg-black/75 hover:bg-black/90 border border-stone-600 hover:border-yellow-500/60 text-stone-300 hover:text-yellow-300 text-[11px] font-bold backdrop-blur-md shadow-md active:scale-95 transition-all cursor-pointer"
+              title="Reset Pilihan Perawatan"
+            >
+              <span>🔄</span> Reset
+            </button>
+          )}
         </div>
 
       </div>

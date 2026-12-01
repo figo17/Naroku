@@ -3,8 +3,11 @@
 import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import { useStudentProgress } from '@/lib/studentProgress';
+import LockedSceneAlert from '@/components/game/LockedSceneAlert';
 
 export default function CpTpPage() {
+  const { navigateGuarded, lockAlert, clearLockAlert } = useStudentProgress();
   return (
     <div className="relative w-full min-h-screen bg-[#061e12] text-stone-100 flex flex-col font-sans select-none overflow-x-hidden">
       {/* Background Graphic / Ambient Elements */}
@@ -56,15 +59,35 @@ export default function CpTpPage() {
           <span>›</span>
           <span className="text-yellow-400 font-bold border-b border-yellow-400 pb-0.5">CP/TP</span>
           <span>›</span>
+          <Link href="/level1" className="hover:text-yellow-400 transition-colors">Tokoh</Link>
+          <span>›</span>
           <Link href="/peta" className="hover:text-yellow-400 transition-colors">Peta Petualangan</Link>
           <span>›</span>
           <Link href="/peta" className="hover:text-yellow-400 transition-colors">Ngulandara</Link>
           <span>›</span>
-          <span className="hover:text-yellow-400 transition-colors cursor-pointer">Jurnal</span>
+          <button
+            type="button"
+            onClick={() => navigateGuarded('/level3/simpanan')}
+            className="hover:text-yellow-400 transition-colors cursor-pointer"
+          >
+            Jurnal
+          </button>
           <span>›</span>
-          <span className="hover:text-yellow-400 transition-colors cursor-pointer">Grojogan</span>
+          <button
+            type="button"
+            onClick={() => navigateGuarded('/level2/grojogan')}
+            className="hover:text-yellow-400 transition-colors cursor-pointer"
+          >
+            Grojogan
+          </button>
           <span>›</span>
-          <span className="hover:text-yellow-400 transition-colors cursor-pointer">Evaluasi</span>
+          <button
+            type="button"
+            onClick={() => navigateGuarded('/level3/piyeulan')}
+            className="hover:text-yellow-400 transition-colors cursor-pointer"
+          >
+            Evaluasi
+          </button>
         </nav>
 
         {/* Audio Speaker Icon Button */}
@@ -185,6 +208,8 @@ export default function CpTpPage() {
       <footer className="relative z-10 w-full py-2.5 text-center text-[11px] text-emerald-400/60 bg-[#03150c]/80 border-t border-emerald-950">
         Naroku Adventure • Pasinaon Basa Jawa Legenda Mula Bukan Grojogan Rara Kuning
       </footer>
+
+      <LockedSceneAlert alert={lockAlert} onClose={clearLockAlert} />
     </div>
   );
 }

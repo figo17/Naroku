@@ -5,7 +5,8 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
-import { recordLevel2Mission } from '@/lib/level2Progress';
+import { recordLevel2Mission, hasCompletedLevel2Mission } from '@/lib/level2Progress';
+import MissionCompletedBanner from '@/components/game/MissionCompletedBanner';
 
 export default function Level2NgunjukJamuPage() {
   const router = useRouter();
@@ -17,13 +18,19 @@ export default function Level2NgunjukJamuPage() {
   const [showStoryModal, setShowStoryModal] = useState(false);
   const [showHelpModal, setShowHelpModal] = useState(false);
   const navLockRef = useRef(false);
+  const [missionCompleted, setMissionCompleted] = useState(false);
+  const [isReplaying, setIsReplaying] = useState(false);
 
   useEffect(() => {
     router.prefetch('/level2/gladhen-jamu');
     supabase.auth
       .getUser()
-      .then(({ data: { user } }) => {
+      .then(async ({ data: { user } }) => {
         if (!user) router.push('/login?role=murid');
+        else {
+          const done = await hasCompletedLevel2Mission(supabase, 'ngunjuk');
+          setMissionCompleted(done);
+        }
       })
       .finally(() => setLoading(false));
   }, [router, supabase]);
@@ -235,6 +242,13 @@ export default function Level2NgunjukJamuPage() {
           </div>
         </div>
       )}
+      <MissionCompletedBanner
+        isCompleted={missionCompleted}
+        isReplaying={isReplaying}
+        onReplay={() => setIsReplaying(true)}
+        nextHref="/level2/gladhen-jamu"
+        nextLabel="Gladhen Jamu"
+      />
     </div>
   );
 }

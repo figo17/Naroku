@@ -5,6 +5,8 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
+import { fetchStudentProgress, checkSceneAccess } from '@/lib/studentProgress';
+import LockedSceneAlert from '@/components/game/LockedSceneAlert';
 
 const PIWULANG_LIST = [
   {
@@ -63,6 +65,7 @@ export default function Level3PiwulangPage() {
   const [toast, setToast] = useState(null);
   const [showFinishModal, setShowFinishModal] = useState(false);
   const [showMisiModal, setShowMisiModal] = useState(false);
+  const [lockAlert, setLockAlert] = useState(null);
 
   useEffect(() => {
     router.prefetch('/pengembang');
@@ -71,6 +74,17 @@ export default function Level3PiwulangPage() {
 
     async function load() {
       try {
+        const prog = await fetchStudentProgress(supabase);
+        if (!prog.loggedIn) {
+          router.push('/login?role=murid');
+          return;
+        }
+        const access = checkSceneAccess('/level3/piwulang', prog);
+        if (!access.allowed) {
+          setLockAlert(access);
+          return;
+        }
+
         const {
           data: { user },
         } = await supabase.auth.getUser();
@@ -359,6 +373,12 @@ export default function Level3PiwulangPage() {
             </div>
           </div>
         </div>
+      )}
+      {lockAlert && (
+        <LockedSceneAlert
+          alert={lockAlert}
+          onClose={() => router.push('/peta')}
+        />
       )}
     </div>
   );

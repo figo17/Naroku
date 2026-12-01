@@ -4,6 +4,8 @@ import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
+import { useStudentProgress } from '@/lib/studentProgress';
+import LockedSceneAlert from '@/components/game/LockedSceneAlert';
 
 const MATERI_SLIDES = [
   {
@@ -55,6 +57,7 @@ const MATERI_SLIDES = [
 
 export default function MateriPage() {
   const router = useRouter();
+  const { navigateGuarded, lockAlert, clearLockAlert } = useStudentProgress();
   const [step, setStep] = useState(0);
 
   useEffect(() => {
@@ -140,20 +143,20 @@ export default function MateriPage() {
               <Link
                 href="/beranda"
                 title="Beranda"
-                className="absolute left-[5.5%] top-[1.5%] w-[18.5%] h-[9.5%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30"
+                className="absolute left-[6.0%] top-[1.2%] w-[17.5%] h-[9.5%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30"
               />
               {/* Menu -> Beranda */}
               <Link
                 href="/beranda"
                 title="Menu Beranda"
-                className="absolute left-[31.8%] top-[2.5%] w-[3.8%] h-[7.0%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30"
+                className="absolute left-[31.5%] top-[2.0%] w-[3.8%] h-[7.5%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30"
               />
               {/* Materi -> Slide 1 */}
               <button
                 type="button"
                 onClick={() => setStep(0)}
                 title="Materi"
-                className="absolute left-[36.8%] top-[2.5%] w-[4.2%] h-[7.0%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30"
+                className="absolute left-[36.6%] top-[2.0%] w-[4.2%] h-[7.5%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30"
               >
                 <span className="sr-only">Materi</span>
               </button>
@@ -161,23 +164,56 @@ export default function MateriPage() {
               <Link
                 href="/cptp"
                 title="CP/TP"
-                className="absolute left-[42.0%] top-[2.5%] w-[4.2%] h-[7.0%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30"
+                className="absolute left-[42.0%] top-[2.0%] w-[4.0%] h-[7.5%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30"
               />
-              {/* Tokoh -> Slide 4 */}
+              {/* Tokoh -> Level 1 */}
               <button
                 type="button"
-                onClick={() => setStep(3)}
-                title="Profil Tokoh Utama"
-                className="absolute left-[47.2%] top-[2.5%] w-[4.2%] h-[7.0%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30"
+                onClick={() => navigateGuarded('/level1')}
+                title="Tokoh – Level 1"
+                className="absolute left-[47.2%] top-[2.0%] w-[3.8%] h-[7.5%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30"
               >
                 <span className="sr-only">Tokoh</span>
               </button>
-              {/* Misi & Ngulandara -> Peta */}
+              {/* Misi -> Peta */}
               <Link
                 href="/peta"
-                title="Peta Petualangan"
-                className="absolute left-[52.4%] top-[2.5%] w-[10.5%] h-[7.0%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30"
+                title="Misi – Peta Petualangan"
+                className="absolute left-[52.0%] top-[2.0%] w-[3.2%] h-[7.5%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30"
               />
+              {/* Ngulandara -> Peta */}
+              <Link
+                href="/peta"
+                title="Ngulandara – Peta Petualangan"
+                className="absolute left-[56.4%] top-[2.0%] w-[6.4%] h-[7.5%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30"
+              />
+              {/* Jurnal -> Simpanan Jawaban */}
+              <button
+                type="button"
+                onClick={() => navigateGuarded('/level3/simpanan')}
+                title="Jurnal – Simpanan Jawaban"
+                className="absolute left-[63.8%] top-[2.0%] w-[4.0%] h-[7.5%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30"
+              >
+                <span className="sr-only">Jurnal</span>
+              </button>
+              {/* Grojogan -> Level 2 Grojogan */}
+              <button
+                type="button"
+                onClick={() => navigateGuarded('/level2/grojogan')}
+                title="Grojogan Rara Kuning"
+                className="absolute left-[68.8%] top-[2.0%] w-[5.4%] h-[7.5%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30"
+              >
+                <span className="sr-only">Grojogan</span>
+              </button>
+              {/* Evaluasi -> Level 3 Piyeulan */}
+              <button
+                type="button"
+                onClick={() => navigateGuarded('/level3/piyeulan')}
+                title="Evaluasi – Piyeulan"
+                className="absolute left-[75.2%] top-[2.0%] w-[5.0%] h-[7.5%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30"
+              >
+                <span className="sr-only">Evaluasi</span>
+              </button>
             </>
           )}
 
@@ -217,22 +253,79 @@ export default function MateriPage() {
               type="button"
               onClick={handleNext}
               title="Lanjut menyang Profil Pengembang"
-              className="absolute left-[79.59%] top-[18.78%] w-[10.74%] h-[7.11%] rounded-xl bg-transparent hover:bg-white/20 hover:ring-2 hover:ring-yellow-200 active:scale-95 transition-all cursor-pointer z-30"
+              className="absolute left-[79.4%] top-[18.4%] w-[11.2%] h-[8.0%] rounded-xl bg-transparent hover:bg-white/20 hover:ring-2 hover:ring-yellow-200 active:scale-95 transition-all cursor-pointer z-30"
             >
               <span className="sr-only">Wiwit</span>
             </button>
           )}
 
-          {/* Hitbox Tombol "⬅ Bali" pada Slide 5 (Profil Pengembang) */}
+          {/* Hitbox Navbar & Tombol "⬅ Bali" pada Slide 5 (Profil Pengembang 4:3) */}
           {current.hasBaliButton && (
-            <button
-              type="button"
-              onClick={() => router.push('/beranda')}
-              title="Bali menyang Beranda"
-              className="absolute left-[88.8%] top-[1.4%] w-[8.8%] h-[4.8%] rounded-full bg-transparent hover:bg-yellow-400/20 hover:ring-2 hover:ring-yellow-300 active:scale-95 transition-all cursor-pointer z-30"
-            >
-              <span className="sr-only">Bali</span>
-            </button>
+            <>
+              <Link
+                href="/beranda"
+                title="Beranda"
+                className="absolute left-[2.2%] top-[1.0%] w-[21.0%] h-[5.6%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30"
+              />
+              <Link
+                href="/beranda"
+                title="Menu Beranda"
+                className="absolute left-[26.4%] top-[1.6%] w-[4.2%] h-[4.4%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30"
+              />
+              <button
+                type="button"
+                onClick={() => setStep(0)}
+                title="Materi Slide 1"
+                className="absolute left-[31.8%] top-[1.6%] w-[4.6%] h-[4.4%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30"
+              />
+              <Link
+                href="/cptp"
+                title="CP/TP"
+                className="absolute left-[37.6%] top-[1.6%] w-[4.5%] h-[4.4%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30"
+              />
+              <button
+                type="button"
+                onClick={() => navigateGuarded('/level1')}
+                title="Tokoh – Level 1"
+                className="absolute left-[43.2%] top-[1.6%] w-[4.2%] h-[4.4%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30"
+              />
+              <Link
+                href="/peta"
+                title="Misi – Peta Petualangan"
+                className="absolute left-[48.6%] top-[1.6%] w-[3.6%] h-[4.4%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30"
+              />
+              <Link
+                href="/peta"
+                title="Ngulandara – Peta Petualangan"
+                className="absolute left-[53.0%] top-[1.6%] w-[7.2%] h-[4.4%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30"
+              />
+              <button
+                type="button"
+                onClick={() => navigateGuarded('/level3/simpanan')}
+                title="Jurnal – Simpanan Jawaban"
+                className="absolute left-[61.2%] top-[1.6%] w-[4.4%] h-[4.4%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30"
+              />
+              <button
+                type="button"
+                onClick={() => navigateGuarded('/level2/grojogan')}
+                title="Grojogan Rara Kuning"
+                className="absolute left-[66.8%] top-[1.6%] w-[6.0%] h-[4.4%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30"
+              />
+              <button
+                type="button"
+                onClick={() => navigateGuarded('/level3/piyeulan')}
+                title="Evaluasi – Piyeulan Level 3"
+                className="absolute left-[74.0%] top-[1.6%] w-[5.8%] h-[4.4%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30"
+              />
+              <button
+                type="button"
+                onClick={handleBack}
+                title="Bali menyang Slide Sadurunge"
+                className="absolute left-[89.0%] top-[1.4%] w-[8.6%] h-[4.8%] rounded-full bg-transparent hover:bg-yellow-400/20 hover:ring-2 hover:ring-yellow-300 active:scale-95 transition-all cursor-pointer z-30"
+              >
+                <span className="sr-only">Bali</span>
+              </button>
+            </>
           )}
         </div>
       </div>
@@ -295,6 +388,8 @@ export default function MateriPage() {
           <img key={sl.id} src={sl.src} alt="" />
         ))}
       </div>
+
+      <LockedSceneAlert alert={lockAlert} onClose={clearLockAlert} />
     </div>
   );
 }

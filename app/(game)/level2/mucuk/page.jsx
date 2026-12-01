@@ -7,7 +7,8 @@ import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import AnalogJoystick from '@/components/game/AnalogJoystick';
 import PixelRoroPair from '@/components/game/PixelRoroPair';
-import { recordLevel2Mission } from '@/lib/level2Progress';
+import { recordLevel2Mission, hasCompletedLevel2Mission } from '@/lib/level2Progress';
+import MissionCompletedBanner from '@/components/game/MissionCompletedBanner';
 
 const START_POS = { x: 18.5, y: 86.0 };
 const GATE_TARGET = { x: 70.3, y: 58.8 };
@@ -30,13 +31,19 @@ export default function Level2MucukPage() {
   const [facingLeft, setFacingLeft] = useState(false);
   const [isWalking, setIsWalking] = useState(false);
   const [showStoryModal, setShowStoryModal] = useState(false);
+  const [missionCompleted, setMissionCompleted] = useState(false);
+  const [isReplaying, setIsReplaying] = useState(false);
 
   useEffect(() => {
     router.prefetch('/level2/alas');
     supabase.auth
       .getUser()
-      .then(({ data: { user } }) => {
+      .then(async ({ data: { user } }) => {
         if (!user) router.push('/login?role=murid');
+        else {
+          const done = await hasCompletedLevel2Mission(supabase, 'mucuk');
+          setMissionCompleted(done);
+        }
       })
       .finally(() => setLoading(false));
   }, [router, supabase]);
@@ -319,6 +326,13 @@ export default function Level2MucukPage() {
           </div>
         </div>
       )}
+      <MissionCompletedBanner
+        isCompleted={missionCompleted}
+        isReplaying={isReplaying}
+        onReplay={() => setIsReplaying(true)}
+        nextHref="/level2/alas"
+        nextLabel="Alas Wilis"
+      />
     </div>
   );
 }

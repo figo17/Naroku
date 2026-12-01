@@ -3,10 +3,12 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import { useStudentProgress } from '@/lib/studentProgress';
+import LockedSceneAlert from '@/components/game/LockedSceneAlert';
 
 export default function GameMainMenu() {
   const [audioPlaying, setAudioPlaying] = useState(false);
-  const [hoveredButton, setHoveredButton] = useState(null);
+  const { navigateGuarded, lockAlert, clearLockAlert } = useStudentProgress();
 
   return (
     <div className="relative w-screen h-screen bg-[#020b06] text-stone-100 flex flex-col items-center justify-center overflow-hidden select-none font-sans">
@@ -27,23 +29,23 @@ export default function GameMainMenu() {
         />
 
         {/* ========================================================
-            TOP NAVBAR HITBOXES (Menimpa Navigasi Bawaan Gambar)
+            TOP NAVBAR HITBOXES (Exact 1024x410 Coordinates)
            ======================================================== */}
-        
         {/* Logo / Brand -> Home */}
         <Link
           href="/"
           title="Legenda Rara Kuning"
           aria-label="Home"
-          className="absolute left-[3.2%] top-[1.2%] w-[21%] h-[8%] rounded-md bg-transparent hover:bg-yellow-400/10 transition-all cursor-pointer z-30"
+          className="absolute left-[6.0%] top-[1.0%] w-[18.2%] h-[9.0%] rounded-md bg-transparent hover:bg-yellow-400/10 transition-all cursor-pointer z-30"
         />
 
-        {/* Menu -> Beranda */}
-        <Link
-          href="/beranda"
+        {/* Menu -> Beranda (terjaga login) */}
+        <button
+          type="button"
+          onClick={() => navigateGuarded('/beranda')}
           title="Menu Beranda"
           aria-label="Menu"
-          className="absolute left-[29.8%] top-[1.2%] w-[4%] h-[8%] rounded-md bg-transparent hover:bg-yellow-400/15 hover:ring-1 hover:ring-yellow-300/40 transition-all cursor-pointer z-30"
+          className="absolute left-[30.2%] top-[1.5%] w-[3.8%] h-[7.5%] rounded-md bg-transparent hover:bg-yellow-400/15 hover:ring-1 hover:ring-yellow-300/40 transition-all cursor-pointer z-30"
         />
 
         {/* Materi -> Modul Materi Crita Legenda */}
@@ -51,7 +53,7 @@ export default function GameMainMenu() {
           href="/materi"
           title="Materi Crita Legenda"
           aria-label="Materi"
-          className="absolute left-[34.3%] top-[1.2%] w-[4.6%] h-[8%] rounded-md bg-transparent hover:bg-yellow-400/15 hover:ring-1 hover:ring-yellow-300/40 transition-all cursor-pointer z-30"
+          className="absolute left-[35.4%] top-[1.5%] w-[4.2%] h-[7.5%] rounded-md bg-transparent hover:bg-yellow-400/15 hover:ring-1 hover:ring-yellow-300/40 transition-all cursor-pointer z-30"
         />
 
         {/* CP/TP -> Capaian lan Tujuan Pasinaon */}
@@ -59,31 +61,61 @@ export default function GameMainMenu() {
           href="/cptp"
           title="Capaian lan Tujuan Pasinaon (CP/TP)"
           aria-label="CP/TP"
-          className="absolute left-[39.5%] top-[1.2%] w-[4.8%] h-[8%] rounded-md bg-transparent hover:bg-yellow-400/15 hover:ring-1 hover:ring-yellow-300/40 transition-all cursor-pointer z-30"
+          className="absolute left-[40.8%] top-[1.5%] w-[4.2%] h-[7.5%] rounded-md bg-transparent hover:bg-yellow-400/15 hover:ring-1 hover:ring-yellow-300/40 transition-all cursor-pointer z-30"
         />
 
         {/* Tokoh -> Level 1 Orientasi Tokoh */}
-        <Link
-          href="/level1"
+        <button
+          type="button"
+          onClick={() => navigateGuarded('/level1')}
           title="Tantangan Pangenalan Tokoh (Level 1)"
           aria-label="Tokoh"
-          className="absolute left-[45.2%] top-[1.2%] w-[4.5%] h-[8%] rounded-md bg-transparent hover:bg-yellow-400/15 hover:ring-1 hover:ring-yellow-300/40 transition-all cursor-pointer z-30"
+          className="absolute left-[46.2%] top-[1.5%] w-[4.0%] h-[7.5%] rounded-md bg-transparent hover:bg-yellow-400/15 hover:ring-1 hover:ring-yellow-300/40 transition-all cursor-pointer z-30"
         />
 
-        {/* Misi & Ngulandara -> Peta Petualangan */}
-        <Link
-          href="/peta"
-          title="Peta Petualangan"
-          aria-label="Peta Petualangan"
-          className="absolute left-[54.0%] top-[1.2%] w-[8.2%] h-[8%] rounded-md bg-transparent hover:bg-yellow-400/15 hover:ring-1 hover:ring-yellow-300/40 transition-all cursor-pointer z-30"
+        {/* Misi -> Peta Petualangan */}
+        <button
+          type="button"
+          onClick={() => navigateGuarded('/peta')}
+          title="Misi – Peta Petualangan"
+          aria-label="Misi"
+          className="absolute left-[51.4%] top-[1.5%] w-[3.4%] h-[7.5%] rounded-md bg-transparent hover:bg-yellow-400/15 hover:ring-1 hover:ring-yellow-300/40 transition-all cursor-pointer z-30"
         />
 
-        {/* Evaluasi / Rekap Guru */}
-        <Link
-          href="/guru/rekap-level1"
-          title="Evaluasi & Rekap Guru"
+        {/* Ngulandara -> Peta Petualangan */}
+        <button
+          type="button"
+          onClick={() => navigateGuarded('/peta')}
+          title="Ngulandara – Peta Petualangan"
+          aria-label="Ngulandara"
+          className="absolute left-[56.0%] top-[1.5%] w-[6.5%] h-[7.5%] rounded-md bg-transparent hover:bg-yellow-400/15 hover:ring-1 hover:ring-yellow-300/40 transition-all cursor-pointer z-30"
+        />
+
+        {/* Jurnal -> Simpanan Jawaban */}
+        <button
+          type="button"
+          onClick={() => navigateGuarded('/level3/simpanan')}
+          title="Jurnal – Simpanan Jawaban"
+          aria-label="Jurnal"
+          className="absolute left-[63.8%] top-[1.5%] w-[4.0%] h-[7.5%] rounded-md bg-transparent hover:bg-yellow-400/15 hover:ring-1 hover:ring-yellow-300/40 transition-all cursor-pointer z-30"
+        />
+
+        {/* Grojogan -> Level 2 Grojogan */}
+        <button
+          type="button"
+          onClick={() => navigateGuarded('/level2/grojogan')}
+          title="Grojogan Rara Kuning"
+          aria-label="Grojogan"
+          className="absolute left-[69.2%] top-[1.5%] w-[5.5%] h-[7.5%] rounded-md bg-transparent hover:bg-yellow-400/15 hover:ring-1 hover:ring-yellow-300/40 transition-all cursor-pointer z-30"
+        />
+
+        {/* Evaluasi -> Level 3 Piyeulan */}
+        <button
+          type="button"
+          onClick={() => navigateGuarded('/level3/piyeulan')}
+          title="Evaluasi – Piyeulan Level 3"
           aria-label="Evaluasi"
-          className="absolute left-[75.0%] top-[1.2%] w-[6.8%] h-[8%] rounded-md bg-transparent hover:bg-yellow-400/15 hover:ring-1 hover:ring-yellow-300/40 transition-all cursor-pointer z-30"
+          className="absolute left-[75.8%] top-[1.5%] w-[5.2%] h-[7.5%] rounded-md bg-transparent hover:bg-yellow-400/15 hover:ring-1 hover:ring-yellow-300/40 transition-all cursor-pointer z-30"
         />
 
         {/* Audio / Speaker Toggle */}
@@ -92,7 +124,7 @@ export default function GameMainMenu() {
           onClick={() => setAudioPlaying((prev) => !prev)}
           title={audioPlaying ? 'Pateni Swara' : 'Uripake Swara'}
           aria-label="Toggle Audio"
-          className="absolute left-[91.5%] top-[1.2%] w-[4.5%] h-[8%] rounded-full bg-transparent hover:bg-yellow-400/20 hover:ring-1 hover:ring-yellow-300/50 transition-all cursor-pointer z-30 flex items-center justify-center"
+          className="absolute left-[91.1%] top-[1.5%] w-[3.6%] h-[8.0%] rounded-full bg-transparent hover:bg-yellow-400/20 hover:ring-1 hover:ring-yellow-300/50 transition-all cursor-pointer z-30 flex items-center justify-center"
         >
           {audioPlaying && (
             <span className="w-2.5 h-2.5 rounded-full bg-yellow-400 animate-ping opacity-75" />
@@ -106,11 +138,9 @@ export default function GameMainMenu() {
         {/* 1. TOMBOL: LOGIN MINANGKA GURU */}
         <Link
           href="/login?role=guru"
-          onMouseEnter={() => setHoveredButton('guru')}
-          onMouseLeave={() => setHoveredButton(null)}
           title="Login Minangka Guru"
           aria-label="Login Minangka Guru"
-          className="absolute left-[20.6%] top-[61.5%] w-[28.5%] h-[24.8%] rounded-[24px] bg-transparent hover:bg-yellow-400/10 hover:ring-2 hover:ring-yellow-300/70 hover:shadow-[0_0_20px_rgba(250,204,21,0.4)] active:scale-[0.98] transition-all duration-150 cursor-pointer z-20 flex items-center justify-center group"
+          className="absolute left-[20.8%] top-[64.5%] w-[28.2%] h-[19.0%] rounded-full bg-transparent hover:bg-yellow-400/10 hover:ring-2 hover:ring-yellow-300/70 hover:shadow-[0_0_20px_rgba(250,204,21,0.4)] active:scale-[0.98] transition-all duration-150 cursor-pointer z-20 flex items-center justify-center group"
         >
           <span className="sr-only">Login Minangka Guru</span>
         </Link>
@@ -118,11 +148,9 @@ export default function GameMainMenu() {
         {/* 2. TOMBOL: LOGIN MINANGKA SISWA */}
         <Link
           href="/login?role=murid"
-          onMouseEnter={() => setHoveredButton('siswa')}
-          onMouseLeave={() => setHoveredButton(null)}
           title="Login Minangka Siswa"
           aria-label="Login Minangka Siswa"
-          className="absolute left-[50.4%] top-[61.5%] w-[28.8%] h-[24.8%] rounded-[24px] bg-transparent hover:bg-yellow-400/10 hover:ring-2 hover:ring-yellow-300/70 hover:shadow-[0_0_20px_rgba(250,204,21,0.4)] active:scale-[0.98] transition-all duration-150 cursor-pointer z-20 flex items-center justify-center group"
+          className="absolute left-[50.5%] top-[64.5%] w-[28.4%] h-[19.0%] rounded-full bg-transparent hover:bg-yellow-400/10 hover:ring-2 hover:ring-yellow-300/70 hover:shadow-[0_0_20px_rgba(250,204,21,0.4)] active:scale-[0.98] transition-all duration-150 cursor-pointer z-20 flex items-center justify-center group"
         >
           <span className="sr-only">Login Minangka Siswa</span>
         </Link>
@@ -132,6 +160,8 @@ export default function GameMainMenu() {
       <div className="absolute bottom-2 text-[10px] text-amber-200/60 sm:hidden pointer-events-none">
         💡 Putar piranti menyang posisi lanskap kanggo tampilan maksimal
       </div>
+
+      <LockedSceneAlert alert={lockAlert} onClose={clearLockAlert} />
     </div>
   );
 }

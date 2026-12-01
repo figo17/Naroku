@@ -5,16 +5,22 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
+import { useStudentProgress } from '@/lib/studentProgress';
+import LockedSceneAlert from '@/components/game/LockedSceneAlert';
 
 export default function StudentHomePage() {
   const router = useRouter();
   const supabase = createClient();
+  const { progress, navigateGuarded, lockAlert, clearLockAlert } = useStudentProgress();
+
   const [studentProfile, setStudentProfile] = useState(null);
   const [audioPlaying, setAudioPlaying] = useState(false);
 
   useEffect(() => {
     async function loadUser() {
-      const { data: { user } } = await supabase.auth.getUser();
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
       if (!user) {
         router.push('/login?role=murid');
         return;
@@ -39,104 +45,47 @@ export default function StudentHomePage() {
     router.push('/login');
   };
 
+  const displayName = studentProfile?.nama_lengkap || progress?.profile?.nama_lengkap;
+  const displayNis = studentProfile?.nomor_induk || progress?.profile?.nomor_induk;
+
   return (
-    <div className="relative w-full min-h-screen bg-[#061e12] text-stone-100 flex flex-col font-sans select-none overflow-x-hidden">
-      {/* 
-        BACKGROUND:
-        Gambar lanskap asli utuh yang sudah memiliki tombol grafis
-        "MIWITI DOLANAN" dan "CP LAN TUJUAN PASINAON" di dalamnya.
-      */}
-      <div className="absolute inset-0 z-0">
-        <Image
-          src="/assets/backgrounds/student-home-hero.jpg"
-          alt="Latar Belakang Legenda Rara Kuning"
-          fill
-          priority
-          sizes="100vw"
-          className="object-cover object-center"
-        />
-      </div>
+    <div className="relative w-screen h-screen bg-[#03150c] text-stone-100 flex flex-col items-center justify-between overflow-hidden select-none font-sans">
+      {/* Ambient Blurred Backdrop */}
+      <Image
+        src="/assets/backgrounds/student-home-hero.jpg"
+        alt=""
+        fill
+        priority
+        sizes="100vw"
+        className="object-cover object-center blur-xl scale-110 opacity-45 pointer-events-none"
+      />
 
-      {/* TOP NAVBAR */}
-      <header className="relative z-20 w-full bg-[#03150c]/80 border-b border-emerald-900/40 backdrop-blur-sm px-4 sm:px-8 py-2.5 flex items-center justify-between shadow-md">
-        {/* Logo & Brand */}
-        <Link href="/beranda" className="flex items-center gap-2.5 group">
-          <div className="w-9 h-9 rounded-full bg-yellow-400 border-2 border-yellow-200 flex items-center justify-center shadow-md group-hover:scale-105 transition-transform">
-            <span className="text-lg">🔺</span>
-          </div>
-          <div className="flex flex-col text-left">
-            <span className="font-serif font-black tracking-wider text-yellow-400 text-base sm:text-lg leading-tight">
-              RARA KUNING
-            </span>
-            <span className="text-[10px] sm:text-xs text-emerald-400 font-medium">
-              Legenda Gunung Wilis Nganjuk
-            </span>
-          </div>
-        </Link>
+      {/* Compact Top Status Bar (Outside artwork so painted navbar stays unobstructed) */}
+      <header className="relative z-20 w-full px-4 sm:px-6 py-1.5 bg-[#021009]/90 border-b border-emerald-900/60 backdrop-blur-md flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2 text-xs">
+          <span className="text-yellow-400 font-serif font-black tracking-wide">
+            Naroku Adventure
+          </span>
+          <span className="hidden sm:inline text-emerald-500">•</span>
+          <span className="hidden sm:inline text-emerald-300/80 text-[11px]">
+            Beranda Murid
+          </span>
+        </div>
 
-        {/* Breadcrumbs Navigation */}
-        <nav className="hidden lg:flex items-center gap-2.5 text-xs font-medium text-emerald-200/90">
-          <Link href="/beranda" className="text-yellow-400 font-bold border-b border-yellow-400 pb-0.5">
-            Menu
-          </Link>
-          <span>›</span>
-          <Link href="/materi" className="hover:text-yellow-400 transition-colors">
-            Materi
-          </Link>
-          <span>›</span>
-          <Link href="/cptp" className="hover:text-yellow-400 transition-colors">
-            CP/TP
-          </Link>
-          <span>›</span>
-          <Link href="/materi?slide=4" className="hover:text-yellow-400 transition-colors">
-            Tokoh
-          </Link>
-          <span>›</span>
-          <span className="hover:text-yellow-400 transition-colors cursor-pointer">Misi</span>
-          <span>›</span>
-          <Link href="/peta" className="hover:text-yellow-400 transition-colors">
-            Peta Petualangan
-          </Link>
-          <span>›</span>
-          <Link href="/peta" className="hover:text-yellow-400 transition-colors">
-            Ngulandara
-          </Link>
-          <span>›</span>
-          <span className="hover:text-yellow-400 transition-colors cursor-pointer">Jurnal</span>
-          <span>›</span>
-          <span className="hover:text-yellow-400 transition-colors cursor-pointer">Grojogan</span>
-          <span>›</span>
-          <span className="hover:text-yellow-400 transition-colors cursor-pointer">Evaluasi</span>
-        </nav>
-
-        {/* Right side: Student status, audio & logout */}
-        <div className="flex items-center gap-3">
-          {studentProfile && (
-            <div className="hidden sm:flex flex-col items-end text-right">
-              <span className="text-xs font-bold text-yellow-300">
-                👤 {studentProfile.nama_lengkap}
-              </span>
-              <span className="text-[10px] text-emerald-300">
-                {studentProfile.nomor_induk ? `NIS: ${studentProfile.nomor_induk}` : 'Murid Naroku'}
-              </span>
+        <div className="flex items-center gap-2.5">
+          {displayName && (
+            <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-950/90 border border-emerald-700/70 text-[11px]">
+              <span className="font-bold text-yellow-300">👤 {displayName}</span>
+              {displayNis && (
+                <span className="hidden sm:inline text-emerald-300">({displayNis})</span>
+              )}
             </div>
           )}
 
-          {/* Audio Toggle Button */}
-          <button 
-            type="button"
-            onClick={() => setAudioPlaying(!audioPlaying)}
-            className="w-8 h-8 rounded-full bg-emerald-950/80 border border-yellow-500/50 flex items-center justify-center text-yellow-400 hover:scale-105 active:scale-95 transition-transform shadow"
-            title="Audio / Swara"
-          >
-            {audioPlaying ? '🔊' : '🔈'}
-          </button>
-
-          {/* Tombol Logout */}
           <button
             type="button"
             onClick={handleLogout}
-            className="px-2.5 py-1 rounded-md bg-red-950/70 hover:bg-red-900 border border-red-700/80 text-red-200 text-[11px] font-bold transition-all"
+            className="px-2.5 py-1 rounded-md bg-red-950/80 hover:bg-red-900 border border-red-700/80 text-red-200 text-[11px] font-bold transition-all cursor-pointer"
             title="Metu"
           >
             Metu
@@ -144,61 +93,137 @@ export default function StudentHomePage() {
         </div>
       </header>
 
-      {/* 
-        CENTER AREA:
-        Tombol dibuat 100% TRANSPARAN (Invisible Clickable Hitbox).
-        Diletakkan tepat di atas tombol grafis bawaan background gambar.
-        Saat di-hover kursor tetap berbentuk pointer dan memiliki efek kilau/klik halus 
-        tanpa menutupi estetika tombol asli pada background.
-      */}
-      <main className="relative z-10 flex-1 flex flex-col items-center justify-center p-4">
-        
-        {/* Spacer vertical agar posisi tepat menimpa tombol di latar gambar */}
-        <div className="h-28 sm:h-36" />
+      {/* Main Artwork Container Presisi 1024:413 */}
+      <main className="relative z-10 flex-1 w-full flex items-center justify-center px-2 py-1 overflow-hidden">
+        <div
+          className="relative w-full h-full max-w-[calc((100vh-84px)*1024/413)] max-h-[calc(100vw*413/1024)] aspect-[1024/413] overflow-hidden shadow-2xl rounded-lg"
+        >
+          <Image
+            src="/assets/backgrounds/student-home-hero.jpg"
+            alt="Latar Belakang Legenda Rara Kuning"
+            fill
+            priority
+            sizes="100vw"
+            className="object-contain object-center"
+          />
 
-        {/* HITBOX TOMBOL TRANSPARAN */}
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-6 mt-14 sm:mt-24 w-full max-w-2xl">
-          {/* Hitbox 1: Tombol MIWITI DOLANAN -> Peta Petualangan */}
+          {/* ===== TOP NAVBAR HITBOXES (Exact 1024x413 Coordinates) ===== */}
+          <Link
+            href="/beranda"
+            title="Beranda"
+            aria-label="Logo Beranda"
+            className="absolute left-[6.2%] top-[1.0%] w-[18.2%] h-[9.0%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30"
+          />
+          <Link
+            href="/beranda"
+            title="Menu Beranda"
+            className="absolute left-[30.5%] top-[2.0%] w-[3.8%] h-[7.2%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30"
+          />
+          <Link
+            href="/materi"
+            title="Materi Crita Legenda"
+            className="absolute left-[35.8%] top-[2.0%] w-[4.2%] h-[7.2%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30"
+          />
+          <Link
+            href="/cptp"
+            title="CP/TP"
+            className="absolute left-[41.2%] top-[2.0%] w-[4.0%] h-[7.2%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30"
+          />
+          <Link
+            href="/level1"
+            title="Tokoh – Level 1 Orientasi Tokoh"
+            className="absolute left-[46.6%] top-[2.0%] w-[4.0%] h-[7.2%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30"
+          />
+          <Link
+            href="/peta"
+            title="Misi – Peta Petualangan"
+            className="absolute left-[51.8%] top-[2.0%] w-[3.2%] h-[7.2%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30"
+          />
+          <Link
+            href="/peta"
+            title="Ngulandara – Peta Petualangan"
+            className="absolute left-[56.3%] top-[2.0%] w-[6.5%] h-[7.2%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30"
+          />
+          <button
+            type="button"
+            onClick={() => navigateGuarded('/level3/simpanan')}
+            title="Jurnal – Simpanan Jawaban"
+            className="absolute left-[64.0%] top-[2.0%] w-[4.0%] h-[7.2%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30"
+          >
+            <span className="sr-only">Jurnal</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => navigateGuarded('/level2/grojogan')}
+            title="Grojogan Rara Kuning"
+            className="absolute left-[69.2%] top-[2.0%] w-[5.5%] h-[7.2%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30"
+          >
+            <span className="sr-only">Grojogan</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => navigateGuarded('/level3/piyeulan')}
+            title="Evaluasi Piyeulan"
+            className="absolute left-[75.8%] top-[2.0%] w-[5.2%] h-[7.2%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30"
+          >
+            <span className="sr-only">Evaluasi</span>
+          </button>
+
+          {/* Audio Toggle */}
+          <button
+            type="button"
+            onClick={() => setAudioPlaying(!audioPlaying)}
+            className="absolute left-[91.4%] top-[1.5%] w-[3.6%] h-[8.2%] rounded-full bg-transparent hover:bg-yellow-400/20 cursor-pointer z-30 flex items-center justify-center"
+            title={audioPlaying ? 'Pateni Swara' : 'Uripake Swara'}
+          >
+            {audioPlaying && (
+              <span className="w-2 h-2 rounded-full bg-yellow-400 animate-ping" />
+            )}
+            <span className="sr-only">Swara</span>
+          </button>
+
+          {/* ===== MAIN BUTTON HITBOXES (Exact 1024x413 Coordinates) ===== */}
           <Link
             href="/peta"
             aria-label="Miwiti Dolanan"
-            title="Miwiti Dolanan"
-            className="w-full sm:w-[270px] h-[58px] sm:h-[64px] rounded-2xl bg-transparent opacity-0 hover:opacity-100 hover:bg-white/10 hover:ring-2 hover:ring-yellow-300/40 active:scale-95 transition-all duration-150 cursor-pointer"
+            title="Miwiti Dolanan menyang Peta Petualangan"
+            className="absolute left-[25.0%] top-[61.5%] w-[24.4%] h-[10.7%] rounded-xl bg-transparent hover:bg-yellow-300/15 hover:ring-2 hover:ring-yellow-300/75 active:scale-[0.98] transition-all duration-150 cursor-pointer z-25"
           />
-
-          {/* Hitbox 2: Tombol CP LAN TUJUAN PASINAON */}
           <Link
             href="/cptp"
             aria-label="CP Lan Tujuan Pasinaon"
             title="CP Lan Tujuan Pasinaon"
-            className="w-full sm:w-[270px] h-[58px] sm:h-[64px] rounded-2xl bg-transparent opacity-0 hover:opacity-100 hover:bg-white/10 hover:ring-2 hover:ring-yellow-300/40 active:scale-95 transition-all duration-150 cursor-pointer"
+            className="absolute left-[50.4%] top-[61.5%] w-[24.5%] h-[10.7%] rounded-xl bg-transparent hover:bg-emerald-300/15 hover:ring-2 hover:ring-yellow-300/75 active:scale-[0.98] transition-all duration-150 cursor-pointer z-25"
           />
-        </div>
-
-        {/* Pintasan Tambahan Bawah */}
-        <div className="flex flex-wrap items-center justify-center gap-4 mt-8 sm:mt-12 text-xs font-semibold text-emerald-200/90 bg-black/60 backdrop-blur-md px-5 py-2 rounded-full border border-emerald-700/60 shadow">
-          <Link href="/materi" className="hover:text-yellow-400 flex items-center gap-1.5 transition-colors">
-            <span>📚</span> Materi Crita
-          </Link>
-          <span className="text-emerald-600">•</span>
-          <Link href="/profile" className="hover:text-yellow-400 flex items-center gap-1.5 transition-colors">
-            <span>👤</span> Profil Murid
-          </Link>
-          <span className="text-emerald-600">•</span>
-          <Link href="/cptp" className="hover:text-yellow-400 flex items-center gap-1.5 transition-colors">
-            <span>📖</span> Capaian Pasinaon (CP/TP)
-          </Link>
-          <span className="text-emerald-600">•</span>
-          <Link href="/pengembang" className="hover:text-yellow-400 flex items-center gap-1.5 transition-colors">
-            <span>👩‍💻</span> Profil Pengembang
-          </Link>
         </div>
       </main>
 
-      {/* FOOTER */}
-      <footer className="relative z-10 w-full py-2 text-center text-[11px] text-emerald-400/70 bg-[#03150c]/85 border-t border-emerald-950">
-        Naroku Adventure • Media Pasinaon Basa Jawa Legenda Grojogan Rara Kuning
+      {/* Compact Bottom Shortcuts + Footer */}
+      <footer className="relative z-20 w-full px-4 py-1.5 bg-[#021009]/90 border-t border-emerald-950 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+        <div className="flex flex-wrap items-center justify-center gap-3 font-semibold text-emerald-200/90 mx-auto sm:mx-0">
+          <Link href="/materi" className="hover:text-yellow-400 flex items-center gap-1 transition-colors">
+            <span>📚</span> Materi Crita
+          </Link>
+          <span className="text-emerald-700">•</span>
+          <Link href="/profile" className="hover:text-yellow-400 flex items-center gap-1 transition-colors">
+            <span>👤</span> Profil Murid
+          </Link>
+          <span className="text-emerald-700">•</span>
+          <Link href="/cptp" className="hover:text-yellow-400 flex items-center gap-1 transition-colors">
+            <span>📖</span> Capaian Pasinaon (CP/TP)
+          </Link>
+          <span className="text-emerald-700">•</span>
+          <Link href="/pengembang" className="hover:text-yellow-400 flex items-center gap-1 transition-colors">
+            <span>👩‍💻</span> Profil Pengembang
+          </Link>
+        </div>
+
+        <span className="hidden md:inline text-emerald-400/70">
+          Naroku Adventure • Media Pasinaon Basa Jawa Legenda Grojogan Rara Kuning
+        </span>
       </footer>
+
+      <LockedSceneAlert alert={lockAlert} onClose={clearLockAlert} />
     </div>
   );
 }

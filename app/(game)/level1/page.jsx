@@ -6,10 +6,13 @@ import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { charactersLevel1 } from '@/data/charactersLevel1';
+import { useStudentProgress } from '@/lib/studentProgress';
+import LockedSceneAlert from '@/components/game/LockedSceneAlert';
 
 export default function Level1OrientasiTokohPage() {
   const router = useRouter();
   const supabase = createClient();
+  const { navigateGuarded, lockAlert, clearLockAlert } = useStudentProgress();
 
   const [studentProfile, setStudentProfile] = useState(null);
   const [currentUser, setCurrentUser] = useState(null);
@@ -40,6 +43,12 @@ export default function Level1OrientasiTokohPage() {
     resi_darmo: 0,
     lembu_amiseno: 0,
   });
+  const [lockedChecklist, setLockedChecklist] = useState({
+    rara_kuning: false,
+    rara_runting: false,
+    resi_darmo: false,
+    lembu_amiseno: false,
+  });
   const [feedbackMsg, setFeedbackMsg] = useState(null);
   const [isSavingChecklist, setIsSavingChecklist] = useState(false);
   const [showTransitionToEssayModal, setShowTransitionToEssayModal] = useState(false);
@@ -56,6 +65,7 @@ export default function Level1OrientasiTokohPage() {
   const [isSavingEssay, setIsSavingEssay] = useState(false);
   const [essayToast, setEssayToast] = useState(null);
   const [hasSavedEssayBefore, setHasSavedEssayBefore] = useState(false);
+  const [isEssayLocked, setIsEssayLocked] = useState(false);
 
   // Modal dialogs
   const [showHelpModal, setShowHelpModal] = useState(false);
@@ -108,6 +118,12 @@ export default function Level1OrientasiTokohPage() {
         const newSelected = { ...selectedAnswers };
         const newSubmitted = { ...submittedState };
         const newScores = { ...scores };
+        const newLocked = {
+          rara_kuning: false,
+          rara_runting: false,
+          resi_darmo: false,
+          lembu_amiseno: false,
+        };
 
         existingResults.forEach((res) => {
           const char = charactersLevel1.find((c) => c.id === res.character_id);
@@ -120,12 +136,14 @@ export default function Level1OrientasiTokohPage() {
             newSelected[res.character_id] = indices;
             newSubmitted[res.character_id] = true;
             newScores[res.character_id] = res.score;
+            newLocked[res.character_id] = true;
           }
         });
 
         setSelectedAnswers(newSelected);
         setSubmittedState(newSubmitted);
         setScores(newScores);
+        setLockedChecklist(newLocked);
       }
 
       // Load Existing Essay Answers
@@ -136,13 +154,23 @@ export default function Level1OrientasiTokohPage() {
         .maybeSingle();
 
       if (essayData) {
-        setEssayAnswers({
+        const loadedEssay = {
           tokoh1: essayData.tokoh1_answer || '',
           tokoh2: essayData.tokoh2_answer || '',
           tokoh3: essayData.tokoh3_answer || '',
           tokoh4: essayData.tokoh4_answer || '',
-        });
+        };
+        setEssayAnswers(loadedEssay);
         setHasSavedEssayBefore(true);
+        const hasAnySavedEssay = Boolean(
+          loadedEssay.tokoh1.trim() ||
+            loadedEssay.tokoh2.trim() ||
+            loadedEssay.tokoh3.trim() ||
+            loadedEssay.tokoh4.trim()
+        );
+        if (hasAnySavedEssay) {
+          setIsEssayLocked(true);
+        }
       }
     }
 
@@ -154,6 +182,15 @@ export default function Level1OrientasiTokohPage() {
   // ==========================================================
   const handleSaveEssay = async () => {
     if (!currentUser) return;
+
+    if (isEssayLocked) {
+      setEssayToast({
+        type: 'info',
+        msg: '🔒 Wangsulan wis disimpen lan dikunci. Klik tombol "✏️ Edit Jawaban" kanggo ngowahi.',
+      });
+      setTimeout(() => setEssayToast(null), 3500);
+      return;
+    }
 
     const hasAnyText =
       essayAnswers.tokoh1.trim() ||
@@ -194,6 +231,7 @@ export default function Level1OrientasiTokohPage() {
       if (error) throw error;
 
       setHasSavedEssayBefore(true);
+      setIsEssayLocked(true);
 
       const allDone = Boolean(
         essayAnswers.tokoh1?.trim() &&
@@ -249,6 +287,10 @@ export default function Level1OrientasiTokohPage() {
 
   const handleToggleOption = (optionIndex) => {
     const charId = currentChar.id;
+    if (lockedChecklist[charId]) {
+      setFeedbackMsg('🔒 Jawaban wis dikunci! Klik tombol "✏️ Edit Jawaban" yen arep ngowahi.');
+      return;
+    }
     const currentList = selectedAnswers[charId] || [];
 
     let updatedList;
@@ -275,6 +317,10 @@ export default function Level1OrientasiTokohPage() {
 
   const handleCheckAnswers = async () => {
     const charId = currentChar.id;
+    if (lockedChecklist[charId]) {
+      setFeedbackMsg('🔒 Jawaban wis dikunci! Klik "✏️ Edit Jawaban" kanggo ngowahi.');
+      return;
+    }
     const selected = selectedAnswers[charId] || [];
 
     if (selected.length === 0) {
@@ -295,6 +341,7 @@ export default function Level1OrientasiTokohPage() {
     setScores((prev) => ({ ...prev, [charId]: correctCount }));
     const newSubmitted = { ...submittedState, [charId]: true };
     setSubmittedState(newSubmitted);
+    setLockedChecklist((prev) => ({ ...prev, [charId]: true }));
 
     if (correctCount === targetCount) {
       setFeedbackMsg(`🎉 Sampurna! Kabeh ${correctCount} pilihanmu bener!`);
@@ -312,13 +359,14 @@ export default function Level1OrientasiTokohPage() {
       }, 1200);
     }
 
-    if (studentProfile) {
+    const uid = currentUser?.id || studentProfile?.id;
+    if (uid) {
       setIsSavingChecklist(true);
       try {
         const selectedTexts = selected.map((idx) => currentChar.options[idx]);
         await supabase.from('level1_character_results').upsert(
           {
-            user_id: studentProfile.id,
+            user_id: uid,
             character_id: charId,
             character_name: currentChar.name,
             selected_answers: selectedTexts,
@@ -349,6 +397,7 @@ export default function Level1OrientasiTokohPage() {
 
   const currentSelected = selectedAnswers[currentChar?.id] || [];
   const isSubmitted = submittedState[currentChar?.id];
+  const isChecklistLocked = Boolean(lockedChecklist[currentChar?.id]);
 
   return (
     <div className="relative w-screen h-screen bg-[#04120a] text-stone-100 flex flex-col items-center justify-center overflow-hidden select-none font-sans">
@@ -377,79 +426,83 @@ export default function Level1OrientasiTokohPage() {
               className="object-contain object-center transition-all duration-300"
             />
 
-            {/* Top Navbar */}
+            {/* Top Navbar Hitboxes (Exact 1024x576 Coordinates) */}
             <Link
               href="/beranda"
-              title="Bali menyang Beranda"
-              className="absolute left-[28.5%] top-[2%] w-[5%] h-[5%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30"
+              title="Rara Kuning – Bali menyang Beranda"
+              className="absolute left-[5.0%] top-[0.8%] w-[18.0%] h-[6.8%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30"
+            />
+            <Link
+              href="/beranda"
+              title="Menu Beranda"
+              className="absolute left-[28.2%] top-[1.2%] w-[4.0%] h-[5.5%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30"
             />
             <Link
               href="/materi"
               title="Materi Crita Legenda"
-              className="absolute left-[33.8%] top-[2%] w-[4.8%] h-[5%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30"
+              className="absolute left-[33.6%] top-[1.2%] w-[4.2%] h-[5.5%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30"
             />
             <Link
               href="/cptp"
-              title="Capaian lan Tujuan Pasinaon"
-              className="absolute left-[39%] top-[2%] w-[5%] h-[5%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30"
+              title="Capaian lan Tujuan Pasinaon (CP/TP)"
+              className="absolute left-[39.2%] top-[1.2%] w-[4.4%] h-[5.5%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30"
+            />
+            <button
+              type="button"
+              onClick={() => setActiveView('centhang')}
+              title="Tokoh – Level 1 Orientasi Tokoh"
+              className="absolute left-[44.8%] top-[1.2%] w-[4.2%] h-[5.5%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30"
             />
             <Link
               href="/peta"
-              title="Peta Petualangan"
-              className="absolute left-[45%] top-[2%] w-[6%] h-[5%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30"
+              title="Misi – Peta Petualangan"
+              className="absolute left-[50.4%] top-[1.2%] w-[3.4%] h-[5.5%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30"
+            />
+            <Link
+              href="/peta"
+              title="Ngulandara – Peta Petualangan"
+              className="absolute left-[55.0%] top-[1.2%] w-[6.8%] h-[5.5%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30"
+            />
+            <button
+              type="button"
+              onClick={() => navigateGuarded('/level3/simpanan')}
+              title="Jurnal – Simpanan Jawaban"
+              className="absolute left-[63.0%] top-[1.2%] w-[4.2%] h-[5.5%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30"
+            />
+            <button
+              type="button"
+              onClick={() => navigateGuarded('/level2/grojogan')}
+              title="Grojogan Rara Kuning"
+              className="absolute left-[68.4%] top-[1.2%] w-[5.8%] h-[5.5%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30"
+            />
+            <button
+              type="button"
+              onClick={() => navigateGuarded('/level3/piyeulan')}
+              title="Evaluasi – Piyeulan Level 3"
+              className="absolute left-[75.4%] top-[1.2%] w-[5.2%] h-[5.5%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30"
             />
 
-            {/* Top Right Icons: Cerita (Buku), Panduan (?), Audio (Speaker) */}
-            <button
-              type="button"
-              onClick={() => setShowStoryModal(true)}
-              title="Waca Ringkesan Crita"
-              className="absolute left-[83.8%] top-[1.8%] w-[4.0%] h-[5.5%] rounded-full bg-transparent hover:bg-yellow-400/20 cursor-pointer z-30"
-            />
-            <button
-              type="button"
-              onClick={() => setShowHelpModal(true)}
-              title="Pituduh Pasinaon"
-              className="absolute left-[88.8%] top-[1.8%] w-[4.0%] h-[5.5%] rounded-full bg-transparent hover:bg-yellow-400/20 cursor-pointer z-30"
-            />
+            {/* Top Right Audio (Speaker) */}
             <button
               type="button"
               onClick={() => setAudioPlaying((p) => !p)}
               title={audioPlaying ? 'Pateni Swara' : 'Uripake Swara'}
-              className="absolute left-[93.5%] top-[1.8%] w-[4%] h-[5.5%] rounded-full bg-transparent hover:bg-yellow-400/20 cursor-pointer z-30 flex items-center justify-center"
+              className="absolute left-[92.3%] top-[0.8%] w-[3.4%] h-[6.4%] rounded-full bg-transparent hover:bg-yellow-400/20 cursor-pointer z-30 flex items-center justify-center"
             >
               {audioPlaying && (
                 <span className="w-2.5 h-2.5 rounded-full bg-yellow-400 animate-ping opacity-75" />
               )}
             </button>
 
-            {/* Status Badge: Langkah 1 - Centhang Ciri */}
-            <div className="absolute top-2.5 left-4 z-35 hidden sm:flex items-center gap-2 px-3.5 py-1 rounded-full bg-stone-950/90 border border-yellow-400/70 shadow-lg backdrop-blur-md">
-              <span className="text-yellow-400 font-bold text-xs">
-                Langkah 1: Centhang Ciri Tokoh
-              </span>
-              <span className="text-stone-400 text-xs">|</span>
-              <span className="text-stone-200 text-xs font-medium">
-                {activeCharIndex + 1}/4 ({currentChar.name})
-              </span>
-              <span className="text-emerald-400 font-bold text-[10px]">
-                [{completedCharsCount}/4 rampung]
-              </span>
-            </div>
-
-            {/* Tombol Eksak "Lanjut menyang Tantangan Nulis" di Pojok Kanan Atas */}
-            <button
-              type="button"
-              onClick={() => setActiveView('uraian')}
-              title="Lanjut menyang Tantangan Nulis 4 Tokoh"
-              className="group absolute left-[86.5%] top-[10.5%] w-[10.5%] h-[7.0%] rounded-full bg-transparent hover:bg-yellow-400/25 hover:ring-2 hover:ring-yellow-400/80 active:scale-95 transition-all cursor-pointer z-30 flex items-center justify-center"
+            {/* Tombol Eksak "⬅ Bali" ing Pojok Tengen Ndhuwur -> Bali menyang Peta */}
+            <Link
+              href="/peta"
+              title="Bali menyang Peta Petualangan"
+              aria-label="Bali menyang Peta"
+              className="absolute left-[87.5%] top-[11.2%] w-[8.2%] h-[6.2%] rounded-full bg-transparent hover:bg-yellow-400/25 hover:ring-2 hover:ring-yellow-400/80 active:scale-95 transition-all cursor-pointer z-30 flex items-center justify-center"
             >
-              <span className="sr-only">Lanjut menyang Tantangan Nulis</span>
-              {/* Tooltip Hover yang Jelas */}
-              <div className="opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none -mt-14 px-3 py-1 bg-stone-950/95 border border-yellow-400 rounded-full text-yellow-300 text-[10px] sm:text-xs font-bold tracking-wide shadow-2xl whitespace-nowrap">
-                📝 Lanjut menyang Tantangan Nulis →
-              </div>
-            </button>
+              <span className="sr-only">Bali menyang Peta</span>
+            </Link>
 
             {/* Slider Controls: Previous (<) & Next (>) */}
             <button
@@ -548,13 +601,17 @@ export default function Level1OrientasiTokohPage() {
               );
             })}
 
-            {/* Tombol Priksa Jawaban */}
+            {/* Tombol Priksa Jawaban + Status Kunci & Edit */}
             <button
               type="button"
               onClick={handleCheckAnswers}
               disabled={isSavingChecklist}
-              title="Priksa Jawaban Ciri-ciri Tokoh"
-              className="absolute left-[75.0%] top-[69.0%] w-[15.8%] h-[6.5%] rounded-xl bg-transparent hover:bg-yellow-400/20 hover:ring-2 hover:ring-yellow-300/80 active:scale-95 transition-all cursor-pointer z-30 flex items-center justify-center"
+              title={isChecklistLocked ? 'Jawaban wis dikunci' : 'Priksa Jawaban Ciri-ciri Tokoh'}
+              className={`absolute left-[75.0%] top-[69.0%] w-[15.8%] h-[6.5%] rounded-xl bg-transparent transition-all cursor-pointer z-30 flex items-center justify-center ${
+                isChecklistLocked
+                  ? 'opacity-75'
+                  : 'hover:bg-yellow-400/20 hover:ring-2 hover:ring-yellow-300/80 active:scale-95'
+              }`}
             >
               {isSavingChecklist && (
                 <span className="text-amber-950 font-black text-[10px] bg-yellow-300 px-2 py-0.5 rounded-full animate-pulse">
@@ -562,6 +619,26 @@ export default function Level1OrientasiTokohPage() {
                 </span>
               )}
             </button>
+
+            {isChecklistLocked && (
+              <div className="absolute left-[82.9%] top-[76.4%] -translate-x-1/2 z-35 flex items-center gap-1.5 bg-stone-950/95 border border-emerald-500/80 rounded-full px-2.5 py-0.5 shadow-lg">
+                <span className="text-[9px] sm:text-[10px] font-bold text-emerald-300 whitespace-nowrap">
+                  🔒 Terkunci
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const cid = currentChar.id;
+                    setLockedChecklist((prev) => ({ ...prev, [cid]: false }));
+                    setSubmittedState((prev) => ({ ...prev, [cid]: false }));
+                    setFeedbackMsg('✏️ Saiki kowe bisa ngowahi centhangan, banjur klik "Priksa Jawaban".');
+                  }}
+                  className="px-2 py-0.5 rounded-full bg-amber-500 hover:bg-amber-400 text-stone-950 text-[9px] sm:text-[10px] font-black cursor-pointer whitespace-nowrap"
+                >
+                  ✏️ Edit Jawaban
+                </button>
+              </div>
+            )}
 
             {/* Bottom Character Thumbnail Tabs */}
             <div className="absolute left-[15.5%] top-[82.0%] w-[69.5%] h-[15.5%] z-20 flex items-center justify-between">
@@ -621,21 +698,10 @@ export default function Level1OrientasiTokohPage() {
 
             {/* Top Navbar Hitbox: Logo -> Beranda */}
             <Link
-              href="/"
-              title="Legenda Rara Kuning"
-              className="absolute left-[2.5%] top-[1.5%] w-[18%] h-[8%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30"
+              href="/beranda"
+              title="Legenda Rara Kuning – Bali menyang Beranda"
+              className="absolute left-[2.5%] top-[1.0%] w-[20%] h-[7.2%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30"
             />
-
-            {/* Status Badge: Langkah 2 - Tantangan Nulis */}
-            <div className="absolute top-2.5 left-4 z-35 hidden sm:flex items-center gap-2 px-3.5 py-1 rounded-full bg-stone-950/90 border border-amber-400/70 shadow-lg backdrop-blur-md">
-              <span className="text-amber-300 font-bold text-xs">
-                Langkah 2: Tantangan Nulis 4 Tokoh
-              </span>
-              <span className="text-stone-400 text-xs">|</span>
-              <span className="text-stone-300 text-xs font-medium">
-                Tulisna jeneng & watek paraga ing kothak
-              </span>
-            </div>
 
             {/* Progress Dots: Dot 1 (Centhang Ciri), Dot 2..5 (Pilihan Tokoh) */}
             <div className="absolute left-[60.2%] top-[3.2%] w-[14.5%] h-[4.5%] z-30 flex items-center justify-between">
@@ -691,11 +757,16 @@ export default function Level1OrientasiTokohPage() {
             <div className="absolute left-[21.8%] top-[55.0%] w-[17.2%] h-[23.0%] z-20">
               <textarea
                 value={essayAnswers.tokoh1}
+                readOnly={isEssayLocked}
                 onChange={(e) =>
                   setEssayAnswers((prev) => ({ ...prev, tokoh1: e.target.value }))
                 }
                 placeholder="Jeneng: Rara Kuning&#10;Watek: Kendel, sabar..."
-                className="w-full h-full bg-[#fcf5df]/90 text-amber-950 font-serif text-[11px] sm:text-xs leading-relaxed p-2.5 rounded-lg border border-amber-900/40 shadow-inner focus:outline-none focus:ring-2 focus:ring-yellow-600 focus:bg-[#fffef8] resize-none overflow-y-auto selection:bg-amber-200"
+                className={`w-full h-full text-amber-950 font-serif text-[11px] sm:text-xs leading-relaxed p-2.5 rounded-lg border border-amber-900/40 shadow-inner focus:outline-none resize-none overflow-y-auto selection:bg-amber-200 ${
+                  isEssayLocked
+                    ? 'bg-[#efe6ca]/95 cursor-not-allowed'
+                    : 'bg-[#fcf5df]/90 focus:ring-2 focus:ring-yellow-600 focus:bg-[#fffef8]'
+                }`}
               />
             </div>
 
@@ -703,11 +774,16 @@ export default function Level1OrientasiTokohPage() {
             <div className="absolute left-[41.1%] top-[55.0%] w-[17.1%] h-[23.0%] z-20">
               <textarea
                 value={essayAnswers.tokoh2}
+                readOnly={isEssayLocked}
                 onChange={(e) =>
                   setEssayAnswers((prev) => ({ ...prev, tokoh2: e.target.value }))
                 }
                 placeholder="Jeneng: Rara Runting&#10;Watek: Setya, ngopeni..."
-                className="w-full h-full bg-[#fcf5df]/90 text-amber-950 font-serif text-[11px] sm:text-xs leading-relaxed p-2.5 rounded-lg border border-amber-900/40 shadow-inner focus:outline-none focus:ring-2 focus:ring-yellow-600 focus:bg-[#fffef8] resize-none overflow-y-auto selection:bg-amber-200"
+                className={`w-full h-full text-amber-950 font-serif text-[11px] sm:text-xs leading-relaxed p-2.5 rounded-lg border border-amber-900/40 shadow-inner focus:outline-none resize-none overflow-y-auto selection:bg-amber-200 ${
+                  isEssayLocked
+                    ? 'bg-[#efe6ca]/95 cursor-not-allowed'
+                    : 'bg-[#fcf5df]/90 focus:ring-2 focus:ring-yellow-600 focus:bg-[#fffef8]'
+                }`}
               />
             </div>
 
@@ -715,11 +791,16 @@ export default function Level1OrientasiTokohPage() {
             <div className="absolute left-[60.0%] top-[55.0%] w-[17.6%] h-[23.0%] z-20">
               <textarea
                 value={essayAnswers.tokoh3}
+                readOnly={isEssayLocked}
                 onChange={(e) =>
                   setEssayAnswers((prev) => ({ ...prev, tokoh3: e.target.value }))
                 }
                 placeholder="Jeneng: Resi Darmo&#10;Watek: Wicaksana, sekti..."
-                className="w-full h-full bg-[#fcf5df]/90 text-amber-950 font-serif text-[11px] sm:text-xs leading-relaxed p-2.5 rounded-lg border border-amber-900/40 shadow-inner focus:outline-none focus:ring-2 focus:ring-yellow-600 focus:bg-[#fffef8] resize-none overflow-y-auto selection:bg-amber-200"
+                className={`w-full h-full text-amber-950 font-serif text-[11px] sm:text-xs leading-relaxed p-2.5 rounded-lg border border-amber-900/40 shadow-inner focus:outline-none resize-none overflow-y-auto selection:bg-amber-200 ${
+                  isEssayLocked
+                    ? 'bg-[#efe6ca]/95 cursor-not-allowed'
+                    : 'bg-[#fcf5df]/90 focus:ring-2 focus:ring-yellow-600 focus:bg-[#fffef8]'
+                }`}
               />
             </div>
 
@@ -727,11 +808,16 @@ export default function Level1OrientasiTokohPage() {
             <div className="absolute left-[79.6%] top-[55.0%] w-[17.6%] h-[23.0%] z-20">
               <textarea
                 value={essayAnswers.tokoh4}
+                readOnly={isEssayLocked}
                 onChange={(e) =>
                   setEssayAnswers((prev) => ({ ...prev, tokoh4: e.target.value }))
                 }
                 placeholder="Jeneng: Patih Lembu Amiseno&#10;Watek: Tegas, adil..."
-                className="w-full h-full bg-[#fcf5df]/90 text-amber-950 font-serif text-[11px] sm:text-xs leading-relaxed p-2.5 rounded-lg border border-amber-900/40 shadow-inner focus:outline-none focus:ring-2 focus:ring-yellow-600 focus:bg-[#fffef8] resize-none overflow-y-auto selection:bg-amber-200"
+                className={`w-full h-full text-amber-950 font-serif text-[11px] sm:text-xs leading-relaxed p-2.5 rounded-lg border border-amber-900/40 shadow-inner focus:outline-none resize-none overflow-y-auto selection:bg-amber-200 ${
+                  isEssayLocked
+                    ? 'bg-[#efe6ca]/95 cursor-not-allowed'
+                    : 'bg-[#fcf5df]/90 focus:ring-2 focus:ring-yellow-600 focus:bg-[#fffef8]'
+                }`}
               />
             </div>
 
@@ -742,7 +828,11 @@ export default function Level1OrientasiTokohPage() {
               type="button"
               onClick={handleSaveEssay}
               disabled={isSavingEssay}
-              title="Simpen Kabeh Wangsulan menyang Database"
+              title={
+                isEssayLocked
+                  ? 'Wangsulan wis dikunci – Klik Edit Jawaban kanggo ngowahi'
+                  : 'Simpen Kabeh Wangsulan menyang Database'
+              }
               className="absolute left-[40.5%] top-[84.8%] w-[22.8%] h-[9.8%] rounded-full bg-transparent hover:bg-yellow-400/15 hover:ring-2 hover:ring-yellow-300/80 hover:shadow-[0_0_25px_rgba(250,204,21,0.5)] active:scale-[0.98] transition-all cursor-pointer z-30 flex items-center justify-center"
             >
               {isSavingEssay && (
@@ -757,18 +847,47 @@ export default function Level1OrientasiTokohPage() {
               <button
                 type="button"
                 onClick={() => setActiveView('centhang')}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-stone-950/85 hover:bg-stone-900 border border-yellow-500/50 text-yellow-300 text-[10px] sm:text-xs font-bold backdrop-blur-md shadow-md active:scale-95 transition-all"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-stone-950/85 hover:bg-stone-900 border border-yellow-500/50 text-yellow-300 text-[10px] sm:text-xs font-bold backdrop-blur-md shadow-md active:scale-95 transition-all cursor-pointer"
               >
                 <span>⬅</span> Bali menyang Centhang Ciri
               </button>
             </div>
+
+            {/* Status Kunci & Edit Jawaban (Pojok Tengen Ngisor) */}
+            {isEssayLocked && (
+              <div className="absolute bottom-2.5 right-4 z-30 flex items-center gap-2 bg-stone-950/90 border border-emerald-400/75 rounded-full px-3 py-1.5 shadow-xl backdrop-blur-md">
+                <span className="text-emerald-300 text-[10px] sm:text-xs font-bold">
+                  🔒 Wangsulan Terkunci
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsEssayLocked(false);
+                    setEssayToast({
+                      type: 'info',
+                      msg: '✏️ Saiki kowe bisa ngowahi wangsulan, banjur pencet Simpan.',
+                    });
+                    setTimeout(() => setEssayToast(null), 3500);
+                  }}
+                  className="px-2.5 py-0.5 rounded-full bg-gradient-to-r from-amber-400 to-yellow-500 hover:from-amber-300 hover:to-yellow-400 text-stone-950 text-[10px] sm:text-xs font-black cursor-pointer"
+                >
+                  ✏️ Edit Jawaban
+                </button>
+              </div>
+            )}
           </>
         )}
 
         {/* ========================================================
-            FLOATING TOP SWITCHER: TAHAP 1 ➔ TAHAP 2 ➔ LEVEL 2
+            FLOATING TOP SWITCHER (Tanpa nutupi navbar utawa logo!)
            ======================================================== */}
-        <div className="absolute top-2.5 right-[16%] z-40 flex items-center gap-1 bg-stone-950/90 backdrop-blur-md px-2 py-1 rounded-full border border-yellow-500/50 shadow-2xl">
+        <div
+          className={`absolute z-40 flex items-center gap-1 bg-stone-950/90 backdrop-blur-md px-2 py-1 rounded-full border border-yellow-500/50 shadow-2xl ${
+            activeView === 'centhang'
+              ? 'top-[10.8%] left-[57%] -translate-x-1/2'
+              : 'top-[9.8%] left-[57%] -translate-x-1/2'
+          }`}
+        >
           {/* Tab 1: Centhang Ciri Dulu */}
           <button
             type="button"
@@ -994,6 +1113,8 @@ export default function Level1OrientasiTokohPage() {
           </div>
         </div>
       )}
+
+      <LockedSceneAlert alert={lockAlert} onClose={clearLockAlert} />
     </div>
   );
 }

@@ -17,6 +17,7 @@ export default function Level2GladhenAkhirPage() {
 
   const [answer, setAnswer] = useState('');
   const [isSaving, setIsSaving] = useState(false);
+  const [isLocked, setIsLocked] = useState(false);
   const [toast, setToast] = useState(null);
   const [showSuccessModal, setShowSuccessModal] = useState(false);
   const [showStoryModal, setShowStoryModal] = useState(false);
@@ -52,8 +53,9 @@ export default function Level2GladhenAkhirPage() {
           .eq('user_id', user.id)
           .maybeSingle();
 
-        if (savedData?.gladhen_answer) {
+        if (savedData?.gladhen_answer?.trim()) {
           setAnswer(savedData.gladhen_answer);
+          setIsLocked(true);
         }
       } catch (err) {
         console.error('Error loading level 2 gladhen akhir:', err);
@@ -67,6 +69,14 @@ export default function Level2GladhenAkhirPage() {
 
   const handleSave = async () => {
     if (!currentUser) return;
+    if (isLocked) {
+      setToast({
+        type: 'info',
+        text: '🔒 Jawaban wis disimpen lan dikunci. Pencet "✏️ Edit Jawaban" yen arep ngowahi.',
+      });
+      setTimeout(() => setToast(null), 3500);
+      return;
+    }
 
     if (!answer.trim()) {
       setToast({
@@ -103,6 +113,7 @@ export default function Level2GladhenAkhirPage() {
         });
         setTimeout(() => setToast(null), 4000);
       } else {
+        setIsLocked(true);
         router.push('/level2/padhepokan');
       }
     } catch (err) {
@@ -182,9 +193,12 @@ export default function Level2GladhenAkhirPage() {
         <div className="absolute left-[43.6%] top-[47.0%] w-[45.2%] h-[24.8%] z-20">
           <textarea
             value={answer}
+            readOnly={isLocked}
             onChange={(e) => setAnswer(e.target.value)}
             placeholder="Tulis wangsulanmu ing kene ..."
-            className="w-full h-full bg-transparent text-amber-950 font-serif text-xs sm:text-sm md:text-base leading-[1.65rem] sm:leading-[2.1rem] md:leading-[2.45rem] tracking-wide px-3 py-1.5 border-none outline-none focus:outline-none focus:ring-0 resize-none overflow-y-auto placeholder:text-stone-400/85 placeholder:italic selection:bg-amber-300/40"
+            className={`w-full h-full bg-transparent text-amber-950 font-serif text-xs sm:text-sm md:text-base leading-[1.65rem] sm:leading-[2.1rem] md:leading-[2.45rem] tracking-wide px-3 py-1.5 border-none outline-none focus:outline-none focus:ring-0 resize-none overflow-y-auto placeholder:text-stone-400/85 placeholder:italic selection:bg-amber-300/40 ${
+              isLocked ? 'cursor-not-allowed opacity-90' : ''
+            }`}
           />
         </div>
 
@@ -213,15 +227,34 @@ export default function Level2GladhenAkhirPage() {
             <span>⬅</span> Bali menyang Labirin
           </Link>
 
-          {answer?.trim() && (
-            <Link
-              href="/level2/padhepokan"
-              className="pointer-events-auto flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-yellow-500/90 hover:bg-yellow-400 border border-yellow-300 text-stone-950 text-[10px] sm:text-xs font-black shadow-lg active:scale-95 transition-all"
-            >
-              <span>🏯 Lanjut menyang Padhepokan</span>
-              <span>➡</span>
-            </Link>
-          )}
+          <div className="pointer-events-auto flex items-center gap-2">
+            {isLocked && (
+              <button
+                type="button"
+                onClick={() => {
+                  setIsLocked(false);
+                  setToast({
+                    type: 'success',
+                    text: '✏️ Saiki kowe bisa ngowahi wangsulan, banjur pencet Simpan.',
+                  });
+                  setTimeout(() => setToast(null), 3500);
+                }}
+                className="flex items-center gap-1 px-3 py-1.5 rounded-full bg-emerald-950/95 hover:bg-emerald-900 border border-emerald-400 text-emerald-100 text-[10px] sm:text-xs font-bold shadow-lg cursor-pointer"
+              >
+                <span>🔒 Terkunci</span>
+                <span className="text-yellow-300">• ✏️ Edit Jawaban</span>
+              </button>
+            )}
+            {answer?.trim() && (
+              <Link
+                href="/level2/padhepokan"
+                className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-yellow-500/90 hover:bg-yellow-400 border border-yellow-300 text-stone-950 text-[10px] sm:text-xs font-black shadow-lg active:scale-95 transition-all"
+              >
+                <span>🏯 Lanjut menyang Padhepokan</span>
+                <span>➡</span>
+              </Link>
+            )}
+          </div>
         </div>
       </div>
 

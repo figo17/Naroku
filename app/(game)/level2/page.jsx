@@ -99,16 +99,6 @@ export default function Level2Adegan2Page() {
         />
 
         {/* ========================================================
-            NAVIGASI POJOK ATAS (HITBOXES)
-           ======================================================== */}
-        {/* Tombol Bali ke Peta Petualangan */}
-        <Link
-          href="/peta"
-          title="Bali menyang Peta Petualangan"
-          className="absolute left-[3.5%] top-[3.5%] w-[8%] h-[7%] rounded-xl bg-transparent hover:bg-yellow-400/15 hover:ring-1 hover:ring-yellow-300/40 active:scale-95 transition-all cursor-pointer z-30"
-        />
-
-        {/* ========================================================
             TOMBOL TRANSPARAN: LAJENGAKE >> (NEXT LEVEL 2)
            ======================================================== */}
         <button

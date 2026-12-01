@@ -7,7 +7,8 @@ import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import AnalogJoystick from '@/components/game/AnalogJoystick';
 import PixelRoroPair from '@/components/game/PixelRoroPair';
-import { recordLevel2Mission } from '@/lib/level2Progress';
+import { recordLevel2Mission, hasCompletedLevel2Mission } from '@/lib/level2Progress';
+import MissionCompletedBanner from '@/components/game/MissionCompletedBanner';
 
 const SPEED_X = 16.5;
 const SPEED_Y = 13.0;
@@ -88,6 +89,8 @@ export default function Level2AlasKapakPage() {
   const [isChopping, setIsChopping] = useState(false);
   const [woodChips, setWoodChips] = useState([]);
   const [toast, setToast] = useState(null);
+  const [missionCompleted, setMissionCompleted] = useState(false);
+  const [isReplaying, setIsReplaying] = useState(false);
 
   useEffect(() => {
     hasAxeRef.current = hasAxe;
@@ -103,8 +106,12 @@ export default function Level2AlasKapakPage() {
     router.prefetch('/level2/kali');
     supabase.auth
       .getUser()
-      .then(({ data: { user } }) => {
+      .then(async ({ data: { user } }) => {
         if (!user) router.push('/login?role=murid');
+        else {
+          const done = await hasCompletedLevel2Mission(supabase, 'alas');
+          setMissionCompleted(done);
+        }
       })
       .finally(() => setLoading(false));
   }, [router, supabase]);
@@ -531,6 +538,13 @@ export default function Level2AlasKapakPage() {
           {toast.text}
         </div>
       )}
+      <MissionCompletedBanner
+        isCompleted={missionCompleted}
+        isReplaying={isReplaying}
+        onReplay={() => setIsReplaying(true)}
+        nextHref="/level2/kali"
+        nextLabel="Nyebrang Kali"
+      />
     </div>
   );
 }

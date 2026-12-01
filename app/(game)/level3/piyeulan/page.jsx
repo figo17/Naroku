@@ -10,6 +10,8 @@ import {
   PIYEULAN_BOX_X,
   scorePiyeulanAnswers,
 } from '@/data/piyeulanLevel3';
+import { fetchStudentProgress, checkSceneAccess } from '@/lib/studentProgress';
+import LockedSceneAlert from '@/components/game/LockedSceneAlert';
 
 export default function Level3PiyeulanPage() {
   const router = useRouter();
@@ -23,6 +25,8 @@ export default function Level3PiyeulanPage() {
   // Map { "1": "bener" | "salah", ..., "10": "bener" | "salah" }
   const [answers, setAnswers] = useState({});
   const [isChecked, setIsChecked] = useState(false);
+  const [isLocked, setIsLocked] = useState(false);
+  const [lockAlert, setLockAlert] = useState(null);
   const [isSaving, setIsSaving] = useState(false);
   const [showResultModal, setShowResultModal] = useState(false);
   const [toast, setToast] = useState(null);
@@ -31,6 +35,17 @@ export default function Level3PiyeulanPage() {
     router.prefetch('/level3/piwulang');
     async function load() {
       try {
+        const prog = await fetchStudentProgress(supabase);
+        if (!prog.loggedIn) {
+          router.push('/login?role=murid');
+          return;
+        }
+        const access = checkSceneAccess('/level3/piyeulan', prog);
+        if (!access.allowed) {
+          setLockAlert(access);
+          return;
+        }
+
         const {
           data: { user },
         } = await supabase.auth.getUser();
@@ -58,6 +73,7 @@ export default function Level3PiyeulanPage() {
           setAnswers(saved.answers);
           if (saved.is_completed) {
             setIsChecked(true);
+            setIsLocked(true);
           }
         }
       } catch (err) {
@@ -112,6 +128,13 @@ export default function Level3PiyeulanPage() {
   }, []);
 
   const handleSelectChoice = (itemId, choice) => {
+    if (isLocked) {
+      setToast({
+        type: 'error',
+        text: '🔒 Jawaban Piyeulan wis dikunci! Pencet "✏️ Edit Jawaban" kanggo ngowahi.',
+      });
+      return;
+    }
     playSound(choice);
     setAnswers((prev) => ({
       ...prev,
@@ -123,7 +146,11 @@ export default function Level3PiyeulanPage() {
   };
 
   const handlePriksaJawaban = async () => {
-    if (!currentUser) return;
+    if (!currentUser || lockAlert) return;
+    if (isLocked) {
+      setShowResultModal(true);
+      return;
+    }
 
     const unanswered = PIYEULAN_ITEMS.filter((it) => !answers[it.id]);
     if (unanswered.length > 0) {
@@ -167,6 +194,7 @@ export default function Level3PiyeulanPage() {
       } else {
         playSound('fanfare');
         setIsChecked(true);
+        setIsLocked(true);
         setShowResultModal(true);
       }
     } catch (err) {
@@ -238,6 +266,22 @@ export default function Level3PiyeulanPage() {
           <div className="px-3 py-1 rounded-full bg-stone-950/90 border border-amber-400/75 text-amber-200 text-[10px] sm:text-xs font-extrabold shadow-md">
             ✓ Dicenthang: <span className="text-yellow-300">{answeredCount}/10</span>
           </div>
+          {isLocked && (
+            <button
+              type="button"
+              onClick={() => {
+                setIsLocked(false);
+                setIsChecked(false);
+                setToast({
+                  type: 'info',
+                  text: '✏️ Saiki kowe bisa ngowahi centhangan, banjur klik "Priksa Jawaban".',
+                });
+              }}
+              className="px-2.5 py-1 rounded-full bg-stone-900 hover:bg-stone-800 border border-emerald-400/80 text-emerald-200 text-[10px] sm:text-xs font-bold shadow-md cursor-pointer"
+            >
+              🔒 • ✏️ Edit Jawaban
+            </button>
+          )}
           {isChecked && (
             <>
               <button
@@ -444,7 +488,11 @@ export default function Level3PiyeulanPage() {
             <div className="p-4 bg-stone-900 border-t border-stone-800 flex flex-wrap items-center justify-between gap-2">
               <button
                 type="button"
-                onClick={() => setShowResultModal(false)}
+                onClick={() => {
+                  setIsLocked(false);
+                  setIsChecked(false);
+                  setShowResultModal(false);
+                }}
                 className="px-4 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 border border-stone-600 text-stone-200 text-xs font-bold cursor-pointer"
               >
                 ✏️ Dandanana Jawaban
@@ -466,6 +514,12 @@ export default function Level3PiyeulanPage() {
             </div>
           </div>
         </div>
+      )}
+      {lockAlert && (
+        <LockedSceneAlert
+          alert={lockAlert}
+          onClose={() => router.push('/peta')}
+        />
       )}
     </div>
   );

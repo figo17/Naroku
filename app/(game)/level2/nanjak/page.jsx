@@ -18,6 +18,7 @@ export default function Level2NanjakPage() {
   // Essay / Tugas Nulis State
   const [answer, setAnswer] = useState('');
   const [isSaving, setIsSaving] = useState(false);
+  const [isLocked, setIsLocked] = useState(false);
   const [toast, setToast] = useState(null);
   const [showSuccessModal, setShowSuccessModal] = useState(false);
   const [showStoryModal, setShowStoryModal] = useState(false);
@@ -55,8 +56,9 @@ export default function Level2NanjakPage() {
           .eq('user_id', user.id)
           .maybeSingle();
 
-        if (savedData?.answer) {
+        if (savedData?.answer?.trim()) {
           setAnswer(savedData.answer);
+          setIsLocked(true);
         }
       } catch (err) {
         console.error('Error loading level 2 nanjak data:', err);
@@ -70,6 +72,14 @@ export default function Level2NanjakPage() {
 
   const handleSave = async () => {
     if (!currentUser) return;
+    if (isLocked) {
+      setToast({
+        type: 'info',
+        text: '🔒 Jawaban wis disimpen lan dikunci. Pencet "✏️ Edit Jawaban" yen arep ngowahi.',
+      });
+      setTimeout(() => setToast(null), 3500);
+      return;
+    }
 
     if (!answer.trim()) {
       setToast({
@@ -106,6 +116,7 @@ export default function Level2NanjakPage() {
         });
         setTimeout(() => setToast(null), 4000);
       } else {
+        setIsLocked(true);
         router.push('/level2/mucuk');
       }
     } catch (err) {
@@ -151,7 +162,7 @@ export default function Level2NanjakPage() {
            ======================================================== */}
         {/* Logo / Judul Kiri Atas -> Beranda */}
         <Link
-          href="/"
+          href="/beranda"
           title="Legenda Rara Kuning - Bali menyang Beranda"
           className="absolute left-[2.5%] top-[1.5%] w-[18%] h-[8%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30"
         />
@@ -194,9 +205,12 @@ export default function Level2NanjakPage() {
         <div className="absolute left-[45.2%] top-[46.0%] w-[51.0%] h-[32.5%] z-20">
           <textarea
             value={answer}
+            readOnly={isLocked}
             onChange={(e) => setAnswer(e.target.value)}
             placeholder="Tulis wangsulanmu ing kéné ..."
-            className="w-full h-full bg-transparent text-amber-950 font-serif text-xs sm:text-sm md:text-base leading-relaxed sm:leading-[2.6rem] md:leading-[3.0rem] tracking-wide px-3 py-1.5 border-none outline-none focus:outline-none focus:ring-0 resize-none overflow-y-auto placeholder:text-stone-400/70 selection:bg-amber-300/40"
+            className={`w-full h-full bg-transparent text-amber-950 font-serif text-xs sm:text-sm md:text-base leading-relaxed sm:leading-[2.6rem] md:leading-[3.0rem] tracking-wide px-3 py-1.5 border-none outline-none focus:outline-none focus:ring-0 resize-none overflow-y-auto placeholder:text-stone-400/70 selection:bg-amber-300/40 ${
+              isLocked ? 'cursor-not-allowed opacity-90' : ''
+            }`}
             style={{
               textShadow: '0 0 1px rgba(0,0,0,0.1)',
             }}
@@ -228,15 +242,34 @@ export default function Level2NanjakPage() {
             <span>⬅</span> Bali menyang Asil Perawatan
           </Link>
 
-          {answer?.trim() && (
-            <Link
-              href="/level2/mucuk"
-              className="pointer-events-auto flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-yellow-500/90 hover:bg-yellow-400 border border-yellow-300 text-stone-950 text-[10px] sm:text-xs font-black shadow-lg active:scale-95 transition-all animate-pulse"
-            >
-              <span>Banjur menyang Adegan Mucuk</span>
-              <span>➡</span>
-            </Link>
-          )}
+          <div className="pointer-events-auto flex items-center gap-2">
+            {isLocked && (
+              <button
+                type="button"
+                onClick={() => {
+                  setIsLocked(false);
+                  setToast({
+                    type: 'success',
+                    text: '✏️ Saiki kowe bisa ngowahi wangsulan, banjur pencet Simpan.',
+                  });
+                  setTimeout(() => setToast(null), 3500);
+                }}
+                className="flex items-center gap-1 px-3 py-1.5 rounded-full bg-emerald-950/95 hover:bg-emerald-900 border border-emerald-400 text-emerald-100 text-[10px] sm:text-xs font-bold shadow-lg cursor-pointer"
+              >
+                <span>🔒 Terkunci</span>
+                <span className="text-yellow-300">• ✏️ Edit Jawaban</span>
+              </button>
+            )}
+            {answer?.trim() && (
+              <Link
+                href="/level2/mucuk"
+                className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-yellow-500/90 hover:bg-yellow-400 border border-yellow-300 text-stone-950 text-[10px] sm:text-xs font-black shadow-lg active:scale-95 transition-all animate-pulse"
+              >
+                <span>Banjur menyang Adegan Mucuk</span>
+                <span>➡</span>
+              </Link>
+            )}
+          </div>
         </div>
       </div>
 

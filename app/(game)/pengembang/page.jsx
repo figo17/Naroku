@@ -4,10 +4,21 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
+import { useStudentProgress } from '@/lib/studentProgress';
+import LockedSceneAlert from '@/components/game/LockedSceneAlert';
 
 export default function ProfilPengembangPage() {
   const router = useRouter();
+  const { navigateGuarded, lockAlert, clearLockAlert } = useStudentProgress();
   const [audioPlaying, setAudioPlaying] = useState(false);
+
+  const handleSafeBack = () => {
+    if (typeof window !== 'undefined' && window.history.length > 1) {
+      router.back();
+    } else {
+      router.push('/beranda');
+    }
+  };
 
   useEffect(() => {
     router.prefetch('/peta');
@@ -54,50 +65,64 @@ export default function ProfilPengembangPage() {
           <Link
             href="/beranda"
             title="Menu Beranda"
-            className="absolute left-[26.2%] top-[1.8%] w-[4.5%] h-[4.2%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30"
+            className="absolute left-[26.4%] top-[1.6%] w-[4.2%] h-[4.4%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30"
           />
           <Link
             href="/materi"
             title="Materi"
-            className="absolute left-[31.8%] top-[1.8%] w-[5.0%] h-[4.2%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30"
+            className="absolute left-[31.8%] top-[1.6%] w-[4.6%] h-[4.4%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30"
           />
           <Link
             href="/cptp"
             title="CP/TP"
-            className="absolute left-[37.8%] top-[1.8%] w-[4.8%] h-[4.2%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30"
+            className="absolute left-[37.6%] top-[1.6%] w-[4.5%] h-[4.4%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30"
           />
           <Link
-            href="/materi?slide=4"
-            title="Tokoh"
-            className="absolute left-[43.5%] top-[1.8%] w-[4.8%] h-[4.2%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30"
+            href="/level1"
+            title="Tokoh – Level 1"
+            className="absolute left-[43.2%] top-[1.6%] w-[4.2%] h-[4.4%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30"
           />
           <Link
             href="/peta"
-            title="Peta Petualangan"
-            className="absolute left-[49.0%] top-[1.8%] w-[11.5%] h-[4.2%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30"
+            title="Misi – Peta Petualangan"
+            className="absolute left-[48.6%] top-[1.6%] w-[3.6%] h-[4.4%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30"
           />
           <Link
-            href="/level3/simpanan"
+            href="/peta"
+            title="Ngulandara – Peta Petualangan"
+            className="absolute left-[53.0%] top-[1.6%] w-[7.2%] h-[4.4%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30"
+          />
+          <button
+            type="button"
+            onClick={() => navigateGuarded('/level3/simpanan')}
             title="Jurnal – Simpanan Jawaban"
-            className="absolute left-[61.2%] top-[1.8%] w-[5.2%] h-[4.2%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30"
-          />
-          <Link
-            href="/level2/grojogan"
+            className="absolute left-[61.2%] top-[1.6%] w-[4.4%] h-[4.4%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30"
+          >
+            <span className="sr-only">Jurnal</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => navigateGuarded('/level2/grojogan')}
             title="Grojogan Rara Kuning"
-            className="absolute left-[67.2%] top-[1.8%] w-[6.5%] h-[4.2%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30"
-          />
-          <Link
-            href="/level3/piyeulan"
+            className="absolute left-[66.8%] top-[1.6%] w-[6.0%] h-[4.4%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30"
+          >
+            <span className="sr-only">Grojogan</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => navigateGuarded('/level3/piyeulan')}
             title="Evaluasi Piyeulan"
-            className="absolute left-[74.5%] top-[1.8%] w-[6.5%] h-[4.2%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30"
-          />
+            className="absolute left-[74.0%] top-[1.6%] w-[5.8%] h-[4.4%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30"
+          >
+            <span className="sr-only">Evaluasi</span>
+          </button>
 
           {/* Speaker */}
           <button
             type="button"
             onClick={() => setAudioPlaying((p) => !p)}
             title={audioPlaying ? 'Pateni Swara' : 'Uripake Swara'}
-            className="absolute left-[83.4%] top-[1.4%] w-[3.8%] h-[4.8%] rounded-full bg-transparent hover:bg-yellow-400/20 cursor-pointer z-30 flex items-center justify-center"
+            className="absolute left-[83.6%] top-[1.4%] w-[3.8%] h-[4.8%] rounded-full bg-transparent hover:bg-yellow-400/20 cursor-pointer z-30 flex items-center justify-center"
           >
             {audioPlaying && (
               <span className="w-2 h-2 rounded-full bg-yellow-400 animate-ping" />
@@ -108,10 +133,10 @@ export default function ProfilPengembangPage() {
           {/* Tombol Transparan Presisi "⬅ Bali" ing Pojok Tengen Ndhuwur Gambar */}
           <button
             type="button"
-            onClick={() => router.back()}
+            onClick={handleSafeBack}
             title="Bali"
             aria-label="Bali"
-            className="absolute left-[88.8%] top-[1.4%] w-[8.8%] h-[4.8%] rounded-full bg-transparent hover:bg-yellow-400/20 hover:ring-2 hover:ring-yellow-300 active:scale-95 transition-all cursor-pointer z-35"
+            className="absolute left-[89.0%] top-[1.4%] w-[8.6%] h-[4.8%] rounded-full bg-transparent hover:bg-yellow-400/20 hover:ring-2 hover:ring-yellow-300 active:scale-95 transition-all cursor-pointer z-35"
           >
             <span className="sr-only">Bali</span>
           </button>
@@ -122,7 +147,7 @@ export default function ProfilPengembangPage() {
       <div className="relative z-20 w-full px-4 sm:px-8 py-2 bg-[#021009]/90 border-t border-emerald-900/60 backdrop-blur-md flex items-center justify-between gap-3">
         <button
           type="button"
-          onClick={() => router.back()}
+          onClick={handleSafeBack}
           className="px-4 sm:px-5 py-1.5 rounded-full bg-stone-900 hover:bg-stone-800 border border-yellow-500/60 text-yellow-300 font-bold text-xs sm:text-sm shadow active:scale-95 transition cursor-pointer flex items-center gap-1.5"
         >
           <span>⬅</span>
@@ -148,6 +173,8 @@ export default function ProfilPengembangPage() {
           </Link>
         </div>
       </div>
+
+      <LockedSceneAlert alert={lockAlert} onClose={clearLockAlert} />
     </div>
   );
 }

@@ -6,7 +6,8 @@ import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import AnalogJoystick from '@/components/game/AnalogJoystick';
-import { recordLevel2Mission } from '@/lib/level2Progress';
+import { recordLevel2Mission, hasCompletedLevel2Mission } from '@/lib/level2Progress';
+import MissionCompletedBanner from '@/components/game/MissionCompletedBanner';
 
 const NGOLAH_STEPS = [
   {
@@ -97,6 +98,8 @@ export default function Level2NgolahJamuPage() {
 
   const [showStoryModal, setShowStoryModal] = useState(false);
   const [showHelpModal, setShowHelpModal] = useState(false);
+  const [missionCompleted, setMissionCompleted] = useState(false);
+  const [isReplaying, setIsReplaying] = useState(false);
 
   useEffect(() => {
     completedStepsRef.current = completedSteps;
@@ -106,8 +109,12 @@ export default function Level2NgolahJamuPage() {
     router.prefetch('/level2/ngunjuk');
     supabase.auth
       .getUser()
-      .then(({ data: { user } }) => {
+      .then(async ({ data: { user } }) => {
         if (!user) router.push('/login?role=murid');
+        else {
+          const done = await hasCompletedLevel2Mission(supabase, 'ngolah');
+          setMissionCompleted(done);
+        }
       })
       .finally(() => setLoading(false));
   }, [router, supabase]);
@@ -777,6 +784,13 @@ export default function Level2NgolahJamuPage() {
           </div>
         </div>
       )}
+      <MissionCompletedBanner
+        isCompleted={missionCompleted}
+        isReplaying={isReplaying}
+        onReplay={() => setIsReplaying(true)}
+        nextHref="/level2/ngunjuk"
+        nextLabel="Nglunjuk Jamu"
+      />
     </div>
   );
 }

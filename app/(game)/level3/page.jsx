@@ -5,6 +5,8 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
+import { fetchStudentProgress, checkSceneAccess } from '@/lib/studentProgress';
+import LockedSceneAlert from '@/components/game/LockedSceneAlert';
 
 export default function Level3IntroPage() {
   const router = useRouter();
@@ -15,13 +17,20 @@ export default function Level3IntroPage() {
   const [audioPlaying, setAudioPlaying] = useState(false);
   const [hoveredStart, setHoveredStart] = useState(false);
   const [showMateriModal, setShowMateriModal] = useState(false);
+  const [lockAlert, setLockAlert] = useState(null);
 
   useEffect(() => {
     router.prefetch('/level3/nulis');
-    supabase.auth
-      .getUser()
-      .then(({ data: { user } }) => {
-        if (!user) router.push('/login?role=murid');
+    fetchStudentProgress(supabase)
+      .then((prog) => {
+        if (!prog.loggedIn) {
+          router.push('/login?role=murid');
+          return;
+        }
+        const access = checkSceneAccess('/level3', prog);
+        if (!access.allowed) {
+          setLockAlert(access);
+        }
       })
       .finally(() => setLoading(false));
   }, [router, supabase]);
@@ -55,9 +64,10 @@ export default function Level3IntroPage() {
   }, []);
 
   const handleMiwitiNulis = useCallback(() => {
+    if (lockAlert) return;
     playChime();
     router.push('/level3/nulis');
-  }, [playChime, router]);
+  }, [lockAlert, playChime, router]);
 
   if (loading) {
     return (
@@ -194,6 +204,12 @@ export default function Level3IntroPage() {
             </div>
           </div>
         </div>
+      )}
+      {lockAlert && (
+        <LockedSceneAlert
+          alert={lockAlert}
+          onClose={() => router.push('/peta')}
+        />
       )}
     </div>
   );

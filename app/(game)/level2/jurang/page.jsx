@@ -7,7 +7,8 @@ import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import AnalogJoystick from '@/components/game/AnalogJoystick';
 import PixelRoroPair from '@/components/game/PixelRoroPair';
-import { recordLevel2Mission } from '@/lib/level2Progress';
+import { recordLevel2Mission, hasCompletedLevel2Mission } from '@/lib/level2Progress';
+import MissionCompletedBanner from '@/components/game/MissionCompletedBanner';
 
 const CROSS_SPEED = 15.5; // % per detik (alon lan alus nganti mentok tepi tengen layar)
 
@@ -32,13 +33,19 @@ export default function Level2JurangTaliPage() {
   const [charPos, setCharPos] = useState({ x: 20, y: 76 });
   const [isCrossing, setIsCrossing] = useState(false);
   const [toast, setToast] = useState(null);
+  const [missionCompleted, setMissionCompleted] = useState(false);
+  const [isReplaying, setIsReplaying] = useState(false);
 
   useEffect(() => {
     router.prefetch('/level2/gua');
     supabase.auth
       .getUser()
-      .then(({ data: { user } }) => {
+      .then(async ({ data: { user } }) => {
         if (!user) router.push('/login?role=murid');
+        else {
+          const done = await hasCompletedLevel2Mission(supabase, 'jurang');
+          setMissionCompleted(done);
+        }
       })
       .finally(() => setLoading(false));
   }, [router, supabase]);
@@ -154,7 +161,7 @@ export default function Level2JurangTaliPage() {
 
   return (
     <div className="relative w-screen h-screen bg-[#030c07] text-stone-100 flex flex-col items-center justify-center overflow-hidden select-none font-sans">
-      <div className="relative w-full h-full max-w-[calc(100vh*16/9)] max-h-[calc(100vw*9/16)] aspect-[16/9] overflow-hidden shadow-2xl select-none">
+      <div className="relative w-full h-full max-w-[calc(100vh*1024/572)] max-h-[calc(100vw*572/1024)] aspect-[1024/572] overflow-hidden shadow-2xl select-none">
         <Image
           src="/assets/level2/screen_jurang_tali_putus_clean.jpg"
           alt="Jurang Tali Putus"
@@ -254,6 +261,13 @@ export default function Level2JurangTaliPage() {
           {toast.text}
         </div>
       )}
+      <MissionCompletedBanner
+        isCompleted={missionCompleted}
+        isReplaying={isReplaying}
+        onReplay={() => setIsReplaying(true)}
+        nextHref="/level2/gua"
+        nextLabel="Guwa Peteng"
+      />
     </div>
   );
 }

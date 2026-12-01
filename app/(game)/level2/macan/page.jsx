@@ -7,7 +7,8 @@ import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import AnalogJoystick from '@/components/game/AnalogJoystick';
 import PixelRoroPair from '@/components/game/PixelRoroPair';
-import { recordLevel2Mission } from '@/lib/level2Progress';
+import { recordLevel2Mission, hasCompletedLevel2Mission } from '@/lib/level2Progress';
+import MissionCompletedBanner from '@/components/game/MissionCompletedBanner';
 
 const START_POS = { x: 24, y: 89 };
 // Diperlambat supaya macan mlaku alon-alon nyebrang dalan alas (6.2 detik)
@@ -62,14 +63,20 @@ export default function Level2MacanPage() {
     remainSafeSec: 0,
   });
   const [toast, setToast] = useState(null);
+  const [missionCompleted, setMissionCompleted] = useState(false);
+  const [isReplaying, setIsReplaying] = useState(false);
 
   useEffect(() => {
     router.prefetch('/level2/pring');
     startTimeRef.current = performance.now() - Math.floor(WALK_MS * 0.42);
     supabase.auth
       .getUser()
-      .then(({ data: { user } }) => {
+      .then(async ({ data: { user } }) => {
         if (!user) router.push('/login?role=murid');
+        else {
+          const done = await hasCompletedLevel2Mission(supabase, 'macan');
+          setMissionCompleted(done);
+        }
       })
       .finally(() => setLoading(false));
   }, [router, supabase]);
@@ -246,7 +253,7 @@ export default function Level2MacanPage() {
         <img src="/assets/level2/macan-walk-sheet.png" alt="" />
       </div>
 
-      <div className="relative w-full h-full max-w-[calc(100vh*16/9)] max-h-[calc(100vw*9/16)] aspect-[16/9] overflow-hidden shadow-2xl">
+      <div className="relative w-full h-full max-w-[calc(100vh*1024/571)] max-h-[calc(100vw*571/1024)] aspect-[1024/571] overflow-hidden shadow-2xl">
         {/* Latar Polos Tanpa Karakter Cewek Bawaan */}
         <Image
           src="/assets/level2/screen_macan_polos.jpg"
@@ -360,6 +367,13 @@ export default function Level2MacanPage() {
           {toast.text}
         </div>
       )}
+      <MissionCompletedBanner
+        isCompleted={missionCompleted}
+        isReplaying={isReplaying}
+        onReplay={() => setIsReplaying(true)}
+        nextHref="/level2/pring"
+        nextLabel="Kreteg Pring"
+      />
     </div>
   );
 }

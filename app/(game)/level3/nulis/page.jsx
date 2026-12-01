@@ -6,6 +6,8 @@ import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import SimpananJawabanView from '@/components/game/SimpananJawabanView';
+import { fetchStudentProgress, checkSceneAccess } from '@/lib/studentProgress';
+import LockedSceneAlert from '@/components/game/LockedSceneAlert';
 
 /*
   Lv 3 – Mode Nulis (1024 x 768, 4:3)
@@ -55,6 +57,8 @@ export default function Level3NulisPage() {
   const [studentProfile, setStudentProfile] = useState(null);
   const [narasi, setNarasi] = useState('');
   const [isSaving, setIsSaving] = useState(false);
+  const [isLocked, setIsLocked] = useState(false);
+  const [lockAlert, setLockAlert] = useState(null);
   const [toast, setToast] = useState(null);
   const [audioPlaying, setAudioPlaying] = useState(false);
 
@@ -64,6 +68,17 @@ export default function Level3NulisPage() {
   useEffect(() => {
     async function load() {
       try {
+        const prog = await fetchStudentProgress(supabase);
+        if (!prog.loggedIn) {
+          router.push('/login?role=murid');
+          return;
+        }
+        const access = checkSceneAccess('/level3/nulis', prog);
+        if (!access.allowed) {
+          setLockAlert(access);
+          return;
+        }
+
         const {
           data: { user },
         } = await supabase.auth.getUser();
@@ -78,7 +93,10 @@ export default function Level3NulisPage() {
           supabase.from('level3_nulis_answers').select('narasi').eq('user_id', user.id).maybeSingle(),
         ]);
         if (profile) setStudentProfile(profile);
-        if (saved?.narasi) setNarasi(saved.narasi);
+        if (saved?.narasi?.trim()) {
+          setNarasi(saved.narasi);
+          setIsLocked(true);
+        }
       } catch (err) {
         console.error('Error loading level 3 nulis:', err);
       } finally {
@@ -100,7 +118,14 @@ export default function Level3NulisPage() {
   const sentenceCount = narasi.split(/[.!?]+/).filter((s) => s.trim().length > 3).length;
 
   const handleSimpen = useCallback(async () => {
-    if (!currentUser) return;
+    if (!currentUser || lockAlert) return;
+    if (isLocked) {
+      setToast({
+        type: 'info',
+        text: '🔒 Tulisan wis disimpen lan dikunci. Pencet "✏️ Edit Jawaban" dhisik kanggo ngowahi.',
+      });
+      return;
+    }
     if (!narasi.trim()) {
       setToast({ type: 'error', text: 'Tulisen dhisik critamu sadurunge nyimpen!' });
       return;
@@ -122,6 +147,7 @@ export default function Level3NulisPage() {
         console.error('Supabase error saving level 3 narasi:', error);
         setToast({ type: 'error', text: 'Gagal nyimpen. Priksa sambungan internetmu!' });
       } else {
+        setIsLocked(true);
         setModal('saved');
       }
     } catch (err) {
@@ -130,7 +156,7 @@ export default function Level3NulisPage() {
     } finally {
       setIsSaving(false);
     }
-  }, [currentUser, narasi, studentProfile, supabase]);
+  }, [currentUser, isLocked, lockAlert, narasi, studentProfile, supabase]);
 
   if (loading) {
     return (
@@ -146,6 +172,13 @@ export default function Level3NulisPage() {
       <SimpananJawabanView
         onClose={() => setShowSimpanan(false)}
         onInsertText={(txt) => {
+          if (isLocked) {
+            setToast({
+              type: 'info',
+              text: '🔒 Tulisan lagi dikunci. Pencet "✏️ Edit Jawaban" dhisik sadurunge nambah teks.',
+            });
+            return;
+          }
           setNarasi((prev) => (prev.trim() ? `${prev.trim()} ${txt}` : txt));
           setToast({ type: 'success', text: '✨ Jawaban sadurunge dilebokake menyang narasi!' });
         }}
@@ -194,10 +227,13 @@ export default function Level3NulisPage() {
         {/* ===== TEXTBOX TRANSPARAN ING NDHUWUR GARIS KERTAS ===== */}
         <textarea
           value={narasi}
+          readOnly={isLocked}
           onChange={(e) => setNarasi(e.target.value)}
           placeholder="Tulisen critane Legenda Rara Kuning ing kene ..."
           spellCheck={false}
-          className="absolute z-20 left-[4.3%] top-[55.2%] w-[69.9%] h-[31.05%] bg-transparent text-amber-950 font-serif tracking-wide px-[0.8%] py-0 border-none outline-none focus:outline-none focus:ring-0 resize-none overflow-y-auto placeholder:text-stone-400/90 placeholder:italic selection:bg-amber-300/40 select-text"
+          className={`absolute z-20 left-[4.3%] top-[55.2%] w-[69.9%] h-[31.05%] bg-transparent text-amber-950 font-serif tracking-wide px-[0.8%] py-0 border-none outline-none focus:outline-none focus:ring-0 resize-none overflow-y-auto placeholder:text-stone-400/90 placeholder:italic selection:bg-amber-300/40 select-text ${
+            isLocked ? 'cursor-not-allowed opacity-90' : ''
+          }`}
           style={{ fontSize: '2.2cqh', lineHeight: '3.45cqh' }}
         />
 
@@ -206,8 +242,24 @@ export default function Level3NulisPage() {
           {wordCount} tembung
         </div>
 
-        {/* Tombol Cepat Bukak Galeri Apresiasi & Piyeulan Siswa */}
-        <div className="absolute z-30 left-[2.2%] bottom-[2.2%] flex items-center gap-1.5">
+        {/* Tombol Cepat Bukak Galeri Apresiasi, Piyeulan, & Status Kunci/Edit */}
+        <div className="absolute z-30 left-[2.2%] bottom-[2.2%] flex flex-wrap items-center gap-1.5">
+          {isLocked && (
+            <button
+              type="button"
+              onClick={() => {
+                setIsLocked(false);
+                setToast({
+                  type: 'info',
+                  text: '✏️ Saiki kowe bisa ngowahi narasi, banjur klik "Simpen".',
+                });
+              }}
+              className="px-3 py-1.5 rounded-full bg-emerald-950/95 hover:bg-emerald-900 border-2 border-emerald-400 text-emerald-100 text-[10px] sm:text-xs font-black shadow-lg active:scale-95 transition-all cursor-pointer flex items-center gap-1"
+            >
+              <span>🔒 Terkunci</span>
+              <span className="text-yellow-300">• ✏️ Edit Jawaban</span>
+            </button>
+          )}
           <Link
             href="/level3/apresiasi"
             title="Bukak Galeri Wangsulan Siswa (Love & Komentar)"
@@ -231,13 +283,26 @@ export default function Level3NulisPage() {
           className="absolute left-[80.0%] top-[71.9%] w-[19.2%] h-[6.5%] rounded-lg bg-transparent hover:bg-yellow-300/20 hover:ring-2 hover:ring-yellow-300 active:scale-[0.98] transition-all cursor-pointer z-30">
           <span className="sr-only">Priksa Gladhen</span>
         </button>
-        <button type="button" onClick={handleSimpen} disabled={isSaving} title={isSaving ? 'Nyimpen...' : 'Simpen'}
+        <button type="button" onClick={handleSimpen} disabled={isSaving} title={isSaving ? 'Nyimpen...' : isLocked ? 'Wis dikunci – Klik Edit Jawaban' : 'Simpen'}
           className="absolute left-[80.0%] top-[79.3%] w-[19.2%] h-[6.5%] rounded-lg bg-transparent hover:bg-emerald-300/20 hover:ring-2 hover:ring-emerald-300 active:scale-[0.98] transition-all cursor-pointer z-30 flex items-center justify-end pr-3 disabled:opacity-70">
           {isSaving && <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />}
           <span className="sr-only">Simpen</span>
         </button>
-        <button type="button" onClick={() => setModal('ngulang')} title="Ngulang"
-          className="absolute left-[80.0%] top-[86.8%] w-[19.2%] h-[6.5%] rounded-lg bg-transparent hover:bg-red-300/20 hover:ring-2 hover:ring-red-300 active:scale-[0.98] transition-all cursor-pointer z-30">
+        <button
+          type="button"
+          onClick={() => {
+            if (isLocked) {
+              setToast({
+                type: 'info',
+                text: '🔒 Tulisan wis dikunci. Pencet "✏️ Edit Jawaban" dhisik kanggo ngosongake.',
+              });
+              return;
+            }
+            setModal('ngulang');
+          }}
+          title="Ngulang"
+          className="absolute left-[80.0%] top-[86.8%] w-[19.2%] h-[6.5%] rounded-lg bg-transparent hover:bg-red-300/20 hover:ring-2 hover:ring-red-300 active:scale-[0.98] transition-all cursor-pointer z-30"
+        >
           <span className="sr-only">Ngulang</span>
         </button>
       </div>
@@ -300,7 +365,23 @@ export default function Level3NulisPage() {
                 <h3 className="text-xl font-serif font-black text-yellow-400 text-center">Crita Kasil Disimpen!</h3>
                 <p className="text-xs sm:text-sm text-stone-300 font-serif text-center">Narasi Legenda Rara Kuning ({wordCount} tembung) wis disimpen lan bisa diwaca guru ing Dashboard.</p>
                 <div className="flex flex-wrap gap-2 justify-center">
-                  <button type="button" onClick={() => setModal(null)} className="px-4 py-2.5 rounded-xl bg-stone-800 hover:bg-stone-700 border border-stone-600 text-stone-300 text-xs font-bold cursor-pointer">Terusake Nulis</button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsLocked(false);
+                      setModal(null);
+                    }}
+                    className="px-4 py-2.5 rounded-xl bg-stone-800 hover:bg-stone-700 border border-stone-600 text-stone-300 text-xs font-bold cursor-pointer"
+                  >
+                    ✏️ Edit Tulisan
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setModal(null)}
+                    className="px-4 py-2.5 rounded-xl bg-stone-800 hover:bg-stone-700 border border-emerald-500/60 text-emerald-300 text-xs font-bold cursor-pointer"
+                  >
+                    🔒 Kunci &amp; Tutup
+                  </button>
                   <button
                     type="button"
                     onClick={() => {
@@ -363,6 +444,12 @@ export default function Level3NulisPage() {
             )}
           </div>
         </div>
+      )}
+      {lockAlert && (
+        <LockedSceneAlert
+          alert={lockAlert}
+          onClose={() => router.push('/peta')}
+        />
       )}
     </div>
   );

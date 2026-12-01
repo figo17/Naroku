@@ -5,15 +5,18 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
+import { useStudentProgress } from '@/lib/studentProgress';
+import LockedSceneAlert from '@/components/game/LockedSceneAlert';
 
 export default function PetaPetualanganPage() {
   const router = useRouter();
   const supabase = createClient();
+  const { progress, navigateGuarded, lockAlert, clearLockAlert } = useStudentProgress();
   const [studentProfile, setStudentProfile] = useState(null);
   const [audioPlaying, setAudioPlaying] = useState(false);
   const [hoveredLevel, setHoveredLevel] = useState(null);
   const [isLevel1Done, setIsLevel1Done] = useState(false);
-  const [showLockToast, setShowLockToast] = useState(false);
+  const [isLevel2Done, setIsLevel2Done] = useState(false);
 
   useEffect(() => {
     async function checkAuth() {
@@ -36,20 +39,39 @@ export default function PetaPetualanganPage() {
         setStudentProfile(profile);
       }
 
-      // Check if student completed Level 1 essay
-      const { data: essayData } = await supabase
-        .from('level1_essay_answers')
-        .select('tokoh1_answer, tokoh2_answer, tokoh3_answer, tokoh4_answer')
-        .eq('user_id', user.id)
-        .maybeSingle();
+      // Check Level 1 & Level 2 completion for current student
+      const [{ data: essayData }, { data: lv2OriData }, { data: lv3NulisData }] = await Promise.all([
+        supabase
+          .from('level1_essay_answers')
+          .select('tokoh1_answer, tokoh2_answer, tokoh3_answer, tokoh4_answer')
+          .eq('user_id', user.id)
+          .maybeSingle(),
+        supabase
+          .from('level2_orientasi_results')
+          .select('completed_missions')
+          .eq('user_id', user.id)
+          .maybeSingle(),
+        supabase
+          .from('level3_nulis_answers')
+          .select('narasi')
+          .eq('user_id', user.id)
+          .maybeSingle(),
+      ]);
 
-      const allDone = Boolean(
+      const allLv1Done = Boolean(
         essayData?.tokoh1_answer?.trim() &&
         essayData?.tokoh2_answer?.trim() &&
         essayData?.tokoh3_answer?.trim() &&
         essayData?.tokoh4_answer?.trim()
       );
-      setIsLevel1Done(allDone);
+      setIsLevel1Done(allLv1Done);
+
+      const missions = Array.isArray(lv2OriData?.completed_missions)
+        ? lv2OriData.completed_missions
+        : [];
+      const allLv2Done =
+        allLv1Done && (missions.includes('pungkasan') || Boolean(lv3NulisData?.narasi?.trim()));
+      setIsLevel2Done(allLv2Done);
     }
 
     checkAuth();
@@ -74,15 +96,22 @@ export default function PetaPetualanganPage() {
         />
 
         {/* ========================================================
-            TOP NAVBAR HITBOXES (Menimpa Navigasi Bawaan Gambar)
+            TOP NAVBAR HITBOXES (Exact 1024x576 Coordinates)
            ======================================================== */}
-        
+        {/* Hitbox: Logo Rara Kuning -> Beranda */}
+        <Link
+          href="/beranda"
+          title="Rara Kuning – Bali menyang Beranda"
+          aria-label="Logo Beranda"
+          className="absolute left-[2.2%] top-[0.6%] w-[18.6%] h-[6.8%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30"
+        />
+
         {/* Hitbox: Menu -> Beranda */}
         <Link
           href="/beranda"
           title="Bali menyang Beranda"
           aria-label="Menu Beranda"
-          className="absolute left-[33%] top-[2%] w-[5%] h-[5%] rounded-md bg-transparent hover:bg-yellow-400/10 hover:ring-1 hover:ring-yellow-300/40 transition-all cursor-pointer z-30"
+          className="absolute left-[32.5%] top-[1.2%] w-[4.5%] h-[5.5%] rounded-md bg-transparent hover:bg-yellow-400/10 hover:ring-1 hover:ring-yellow-300/40 transition-all cursor-pointer z-30"
         />
 
         {/* Hitbox: Materi -> Modul Materi Crita Legenda */}
@@ -90,7 +119,7 @@ export default function PetaPetualanganPage() {
           href="/materi"
           title="Bukak Materi Crita Legenda"
           aria-label="Materi"
-          className="absolute left-[39.5%] top-[2%] w-[6%] h-[5%] rounded-md bg-transparent hover:bg-yellow-400/10 hover:ring-1 hover:ring-yellow-300/40 transition-all cursor-pointer z-30"
+          className="absolute left-[39.5%] top-[1.2%] w-[5.2%] h-[5.5%] rounded-md bg-transparent hover:bg-yellow-400/10 hover:ring-1 hover:ring-yellow-300/40 transition-all cursor-pointer z-30"
         />
 
         {/* Hitbox: CP/TP -> Capaian & Tujuan Pasinaon */}
@@ -98,7 +127,7 @@ export default function PetaPetualanganPage() {
           href="/cptp"
           title="Bukak Capaian lan Tujuan Pasinaon (CP/TP)"
           aria-label="CP/TP"
-          className="absolute left-[47%] top-[2%] w-[5%] h-[5%] rounded-md bg-transparent hover:bg-yellow-400/10 hover:ring-1 hover:ring-yellow-300/40 transition-all cursor-pointer z-30"
+          className="absolute left-[47.0%] top-[1.2%] w-[4.8%] h-[5.5%] rounded-md bg-transparent hover:bg-yellow-400/10 hover:ring-1 hover:ring-yellow-300/40 transition-all cursor-pointer z-30"
         />
 
         {/* Hitbox: Speaker / Audio Toggle */}
@@ -107,7 +136,7 @@ export default function PetaPetualanganPage() {
           onClick={() => setAudioPlaying((prev) => !prev)}
           title={audioPlaying ? 'Pateni Swara' : 'Uripake Swara'}
           aria-label="Toggle Audio"
-          className="absolute left-[93.2%] top-[1.8%] w-[4.5%] h-[5.2%] rounded-full bg-transparent hover:bg-yellow-400/20 hover:ring-2 hover:ring-yellow-300/50 transition-all cursor-pointer z-30 flex items-center justify-center"
+          className="absolute left-[93.4%] top-[0.8%] w-[3.8%] h-[6.4%] rounded-full bg-transparent hover:bg-yellow-400/20 hover:ring-2 hover:ring-yellow-300/50 transition-all cursor-pointer z-30 flex items-center justify-center"
         >
           {audioPlaying && (
             <span className="w-2.5 h-2.5 rounded-full bg-yellow-400 animate-ping opacity-75" />
@@ -115,7 +144,7 @@ export default function PetaPetualanganPage() {
         </button>
 
         {/* ========================================================
-            LEVEL 1-3 TRANSPARENT HITBOXES
+            LEVEL 1-3 TRANSPARENT HITBOXES (Exact 1024x576 Coordinates)
            ======================================================== */}
 
         {/* ---------------- LEVEL 1: ORIENTASI TOKOH ---------------- */}
@@ -125,7 +154,7 @@ export default function PetaPetualanganPage() {
           onMouseLeave={() => setHoveredLevel(null)}
           title="Level 1: Orientasi Tokoh"
           aria-label="Level 1 Orientasi Tokoh"
-          className="group absolute left-[11.5%] top-[26%] w-[19.8%] h-[34%] rounded-3xl bg-transparent hover:bg-yellow-400/10 hover:ring-2 hover:ring-yellow-400/60 hover:shadow-[0_0_25px_rgba(250,204,21,0.5)] active:scale-95 transition-all duration-200 cursor-pointer z-20 flex flex-col items-center justify-end pb-1"
+          className="group absolute left-[11.6%] top-[26.0%] w-[19.8%] h-[33.0%] rounded-3xl bg-transparent hover:bg-yellow-400/10 hover:ring-2 hover:ring-yellow-400/60 hover:shadow-[0_0_25px_rgba(250,204,21,0.5)] active:scale-95 transition-all duration-200 cursor-pointer z-20 flex flex-col items-center justify-end pb-1"
         >
           {/* Tooltip Indikator Level 1 */}
           <div className="opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none mb-1 px-3 py-1 bg-black/85 border border-yellow-400/80 rounded-full text-yellow-300 text-[10px] sm:text-xs font-bold tracking-wide shadow-lg flex items-center gap-1.5 whitespace-nowrap">
@@ -134,41 +163,50 @@ export default function PetaPetualanganPage() {
         </Link>
 
         {/* ---------------- LEVEL 2: CENGKORONGAN CRITA ---------------- */}
-        <div
-          onClick={() => {
-            if (isLevel1Done) {
-              router.push('/level2');
-            } else {
-              setShowLockToast(true);
-              setTimeout(() => setShowLockToast(false), 4500);
-            }
-          }}
+        <button
+          type="button"
+          onClick={() => navigateGuarded('/level2')}
           onMouseEnter={() => setHoveredLevel(2)}
           onMouseLeave={() => setHoveredLevel(null)}
-          title="Level 2: Cengkorongan Crita (Balungan Cerita)"
+          title={
+            progress?.isLevel1Done || isLevel1Done || progress?.isStaff
+              ? 'Level 2: Cengkorongan Crita (Balungan Cerita)'
+              : 'Level 2 Isih Digembok – Rampungake Level 1 dhisik!'
+          }
           aria-label="Level 2 Cengkorongan Crita"
-          className="group absolute left-[40.2%] top-[27%] w-[20%] h-[34%] rounded-3xl bg-transparent hover:bg-yellow-400/10 hover:ring-2 hover:ring-yellow-400/60 hover:shadow-[0_0_25px_rgba(250,204,21,0.5)] active:scale-95 transition-all duration-200 cursor-pointer z-20 flex flex-col items-center justify-end pb-1"
+          className="group absolute left-[40.5%] top-[29.0%] w-[19.6%] h-[32.5%] rounded-3xl bg-transparent hover:bg-yellow-400/10 hover:ring-2 hover:ring-yellow-400/60 hover:shadow-[0_0_25px_rgba(250,204,21,0.5)] active:scale-95 transition-all duration-200 cursor-pointer z-20 flex flex-col items-center justify-end pb-1"
         >
-          {/* Tooltip Indikator Level 2 */}
           <div className="opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none mb-1 px-3 py-1 bg-black/85 border border-yellow-400/80 rounded-full text-yellow-300 text-[10px] sm:text-xs font-bold tracking-wide shadow-lg flex items-center gap-1.5 whitespace-nowrap">
-            <span>{isLevel1Done ? '▶ Miwiti Level 2' : '🔒 Level 2 (Isih Dikunci)'}</span>
+            <span>
+              {progress?.isLevel1Done || isLevel1Done || progress?.isStaff
+                ? '▶ Miwiti Level 2'
+                : '🔒 Level 2 (Isih Digembok)'}
+            </span>
           </div>
-        </div>
+        </button>
 
         {/* ---------------- LEVEL 3: NULIS ---------------- */}
-        <Link
-          href="/level3"
+        <button
+          type="button"
+          onClick={() => navigateGuarded('/level3')}
           onMouseEnter={() => setHoveredLevel(3)}
           onMouseLeave={() => setHoveredLevel(null)}
-          title="Level 3: Nulis Crita"
+          title={
+            progress?.isLevel2Done || isLevel2Done || progress?.isStaff
+              ? 'Level 3: Nulis Crita'
+              : 'Level 3 Isih Digembok – Rampungake Level 1 & 2 dhisik!'
+          }
           aria-label="Level 3 Nulis Crita"
-          className="group absolute left-[69.5%] top-[28%] w-[20%] h-[33%] rounded-3xl bg-transparent hover:bg-yellow-400/10 hover:ring-2 hover:ring-yellow-400/60 hover:shadow-[0_0_25px_rgba(250,204,21,0.5)] active:scale-95 transition-all duration-200 cursor-pointer z-20 flex flex-col items-center justify-end pb-1"
+          className="group absolute left-[70.4%] top-[32.5%] w-[19.2%] h-[28.0%] rounded-3xl bg-transparent hover:bg-yellow-400/10 hover:ring-2 hover:ring-yellow-400/60 hover:shadow-[0_0_25px_rgba(250,204,21,0.5)] active:scale-95 transition-all duration-200 cursor-pointer z-20 flex flex-col items-center justify-end pb-1"
         >
-          {/* Tooltip Indikator Level 3 */}
           <div className="opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none mb-1 px-3 py-1 bg-black/85 border border-yellow-400/80 rounded-full text-yellow-300 text-[10px] sm:text-xs font-bold tracking-wide shadow-lg flex items-center gap-1.5 whitespace-nowrap">
-            <span>▶</span> Miwiti Level 3
+            <span>
+              {progress?.isLevel2Done || isLevel2Done || progress?.isStaff
+                ? '▶ Miwiti Level 3'
+                : '🔒 Level 3 (Isih Digembok)'}
+            </span>
           </div>
-        </Link>
+        </button>
 
         {/* Floating Quick Action Nav di Pojok Bawah */}
         <div className="absolute bottom-2.5 left-4 right-4 z-30 flex items-center justify-between pointer-events-none">
@@ -194,32 +232,8 @@ export default function PetaPetualanganPage() {
           </Link>
         </div>
 
-        {/* ========================================================
-            ALERT TOAST: LEVEL 2 ISIH DIKUNCI
-           ======================================================== */}
-        {showLockToast && (
-          <div className="absolute top-16 left-1/2 -translate-x-1/2 z-50 max-w-md w-full px-4 pointer-events-auto animate-bounce">
-            <div className="bg-stone-900/95 border-2 border-red-500/80 rounded-2xl p-4 shadow-2xl backdrop-blur-md flex items-center justify-between gap-3 text-stone-100">
-              <div className="flex items-center gap-2.5">
-                <span className="text-2xl">🔒</span>
-                <div>
-                  <p className="font-bold text-yellow-400 text-xs sm:text-sm">
-                    Level 2 Isih Dikunci!
-                  </p>
-                  <p className="text-[11px] text-stone-300">
-                    Rampungake lan simpen wangsulan 4 tokoh ing Level 1 dhisik.
-                  </p>
-                </div>
-              </div>
-              <Link
-                href="/level1"
-                className="px-3 py-1.5 rounded-xl bg-gradient-to-r from-yellow-500 to-amber-500 hover:from-yellow-400 hover:to-amber-400 text-stone-950 font-black text-xs shadow-md whitespace-nowrap"
-              >
-                Bukak Level 1 ➜
-              </Link>
-            </div>
-          </div>
-        )}
+        {/* Alert level terkunci */}
+        <LockedSceneAlert alert={lockAlert} onClose={clearLockAlert} />
       </div>
     </div>
   );

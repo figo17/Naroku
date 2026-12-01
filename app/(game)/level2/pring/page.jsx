@@ -7,7 +7,8 @@ import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import AnalogJoystick from '@/components/game/AnalogJoystick';
 import PixelRoroPair from '@/components/game/PixelRoroPair';
-import { recordLevel2Mission } from '@/lib/level2Progress';
+import { recordLevel2Mission, hasCompletedLevel2Mission } from '@/lib/level2Progress';
+import MissionCompletedBanner from '@/components/game/MissionCompletedBanner';
 
 const START_POS = { x: 22, y: 88 };
 const SPEED_X = 16.5;
@@ -40,6 +41,8 @@ export default function Level2PringPage() {
   const [isWalking, setIsWalking] = useState(false);
   const [placed, setPlaced] = useState([false, false, false]);
   const [toast, setToast] = useState(null);
+  const [missionCompleted, setMissionCompleted] = useState(false);
+  const [isReplaying, setIsReplaying] = useState(false);
 
   const goStage = useCallback((s) => {
     stageRef.current = s;
@@ -50,8 +53,12 @@ export default function Level2PringPage() {
     router.prefetch('/level2/kembang');
     supabase.auth
       .getUser()
-      .then(({ data: { user } }) => {
+      .then(async ({ data: { user } }) => {
         if (!user) router.push('/login?role=murid');
+        else {
+          const done = await hasCompletedLevel2Mission(supabase, 'pring');
+          setMissionCompleted(done);
+        }
       })
       .finally(() => setLoading(false));
   }, [router, supabase]);
@@ -190,7 +197,7 @@ export default function Level2PringPage() {
 
   return (
     <div className="relative w-screen h-screen bg-[#04120a] text-stone-100 flex items-center justify-center overflow-hidden select-none font-sans">
-      <div className="relative w-full h-full max-w-[calc(100vh*16/9)] max-h-[calc(100vw*9/16)] aspect-[16/9] overflow-hidden shadow-2xl">
+      <div className="relative w-full h-full max-w-[calc(100vh*1024/571)] max-h-[calc(100vw*571/1024)] aspect-[1024/571] overflow-hidden shadow-2xl">
         <Image
           src="/assets/level2/screen_pring_tanpa_cewe.jpg"
           alt="Jurang Gunung Wilis - Pring"
@@ -337,6 +344,13 @@ export default function Level2PringPage() {
           {toast.text}
         </div>
       )}
+      <MissionCompletedBanner
+        isCompleted={missionCompleted}
+        isReplaying={isReplaying}
+        onReplay={() => setIsReplaying(true)}
+        nextHref="/level2/kembang"
+        nextLabel="Kembang Pusaka"
+      />
     </div>
   );
 }

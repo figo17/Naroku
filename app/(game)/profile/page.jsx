@@ -120,7 +120,7 @@ export default function StudentProfilePage() {
           </h1>
 
           <Link
-            href="/"
+            href="/beranda"
             className="text-xs text-stone-400 hover:text-amber-200 transition-colors"
           >
             Menu Utama

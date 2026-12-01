@@ -82,7 +82,7 @@ export default function Level2OrientasiHasilPage() {
            ======================================================== */}
         {/* Logo / Judul Kiri Atas -> Beranda */}
         <Link
-          href="/"
+          href="/beranda"
           title="Legenda Rara Kuning - Bali menyang Beranda"
           className="absolute left-[2.5%] top-[1.5%] w-[18%] h-[8%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30"
         />
