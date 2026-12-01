@@ -9,6 +9,7 @@ import AnalogJoystick from '@/components/game/AnalogJoystick';
 import PixelRoroPair from '@/components/game/PixelRoroPair';
 import { recordLevel2Mission, hasCompletedLevel2Mission } from '@/lib/level2Progress';
 import MissionCompletedBanner from '@/components/game/MissionCompletedBanner';
+import SceneLogo from '@/components/game/SceneLogo';
 
 const START_POS = { x: 24, y: 89 };
 // Diperlambat supaya macan mlaku alon-alon nyebrang dalan alas (6.2 detik)
@@ -264,7 +265,8 @@ export default function Level2MacanPage() {
           className="object-contain object-center"
         />
 
-        <div className="absolute top-3 left-4 z-40 flex gap-2">
+        <div className="absolute top-2.5 left-4 z-40 flex items-center gap-2">
+          <SceneLogo variant="inline" />
           <Link
             href="/level2/gua"
             className="px-3 py-1.5 rounded-full bg-stone-950/85 border border-yellow-500/50 text-yellow-300 text-[10px] sm:text-xs font-bold"

@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import Link from 'next/link';
+import SceneLogo from '@/components/game/SceneLogo';
 
 /**
  * Student Profile Page
@@ -108,12 +109,15 @@ export default function StudentProfilePage() {
       <div className="max-w-4xl mx-auto flex flex-col gap-6">
         {/* Navigation Bar */}
         <div className="flex items-center justify-between border-b border-amber-800/40 pb-4">
-          <Link
+          <div className="flex items-center gap-3">
+            <SceneLogo variant="inline" />
+            <Link
             href="/peta"
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-900/60 hover:bg-amber-800 text-amber-200 text-xs font-bold border border-amber-600/40 transition-all"
           >
             ← Bali menyang Game
           </Link>
+          </div>
 
           <h1 className="text-xl sm:text-2xl font-bold font-serif text-amber-200">
             Profil & Prestasi Murid

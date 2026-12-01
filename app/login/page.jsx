@@ -4,6 +4,7 @@ import { useState, useEffect, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Image from "next/image";
 import { createClient } from "@/lib/supabase/client";
+import SceneLogo from "@/components/game/SceneLogo";
 
 function LoginForm() {
   const router = useRouter();
@@ -101,6 +102,7 @@ function LoginForm() {
 
   return (
     <div className="min-h-screen flex items-center justify-center p-4 relative overflow-hidden">
+      <SceneLogo variant="topLeft" />
       {/* Background Ilustrasi Grojogan Rara Kuning */}
       <div className="absolute inset-0 z-0">
         <Image

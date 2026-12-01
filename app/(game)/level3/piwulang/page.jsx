@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { fetchStudentProgress, checkSceneAccess } from '@/lib/studentProgress';
 import LockedSceneAlert from '@/components/game/LockedSceneAlert';
+import SceneLogo from '@/components/game/SceneLogo';
 
 const PIWULANG_LIST = [
   {
@@ -201,12 +202,15 @@ export default function Level3PiwulangPage() {
         />
 
         {/* Tombol Bali menyang Piyeulan ing Pojok Kiwa Ndhuwur */}
-        <Link
-          href="/level3/piyeulan"
-          className="absolute left-3 top-2.5 z-35 px-3 py-1 rounded-full bg-stone-950/85 hover:bg-stone-900 border border-yellow-500/55 text-yellow-300 text-[10px] sm:text-xs font-bold shadow-md"
-        >
-          ⬅ Bali menyang Piyeulan
-        </Link>
+        <div className="absolute left-3 top-2 z-35 flex items-center gap-2">
+          <SceneLogo variant="inline" />
+          <Link
+            href="/level3/piyeulan"
+            className="px-3 py-1 rounded-full bg-stone-950/85 hover:bg-stone-900 border border-yellow-500/55 text-yellow-300 text-[10px] sm:text-xs font-bold shadow-md"
+          >
+            ⬅ Bali menyang Piyeulan
+          </Link>
+        </div>
 
         {/* ===== TOP BAR HITBOXES: Inventori, Misi, Peta, Jurnal, Swara, Setelan ===== */}
         <Link

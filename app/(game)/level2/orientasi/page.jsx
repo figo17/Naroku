@@ -5,6 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
+import SceneLogo from '@/components/game/SceneLogo';
 
 export const treatmentItems = [
   {
@@ -350,6 +351,7 @@ export default function Level2OrientasiPerawatanPage() {
           sizes="100vw"
           className="object-contain object-center"
         />
+        <SceneLogo variant="orientasi" />
 
         {/* ========================================================
             TOP NAVBAR HITBOXES

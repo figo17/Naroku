@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import SceneLogo from "@/components/game/SceneLogo";
 
 export default function AdminLayout({ children }) {
   const router = useRouter();
@@ -75,8 +76,8 @@ export default function AdminLayout({ children }) {
       <aside className="w-64 bg-stone-900 border-r border-amber-900/60 flex flex-col shrink-0">
         {/* Logo / Branding */}
         <div className="p-5 border-b border-amber-900/40 bg-stone-900/80">
-          <div className="flex items-center gap-2">
-            <span className="text-2xl">👑</span>
+          <div className="flex items-center gap-2.5">
+            <SceneLogo variant="inline" className="[&_img]:w-12" />
             <div>
               <h2 className="font-extrabold text-amber-100 text-lg tracking-wide leading-tight">
                 Naroku Admin

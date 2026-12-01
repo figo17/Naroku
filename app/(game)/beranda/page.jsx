@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { useStudentProgress } from '@/lib/studentProgress';
 import LockedSceneAlert from '@/components/game/LockedSceneAlert';
+import SceneLogo from '@/components/game/SceneLogo';
 
 export default function StudentHomePage() {
   const router = useRouter();
@@ -61,8 +62,9 @@ export default function StudentHomePage() {
       />
 
       {/* Compact Top Status Bar (Outside artwork so painted navbar stays unobstructed) */}
-      <header className="relative z-20 w-full px-4 sm:px-6 py-1.5 bg-[#021009]/90 border-b border-emerald-900/60 backdrop-blur-md flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2 text-xs">
+      <header className="relative z-20 w-full px-4 sm:px-6 py-1 bg-[#021009]/90 border-b border-emerald-900/60 backdrop-blur-md flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2.5 text-xs">
+          <SceneLogo variant="inline" className="[&_img]:w-9 sm:[&_img]:w-11" />
           <span className="text-yellow-400 font-serif font-black tracking-wide">
             Naroku Adventure
           </span>
@@ -106,6 +108,7 @@ export default function StudentHomePage() {
             sizes="100vw"
             className="object-contain object-center"
           />
+          <SceneLogo variant="studentHome" />
 
           {/* ===== TOP NAVBAR HITBOXES (Exact 1024x413 Coordinates) ===== */}
           <Link

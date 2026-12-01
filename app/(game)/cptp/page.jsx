@@ -5,6 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useStudentProgress } from '@/lib/studentProgress';
 import LockedSceneAlert from '@/components/game/LockedSceneAlert';
+import SceneLogo from '@/components/game/SceneLogo';
 
 export default function CpTpPage() {
   const { navigateGuarded, lockAlert, clearLockAlert } = useStudentProgress();
@@ -38,9 +39,7 @@ export default function CpTpPage() {
       <header className="relative z-10 w-full bg-[#03150c]/90 border-b border-emerald-900/60 backdrop-blur-md px-4 sm:px-8 py-3 flex items-center justify-between shadow-lg">
         {/* Logo & Brand */}
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-full bg-yellow-400 border-2 border-yellow-200 flex items-center justify-center shadow-md">
-            <span className="text-xl">🔺</span>
-          </div>
+          <SceneLogo variant="inline" className="[&_img]:w-14 sm:[&_img]:w-16" />
           <div className="flex flex-col">
             <span className="font-serif font-black tracking-wider text-yellow-400 text-lg sm:text-xl leading-none">
               RARA KUNING

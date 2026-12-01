@@ -9,6 +9,7 @@ import AnalogJoystick from '@/components/game/AnalogJoystick';
 import PixelRoroPair from '@/components/game/PixelRoroPair';
 import { recordLevel2Mission, hasCompletedLevel2Mission } from '@/lib/level2Progress';
 import MissionCompletedBanner from '@/components/game/MissionCompletedBanner';
+import SceneLogo from '@/components/game/SceneLogo';
 
 const CROSS_SPEED = 16.0; // % per detik (alon lan alus nganti mentok tengen layar)
 
@@ -334,7 +335,8 @@ export default function Level2KaliJembatanPage() {
           }}
         />
 
-        <div className="absolute top-3 left-4 z-[35]">
+        <div className="absolute top-2.5 left-4 z-[35] flex items-center gap-2">
+          <SceneLogo variant="inline" />
           <Link
             href="/level2/alas"
             className="px-3 py-1.5 rounded-full bg-stone-950/85 border border-yellow-500/50 text-yellow-300 text-[10px] sm:text-xs font-bold"

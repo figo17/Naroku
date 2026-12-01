@@ -9,6 +9,7 @@ import AnalogJoystick from '@/components/game/AnalogJoystick';
 import PixelRoroPair from '@/components/game/PixelRoroPair';
 import { recordLevel2Mission, hasCompletedLevel2Mission } from '@/lib/level2Progress';
 import MissionCompletedBanner from '@/components/game/MissionCompletedBanner';
+import SceneLogo from '@/components/game/SceneLogo';
 
 const START_POS = { x: 18.5, y: 86.0 };
 const GATE_TARGET = { x: 70.3, y: 58.8 };
@@ -226,7 +227,8 @@ export default function Level2MucukPage() {
         />
 
         {/* Navigasi Pojok Kiwa Ndhuwur */}
-        <div className="absolute top-2.5 left-4 z-[35] flex items-center gap-2">
+        <div className="absolute top-2 left-4 z-[35] flex items-center gap-2">
+          <SceneLogo variant="inline" />
           <Link
             href="/level2/nanjak"
             className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-stone-950/85 hover:bg-stone-900 border border-yellow-500/50 text-yellow-300 text-[10px] sm:text-xs font-bold backdrop-blur-md shadow-md active:scale-95 transition-all"

@@ -8,6 +8,7 @@ import { createClient } from '@/lib/supabase/client';
 import AnalogJoystick from '@/components/game/AnalogJoystick';
 import { recordLevel2Mission, hasCompletedLevel2Mission } from '@/lib/level2Progress';
 import MissionCompletedBanner from '@/components/game/MissionCompletedBanner';
+import SceneLogo from '@/components/game/SceneLogo';
 
 /*
   STAGE FLOW (/level2/labirin - langsung nyambung saka /level2/kembang):
@@ -287,7 +288,8 @@ export default function Level2LabirinPage() {
         />
 
         {/* Navigasi Kiri Atas */}
-        <div className="absolute top-3 left-4 z-40 flex gap-2">
+        <div className="absolute top-2.5 left-4 z-40 flex items-center gap-2">
+          <SceneLogo variant="inline" />
           <Link
             href="/level2/kembang"
             className="px-3 py-1.5 rounded-full bg-stone-950/85 border border-yellow-500/50 text-yellow-300 text-[10px] sm:text-xs font-bold"

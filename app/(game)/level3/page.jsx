@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { fetchStudentProgress, checkSceneAccess } from '@/lib/studentProgress';
 import LockedSceneAlert from '@/components/game/LockedSceneAlert';
+import SceneLogo from '@/components/game/SceneLogo';
 
 export default function Level3IntroPage() {
   const router = useRouter();
@@ -90,6 +91,7 @@ export default function Level3IntroPage() {
           sizes="100vw"
           className="object-contain object-center"
         />
+        <SceneLogo variant="level3Intro" />
 
         {/* ========================================================
             TOP NAVBAR HITBOXES (Menu > Materi > CP/TP > Peta Petualangan)

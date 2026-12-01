@@ -12,6 +12,7 @@ import {
 } from '@/data/piyeulanLevel3';
 import { fetchStudentProgress, checkSceneAccess } from '@/lib/studentProgress';
 import LockedSceneAlert from '@/components/game/LockedSceneAlert';
+import SceneLogo from '@/components/game/SceneLogo';
 
 export default function Level3PiyeulanPage() {
   const router = useRouter();
@@ -247,7 +248,8 @@ export default function Level3PiyeulanPage() {
         />
 
         {/* Navigasi Pojok Kiwa & Tengen Ndhuwur */}
-        <div className="absolute top-2.5 left-3 z-40 flex items-center gap-1.5">
+        <div className="absolute top-2 left-3 z-40 flex items-center gap-2">
+          <SceneLogo variant="inline" />
           <Link
             href="/level3/apresiasi"
             className="px-2.5 py-1 rounded-full bg-stone-950/85 hover:bg-stone-900 border border-yellow-500/55 text-yellow-300 text-[10px] sm:text-xs font-bold shadow-md"

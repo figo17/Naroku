@@ -9,6 +9,7 @@ import AnalogJoystick from '@/components/game/AnalogJoystick';
 import PixelRoroPair from '@/components/game/PixelRoroPair';
 import { recordLevel2Mission, hasCompletedLevel2Mission } from '@/lib/level2Progress';
 import MissionCompletedBanner from '@/components/game/MissionCompletedBanner';
+import SceneLogo from '@/components/game/SceneLogo';
 
 /*
   MISI RESI DARMO (Lv 2 - Mudhun / Ngumpulake Jamu):
@@ -447,6 +448,7 @@ export default function Level2NgumpulakeJamuPage() {
           sizes="100vw"
           className="object-contain object-center"
         />
+        <SceneLogo variant="jamu" />
 
         {readyToExit && (
           <button

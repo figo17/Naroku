@@ -6,6 +6,7 @@ import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import AnalogJoystick from '@/components/game/AnalogJoystick';
+import SceneLogo from '@/components/game/SceneLogo';
 
 export default function Level2SowanResiPage() {
   const router = useRouter();
@@ -66,7 +67,8 @@ export default function Level2SowanResiPage() {
         />
 
         {/* Navigasi Pojok Kiri Atas */}
-        <div className="absolute top-3 left-4 z-40 flex gap-2">
+        <div className="absolute top-2.5 left-4 z-40 flex items-center gap-2">
+          <SceneLogo variant="inline" />
           <Link
             href="/level2/padhepokan"
             className="px-3 py-1.5 rounded-full bg-stone-950/85 hover:bg-stone-900 border border-yellow-500/50 text-yellow-300 text-[10px] sm:text-xs font-bold shadow-md"

@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { useStudentProgress } from '@/lib/studentProgress';
 import LockedSceneAlert from '@/components/game/LockedSceneAlert';
+import SceneLogo from '@/components/game/SceneLogo';
 
 export default function PetaPetualanganPage() {
   const router = useRouter();
@@ -94,6 +95,7 @@ export default function PetaPetualanganPage() {
           sizes="100vw"
           className="object-contain object-center"
         />
+        <SceneLogo variant="peta" />
 
         {/* ========================================================
             TOP NAVBAR HITBOXES (Exact 1024x576 Coordinates)

@@ -8,6 +8,7 @@ import { createClient } from '@/lib/supabase/client';
 import AnalogJoystick from '@/components/game/AnalogJoystick';
 import { recordLevel2Mission, hasCompletedLevel2Mission } from '@/lib/level2Progress';
 import MissionCompletedBanner from '@/components/game/MissionCompletedBanner';
+import SceneLogo from '@/components/game/SceneLogo';
 
 const NGOLAH_STEPS = [
   {
@@ -471,6 +472,7 @@ export default function Level2NgolahJamuPage() {
           sizes="100vw"
           className="object-contain object-center z-0"
         />
+        <SceneLogo variant="ngolah" />
 
         {/* LAYER 2: Sprite Animasi 6-Frame Resi Darmo Ngulek Jamu (Dikontrol Analog) */}
         <div

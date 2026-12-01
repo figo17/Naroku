@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { recordLevel2Mission, hasCompletedLevel2Mission } from '@/lib/level2Progress';
 import MissionCompletedBanner from '@/components/game/MissionCompletedBanner';
+import SceneLogo from '@/components/game/SceneLogo';
 
 export default function Level2AdusAirTerjunPage() {
   const router = useRouter();
@@ -138,6 +139,7 @@ export default function Level2AdusAirTerjunPage() {
           sizes="100vw"
           className="object-contain object-center z-0"
         />
+        <SceneLogo variant="grojogan" />
 
         {/* LAYER 2: Animasi Sprite 5-Frame Rara Kuning & Rara Runting Main Air */}
         <div

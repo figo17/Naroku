@@ -8,6 +8,7 @@ import { createClient } from '@/lib/supabase/client';
 import { charactersLevel1 } from '@/data/charactersLevel1';
 import { useStudentProgress } from '@/lib/studentProgress';
 import LockedSceneAlert from '@/components/game/LockedSceneAlert';
+import SceneLogo from '@/components/game/SceneLogo';
 
 export default function Level1OrientasiTokohPage() {
   const router = useRouter();
@@ -425,6 +426,7 @@ export default function Level1OrientasiTokohPage() {
               sizes="100vw"
               className="object-contain object-center transition-all duration-300"
             />
+            <SceneLogo variant="level1Char" />
 
             {/* Top Navbar Hitboxes (Exact 1024x576 Coordinates) */}
             <Link
@@ -695,6 +697,7 @@ export default function Level1OrientasiTokohPage() {
               sizes="100vw"
               className="object-contain object-center"
             />
+            <SceneLogo variant="level1Uraian" />
 
             {/* Top Navbar Hitbox: Logo -> Beranda */}
             <Link

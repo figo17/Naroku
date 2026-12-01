@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { recordLevel2Mission, hasCompletedLevel2Mission } from '@/lib/level2Progress';
 import MissionCompletedBanner from '@/components/game/MissionCompletedBanner';
+import SceneLogo from '@/components/game/SceneLogo';
 
 export default function Level2NgunjukJamuPage() {
   const router = useRouter();
@@ -104,6 +105,7 @@ export default function Level2NgunjukJamuPage() {
           sizes="100vw"
           className="object-contain object-center"
         />
+        <SceneLogo variant="ngunjuk" />
 
         {/* ========================================================
             TOP NAVBAR HITBOXES

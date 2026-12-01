@@ -5,6 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
+import SceneLogo from '@/components/game/SceneLogo';
 
 const AVATARS = [
   '/assets/level3/avatar-1.png',
@@ -359,6 +360,7 @@ export default function Level3GaleriApresiasiPage() {
           sizes="100vw"
           className="object-contain object-center"
         />
+        <SceneLogo variant="topLeft" />
 
         {/* ===== TOP BAR HITBOXES ===== */}
         {!isStaff && (

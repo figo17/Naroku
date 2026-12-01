@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import SceneLogo from "@/components/game/SceneLogo";
 
 export default function GuruLayout({ children }) {
   const router = useRouter();
@@ -81,7 +82,7 @@ export default function GuruLayout({ children }) {
       {/* Mobile Header */}
       <div className="md:hidden flex items-center justify-between p-4 bg-amber-950 border-b border-amber-800">
         <div className="flex items-center space-x-2">
-          <span className="text-2xl">⚔️</span>
+          <SceneLogo variant="inline" className="[&_img]:w-11" />
           <span className="font-serif font-bold text-lg text-yellow-500 tracking-wider">NAROKU GURU</span>
         </div>
         <button
@@ -102,7 +103,7 @@ export default function GuruLayout({ children }) {
           {/* Logo / Title */}
           <div className="p-6 border-b border-amber-800/80 hidden md:block">
             <div className="flex items-center space-x-3">
-              <span className="text-3xl">📜</span>
+              <SceneLogo variant="inline" className="[&_img]:w-14" />
               <div>
                 <h1 className="font-serif font-black text-xl text-yellow-500 tracking-wider">NAROKU</h1>
                 <p className="text-xs text-amber-300/80 font-mono tracking-widest uppercase">Portal Guru</p>

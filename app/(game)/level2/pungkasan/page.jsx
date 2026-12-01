@@ -6,6 +6,7 @@ import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { recordLevel2Mission } from '@/lib/level2Progress';
+import SceneLogo from '@/components/game/SceneLogo';
 
 export default function Level2PungkasanPage() {
   const router = useRouter();
@@ -96,6 +97,7 @@ export default function Level2PungkasanPage() {
             sizes="65vw"
             className="object-cover object-center"
           />
+          <SceneLogo variant="topLeft" />
         </div>
 
         {/* Sisi Kanan (39.5%): Panel Dudutan Pungkasan Level 2 & Tombol Lanjut Level 3 */}

@@ -6,6 +6,7 @@ import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useStudentProgress } from '@/lib/studentProgress';
 import LockedSceneAlert from '@/components/game/LockedSceneAlert';
+import SceneLogo from '@/components/game/SceneLogo';
 
 export default function ProfilPengembangPage() {
   const router = useRouter();
@@ -55,6 +56,7 @@ export default function ProfilPengembangPage() {
             sizes="100vw"
             className="object-contain object-center"
           />
+          <SceneLogo variant="pengembang" />
 
           {/* ===== TOP NAVBAR HITBOXES ===== */}
           <Link

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useStudentProgress } from '@/lib/studentProgress';
 import LockedSceneAlert from '@/components/game/LockedSceneAlert';
+import SceneLogo from '@/components/game/SceneLogo';
 
 export default function GameMainMenu() {
   const [audioPlaying, setAudioPlaying] = useState(false);
@@ -27,6 +28,7 @@ export default function GameMainMenu() {
           sizes="100vw"
           className="object-contain object-center"
         />
+        <SceneLogo variant="landing" />
 
         {/* ========================================================
             TOP NAVBAR HITBOXES (Exact 1024x410 Coordinates)

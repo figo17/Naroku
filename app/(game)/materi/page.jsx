@@ -6,6 +6,7 @@ import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useStudentProgress } from '@/lib/studentProgress';
 import LockedSceneAlert from '@/components/game/LockedSceneAlert';
+import SceneLogo from '@/components/game/SceneLogo';
 
 const MATERI_SLIDES = [
   {
@@ -135,6 +136,7 @@ export default function MateriPage() {
             sizes="100vw"
             className="object-contain object-center"
           />
+          <SceneLogo variant={step < 4 ? 'materiSlide' : 'pengembang'} />
 
           {/* Hitbox Navigasi Atas pada Gambar Slide 1–4 */}
           {current.hasNavbar && (
