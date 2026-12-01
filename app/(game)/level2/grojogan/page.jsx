@@ -148,10 +148,10 @@ export default function Level2AdusAirTerjunPage() {
           aria-label="Rara Kuning lan Rara Runting dolanan banyu ing grojogan"
           className="absolute z-10 cursor-pointer"
           style={{
-            left: '24.2%',
-            top: '27.4%',
-            width: '65.2%',
-            height: '61.2%',
+            left: '20.0%',
+            top: '38.5%',
+            width: '57.0%',
+            height: '57.8%',
             backgroundImage: "url('/assets/level2/grojogan-water-sheet.png')",
             backgroundSize: '500% 100%',
             backgroundPosition: `${waterFramePct}% 0%`,
