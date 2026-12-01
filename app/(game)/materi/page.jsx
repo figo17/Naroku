@@ -44,15 +44,6 @@ const MATERI_SLIDES = [
   },
   {
     id: 5,
-    title: 'Kraton Daha Kadiri – Raja lan Tabib Keraton',
-    src: '/assets/materi/slide-5-raja-tabib.jpg',
-    width: 1024,
-    height: 512,
-    hasNavbar: false,
-    hasBanjurButton: true,
-  },
-  {
-    id: 6,
     title: 'Profil Pengembang – Melani Widyah Dwi Nurreira',
     src: '/assets/materi/slide-6-profil-pengembang.jpg',
     width: 1024,
@@ -225,26 +216,14 @@ export default function MateriPage() {
             <button
               type="button"
               onClick={handleNext}
-              title="Lanjut"
+              title="Lanjut menyang Profil Pengembang"
               className="absolute left-[79.59%] top-[18.78%] w-[10.74%] h-[7.11%] rounded-xl bg-transparent hover:bg-white/20 hover:ring-2 hover:ring-yellow-200 active:scale-95 transition-all cursor-pointer z-30"
             >
               <span className="sr-only">Wiwit</span>
             </button>
           )}
 
-          {/* Hitbox Tombol "Banjur ▶▶" pada Slide 5 */}
-          {current.hasBanjurButton && (
-            <button
-              type="button"
-              onClick={handleNext}
-              title="Lanjut menyang Profil Pengembang"
-              className="absolute left-[83.59%] top-[86.33%] w-[12.89%] h-[7.03%] rounded-xl bg-transparent hover:bg-yellow-300/20 hover:ring-2 hover:ring-yellow-300 active:scale-95 transition-all cursor-pointer z-30"
-            >
-              <span className="sr-only">Banjur</span>
-            </button>
-          )}
-
-          {/* Hitbox Tombol "⬅ Bali" pada Slide 6 (Profil Pengembang) */}
+          {/* Hitbox Tombol "⬅ Bali" pada Slide 5 (Profil Pengembang) */}
           {current.hasBaliButton && (
             <button
               type="button"
