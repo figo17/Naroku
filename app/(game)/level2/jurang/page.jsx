@@ -9,7 +9,7 @@ import AnalogJoystick from '@/components/game/AnalogJoystick';
 import PixelRoroPair from '@/components/game/PixelRoroPair';
 import { recordLevel2Mission, hasCompletedLevel2Mission } from '@/lib/level2Progress';
 import MissionCompletedBanner from '@/components/game/MissionCompletedBanner';
-import SceneLogo from '@/components/game/SceneLogo';
+import SceneLogo, { UnesaLogo } from '@/components/game/SceneLogo';
 
 const CROSS_SPEED = 15.5; // % per detik (alon lan alus nganti mentok tepi tengen layar)
 
@@ -185,6 +185,7 @@ export default function Level2JurangTaliPage() {
         />
 
         {/* Status Badge */}
+        <UnesaLogo variant="topRight" />
         <div className="absolute top-3 left-1/2 -translate-x-1/2 z-[35] px-4 py-1.5 rounded-full bg-stone-950/90 border border-yellow-400/80 shadow-xl text-xs font-bold text-yellow-300 whitespace-nowrap">
           {isRopeConnected
             ? '🪢 Nyebrang Jembatan Tali Rotan nganti seberang...'

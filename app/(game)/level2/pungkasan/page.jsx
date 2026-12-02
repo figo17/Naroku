@@ -6,7 +6,7 @@ import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { recordLevel2Mission } from '@/lib/level2Progress';
-import SceneLogo from '@/components/game/SceneLogo';
+import SceneLogo, { UnesaLogo } from '@/components/game/SceneLogo';
 
 export default function Level2PungkasanPage() {
   const router = useRouter();
@@ -110,12 +110,15 @@ export default function Level2PungkasanPage() {
             >
               ⬅ Bali
             </Link>
-            <Link
-              href="/peta"
-              className="px-3 py-1 rounded-full bg-stone-950/85 hover:bg-stone-900 border border-yellow-500/50 text-yellow-300 text-[10px] sm:text-xs font-bold shadow"
-            >
-              🗺️ Peta
-            </Link>
+            <div className="flex items-center gap-2">
+              <Link
+                href="/peta"
+                className="px-3 py-1 rounded-full bg-stone-950/85 hover:bg-stone-900 border border-yellow-500/50 text-yellow-300 text-[10px] sm:text-xs font-bold shadow"
+              >
+                🗺️ Peta
+              </Link>
+              <UnesaLogo variant="inline" />
+            </div>
           </div>
 
           {/* Kartu Perkamen Jawa: Dudutan Pungkasan Level 2 */}

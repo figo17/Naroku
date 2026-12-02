@@ -5,7 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
-import SceneLogo from '@/components/game/SceneLogo';
+import SceneLogo, { UnesaLogo } from '@/components/game/SceneLogo';
 
 function countUkara(text) {
   if (!text || !text.trim()) return 0;
@@ -211,6 +211,7 @@ export default function SimpananJawabanView({ onClose, onInsertText }) {
           className="object-contain object-center"
         />
         <SceneLogo variant="topLeft" />
+        <UnesaLogo variant="belowRightNav" />
 
         {/* ===== TOP BAR HITBOXES (Inventori, Misi, Peta, Jurnal, Swara, Setelan) ===== */}
         <button

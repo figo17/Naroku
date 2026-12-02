@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import SceneLogo from "@/components/game/SceneLogo";
+import SceneLogo, { UnesaLogo } from "@/components/game/SceneLogo";
 
 export default function AdminLayout({ children }) {
   const router = useRouter();
@@ -143,6 +143,7 @@ export default function AdminLayout({ children }) {
             >
               Metu (Logout)
             </button>
+            <UnesaLogo variant="inline" />
           </div>
         </header>
 

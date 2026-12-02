@@ -7,7 +7,7 @@ import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { useStudentProgress } from '@/lib/studentProgress';
 import LockedSceneAlert from '@/components/game/LockedSceneAlert';
-import SceneLogo from '@/components/game/SceneLogo';
+import SceneLogo, { UnesaLogo } from '@/components/game/SceneLogo';
 
 export default function StudentHomePage() {
   const router = useRouter();
@@ -92,6 +92,7 @@ export default function StudentHomePage() {
           >
             Metu
           </button>
+          <UnesaLogo variant="inline" className="[&_img]:w-6 sm:[&_img]:w-7" />
         </div>
       </header>
 

@@ -6,7 +6,7 @@ import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import AnalogJoystick from '@/components/game/AnalogJoystick';
-import SceneLogo from '@/components/game/SceneLogo';
+import SceneLogo, { UnesaLogo } from '@/components/game/SceneLogo';
 
 export default function Level2SowanResiPage() {
   const router = useRouter();
@@ -84,13 +84,16 @@ export default function Level2SowanResiPage() {
         </div>
 
         {/* Indikator Pojok Kanan Atas */}
-        <button
-          type="button"
-          onClick={() => setShowDialogModal(true)}
-          className="absolute top-3 right-4 z-40 px-3.5 py-1.5 rounded-full bg-stone-950/85 hover:bg-stone-900 border border-amber-400/70 text-amber-200 font-bold text-[10px] sm:text-xs shadow-lg cursor-pointer"
-        >
-          📜 Waca Pacelathon
-        </button>
+        <div className="absolute top-2.5 right-4 z-40 flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setShowDialogModal(true)}
+            className="px-3.5 py-1.5 rounded-full bg-stone-950/85 hover:bg-stone-900 border border-amber-400/70 text-amber-200 font-bold text-[10px] sm:text-xs shadow-lg cursor-pointer"
+          >
+            📜 Waca Pacelathon
+          </button>
+          <UnesaLogo variant="inline" />
+        </div>
 
         {/* Hitbox Balon Dialog Putri Roro Kuning */}
         <div

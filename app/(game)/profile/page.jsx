@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import Link from 'next/link';
-import SceneLogo from '@/components/game/SceneLogo';
+import SceneLogo, { UnesaLogo } from '@/components/game/SceneLogo';
 
 /**
  * Student Profile Page
@@ -123,12 +123,15 @@ export default function StudentProfilePage() {
             Profil & Prestasi Murid
           </h1>
 
-          <Link
-            href="/beranda"
-            className="text-xs text-stone-400 hover:text-amber-200 transition-colors"
-          >
-            Menu Utama
-          </Link>
+          <div className="flex items-center gap-3">
+            <Link
+              href="/beranda"
+              className="text-xs text-stone-400 hover:text-amber-200 transition-colors"
+            >
+              Menu Utama
+            </Link>
+            <UnesaLogo variant="inline" />
+          </div>
         </div>
 
         {/* Profile Card & Stats Grid */}

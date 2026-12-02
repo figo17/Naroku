@@ -9,7 +9,7 @@ import AnalogJoystick from '@/components/game/AnalogJoystick';
 import PixelRoroPair from '@/components/game/PixelRoroPair';
 import { recordLevel2Mission, hasCompletedLevel2Mission } from '@/lib/level2Progress';
 import MissionCompletedBanner from '@/components/game/MissionCompletedBanner';
-import SceneLogo from '@/components/game/SceneLogo';
+import SceneLogo, { UnesaLogo } from '@/components/game/SceneLogo';
 
 const CROSS_SPEED = 16.0; // % per detik (alon lan alus nganti mentok tengen layar)
 
@@ -182,6 +182,7 @@ export default function Level2KaliJembatanPage() {
           sizes="100vw"
           className="object-contain object-center"
         />
+        <UnesaLogo variant="topRight" />
 
         {/* Status Badge Susunan Kayu */}
         <div className="absolute top-3 left-1/2 -translate-x-1/2 z-[35] flex items-center gap-2 px-4 py-1.5 rounded-full bg-stone-950/90 border border-yellow-400/80 shadow-2xl">

@@ -12,7 +12,7 @@ import {
 } from '@/data/piyeulanLevel3';
 import { fetchStudentProgress, checkSceneAccess } from '@/lib/studentProgress';
 import LockedSceneAlert from '@/components/game/LockedSceneAlert';
-import SceneLogo from '@/components/game/SceneLogo';
+import SceneLogo, { UnesaLogo } from '@/components/game/SceneLogo';
 
 export default function Level3PiyeulanPage() {
   const router = useRouter();
@@ -301,6 +301,7 @@ export default function Level3PiyeulanPage() {
               </Link>
             </>
           )}
+          <UnesaLogo variant="inline" />
         </div>
 
         {/* ========================================================

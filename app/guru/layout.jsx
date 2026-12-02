@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import SceneLogo from "@/components/game/SceneLogo";
+import SceneLogo, { UnesaLogo } from "@/components/game/SceneLogo";
 
 export default function GuruLayout({ children }) {
   const router = useRouter();
@@ -85,12 +85,15 @@ export default function GuruLayout({ children }) {
           <SceneLogo variant="inline" className="[&_img]:w-11" />
           <span className="font-serif font-bold text-lg text-yellow-500 tracking-wider">NAROKU GURU</span>
         </div>
-        <button
-          onClick={() => setSidebarOpen(!sidebarOpen)}
-          className="p-2 rounded bg-amber-900 text-stone-200 hover:bg-amber-800 focus:outline-none"
-        >
-          {sidebarOpen ? "✕" : "☰"}
-        </button>
+        <div className="flex items-center gap-2">
+          <UnesaLogo variant="inline" className="[&_img]:w-7" />
+          <button
+            onClick={() => setSidebarOpen(!sidebarOpen)}
+            className="p-2 rounded bg-amber-900 text-stone-200 hover:bg-amber-800 focus:outline-none"
+          >
+            {sidebarOpen ? "✕" : "☰"}
+          </button>
+        </div>
       </div>
 
       {/* Sidebar Navigation */}
@@ -170,10 +173,11 @@ export default function GuruLayout({ children }) {
             </h2>
             <p className="text-xs text-stone-400">Selamat datang di Panel Manajemen Pembelajaran Naroku</p>
           </div>
-          <div className="flex items-center space-x-4">
+          <div className="flex items-center space-x-3">
             <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-950 text-emerald-400 border border-emerald-800">
               Role: Guru Pengajar
             </span>
+            <UnesaLogo variant="inline" />
           </div>
         </header>
 

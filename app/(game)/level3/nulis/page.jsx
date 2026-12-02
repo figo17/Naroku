@@ -8,7 +8,7 @@ import { createClient } from '@/lib/supabase/client';
 import SimpananJawabanView from '@/components/game/SimpananJawabanView';
 import { fetchStudentProgress, checkSceneAccess } from '@/lib/studentProgress';
 import LockedSceneAlert from '@/components/game/LockedSceneAlert';
-import SceneLogo from '@/components/game/SceneLogo';
+import SceneLogo, { UnesaLogo } from '@/components/game/SceneLogo';
 
 /*
   Lv 3 – Mode Nulis (1024 x 768, 4:3)
@@ -203,6 +203,7 @@ export default function Level3NulisPage() {
           className="object-contain object-center"
         />
         <SceneLogo variant="topLeft" />
+        <UnesaLogo variant="belowRightNav" />
 
         {/* ===== TOP BAR: Tas (Simpanan Jawaban), Tugas, Peta, Buku Cathetan (Simpanan Jawaban), Swara, Setelan ===== */}
         <button type="button" onClick={() => setShowSimpanan(true)} title="Tas – Bukak Simpanan Jawabanmu"

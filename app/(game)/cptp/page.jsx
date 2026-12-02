@@ -5,7 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useStudentProgress } from '@/lib/studentProgress';
 import LockedSceneAlert from '@/components/game/LockedSceneAlert';
-import SceneLogo from '@/components/game/SceneLogo';
+import SceneLogo, { UnesaLogo } from '@/components/game/SceneLogo';
 
 export default function CpTpPage() {
   const { navigateGuarded, lockAlert, clearLockAlert } = useStudentProgress();
@@ -89,8 +89,8 @@ export default function CpTpPage() {
           </button>
         </nav>
 
-        {/* Audio Speaker Icon Button */}
-        <div className="flex items-center gap-2">
+        {/* Audio Speaker Icon Button + Logo UNESA */}
+        <div className="flex items-center gap-3">
           <button 
             type="button"
             className="w-9 h-9 rounded-full bg-emerald-950/80 border border-yellow-500/50 flex items-center justify-center text-yellow-400 hover:scale-105 active:scale-95 transition-transform shadow"
@@ -98,6 +98,7 @@ export default function CpTpPage() {
           >
             🔊
           </button>
+          <UnesaLogo variant="inline" />
         </div>
       </header>
 

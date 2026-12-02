@@ -9,7 +9,7 @@ import AnalogJoystick from '@/components/game/AnalogJoystick';
 import PixelRoroPair from '@/components/game/PixelRoroPair';
 import { recordLevel2Mission, hasCompletedLevel2Mission } from '@/lib/level2Progress';
 import MissionCompletedBanner from '@/components/game/MissionCompletedBanner';
-import SceneLogo from '@/components/game/SceneLogo';
+import SceneLogo, { UnesaLogo } from '@/components/game/SceneLogo';
 
 const SPEED_X = 16.5;
 const SPEED_Y = 13.0;
@@ -378,6 +378,7 @@ export default function Level2AlasKapakPage() {
           sizes="100vw"
           className="object-contain object-center"
         />
+        <UnesaLogo variant="topRight" />
 
         {/* Navigasi Pojok Kiri Atas */}
         <div className="absolute top-2.5 left-4 z-[35] flex items-center gap-2">

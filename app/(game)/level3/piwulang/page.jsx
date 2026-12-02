@@ -7,7 +7,7 @@ import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { fetchStudentProgress, checkSceneAccess } from '@/lib/studentProgress';
 import LockedSceneAlert from '@/components/game/LockedSceneAlert';
-import SceneLogo from '@/components/game/SceneLogo';
+import SceneLogo, { UnesaLogo } from '@/components/game/SceneLogo';
 
 const PIWULANG_LIST = [
   {
@@ -211,6 +211,7 @@ export default function Level3PiwulangPage() {
             ⬅ Bali menyang Piyeulan
           </Link>
         </div>
+        <UnesaLogo variant="belowRightNav" />
 
         {/* ===== TOP BAR HITBOXES: Inventori, Misi, Peta, Jurnal, Swara, Setelan ===== */}
         <Link
