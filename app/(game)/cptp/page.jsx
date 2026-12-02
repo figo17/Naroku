@@ -54,8 +54,6 @@ export default function CpTpPage() {
         <nav className="hidden lg:flex items-center gap-2 text-xs font-medium text-emerald-300/80">
           <Link href="/beranda" className="hover:text-yellow-400 transition-colors">Menu</Link>
           <span>›</span>
-          <Link href="/materi" className="hover:text-yellow-400 transition-colors">Materi</Link>
-          <span>›</span>
           <span className="text-yellow-400 font-bold border-b border-yellow-400 pb-0.5">CP/TP</span>
           <span>›</span>
           <Link href="/level1" className="hover:text-yellow-400 transition-colors">Tokoh</Link>

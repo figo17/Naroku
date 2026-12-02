@@ -70,11 +70,6 @@ export default function ProfilPengembangPage() {
             className="absolute left-[26.4%] top-[1.6%] w-[4.2%] h-[4.4%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30"
           />
           <Link
-            href="/materi"
-            title="Materi"
-            className="absolute left-[31.8%] top-[1.6%] w-[4.6%] h-[4.4%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30"
-          />
-          <Link
             href="/cptp"
             title="CP/TP"
             className="absolute left-[37.6%] top-[1.6%] w-[4.5%] h-[4.4%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30"

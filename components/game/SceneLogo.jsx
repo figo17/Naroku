@@ -13,7 +13,6 @@ import Image from 'next/image';
 const SCENE_PRESETS = {
   landing: { cx: '7.86%', cy: '5.12%', maskW: '3.4%', logoW: '6.4%' },
   studentHome: { cx: '8.20%', cy: '5.45%', maskW: '3.5%', logoW: '6.4%' },
-  materiSlide: { cx: '7.88%', cy: '6.05%', maskW: '3.3%', logoW: '6.1%' },
   pengembang: { cx: '4.83%', cy: '3.78%', maskW: '4.5%', logoW: '7.6%' },
   peta: { cx: '4.59%', cy: '3.73%', maskW: '3.9%', logoW: '7.0%' },
   level3Intro: { cx: '4.59%', cy: '3.73%', maskW: '3.9%', logoW: '7.0%' },
@@ -34,7 +33,6 @@ const SCENE_PRESETS = {
 const UNESA_PRESETS = {
   landing: { cx: '86.2%', cy: '5.1%', logoW: '2.7%' },
   studentHome: { cx: '86.2%', cy: '5.5%', logoW: '2.7%' },
-  materiSlide: { cx: '85.2%', cy: '6.0%', logoW: '2.5%' },
   pengembang: { cx: '81.6%', cy: '3.8%', logoW: '3.2%' },
   peta: { cx: '89.2%', cy: '3.7%', logoW: '3.3%' },
   level3Intro: { cx: '89.2%', cy: '3.7%', logoW: '3.3%' },

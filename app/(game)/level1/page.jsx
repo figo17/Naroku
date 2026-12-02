@@ -440,11 +440,6 @@ export default function Level1OrientasiTokohPage() {
               className="absolute left-[28.2%] top-[1.2%] w-[4.0%] h-[5.5%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30"
             />
             <Link
-              href="/materi"
-              title="Materi Crita Legenda"
-              className="absolute left-[33.6%] top-[1.2%] w-[4.2%] h-[5.5%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30"
-            />
-            <Link
               href="/cptp"
               title="Capaian lan Tujuan Pasinaon (CP/TP)"
               className="absolute left-[39.2%] top-[1.2%] w-[4.4%] h-[5.5%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30"

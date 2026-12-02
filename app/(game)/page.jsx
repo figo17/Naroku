@@ -50,14 +50,6 @@ export default function GameMainMenu() {
           className="absolute left-[30.2%] top-[1.5%] w-[3.8%] h-[7.5%] rounded-md bg-transparent hover:bg-yellow-400/15 hover:ring-1 hover:ring-yellow-300/40 transition-all cursor-pointer z-30"
         />
 
-        {/* Materi -> Modul Materi Crita Legenda */}
-        <Link
-          href="/materi"
-          title="Materi Crita Legenda"
-          aria-label="Materi"
-          className="absolute left-[35.4%] top-[1.5%] w-[4.2%] h-[7.5%] rounded-md bg-transparent hover:bg-yellow-400/15 hover:ring-1 hover:ring-yellow-300/40 transition-all cursor-pointer z-30"
-        />
-
         {/* CP/TP -> Capaian lan Tujuan Pasinaon */}
         <Link
           href="/cptp"

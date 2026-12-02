@@ -124,11 +124,6 @@ export default function StudentHomePage() {
             className="absolute left-[30.5%] top-[2.0%] w-[3.8%] h-[7.2%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30"
           />
           <Link
-            href="/materi"
-            title="Materi Crita Legenda"
-            className="absolute left-[35.8%] top-[2.0%] w-[4.2%] h-[7.2%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30"
-          />
-          <Link
             href="/cptp"
             title="CP/TP"
             className="absolute left-[41.2%] top-[2.0%] w-[4.0%] h-[7.2%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30"
@@ -205,10 +200,6 @@ export default function StudentHomePage() {
       {/* Compact Bottom Shortcuts + Footer */}
       <footer className="relative z-20 w-full px-4 py-1.5 bg-[#021009]/90 border-t border-emerald-950 flex flex-wrap items-center justify-between gap-2 text-[11px]">
         <div className="flex flex-wrap items-center justify-center gap-3 font-semibold text-emerald-200/90 mx-auto sm:mx-0">
-          <Link href="/materi" className="hover:text-yellow-400 flex items-center gap-1 transition-colors">
-            <span>📚</span> Materi Crita
-          </Link>
-          <span className="text-emerald-700">•</span>
           <Link href="/profile" className="hover:text-yellow-400 flex items-center gap-1 transition-colors">
             <span>👤</span> Profil Murid
           </Link>
