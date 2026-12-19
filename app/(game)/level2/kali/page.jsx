@@ -10,6 +10,7 @@ import PixelRoroPair from '@/components/game/PixelRoroPair';
 import { recordLevel2Mission, hasCompletedLevel2Mission } from '@/lib/level2Progress';
 import MissionCompletedBanner from '@/components/game/MissionCompletedBanner';
 import SceneLogo, { UnesaLogo } from '@/components/game/SceneLogo';
+import IntroSpeechBubbles from '@/components/game/IntroSpeechBubbles';
 
 const CROSS_SPEED = 16.0; // % per detik (alon lan alus nganti mentok tengen layar)
 
@@ -36,6 +37,7 @@ export default function Level2KaliJembatanPage() {
   const [bridgeBuilt, setBridgeBuilt] = useState(false);
   const [charPos, setCharPos] = useState({ x: 22, y: 63 });
   const [isCrossing, setIsCrossing] = useState(false);
+  const [introDismissed, setIntroDismissed] = useState(false);
   const [toast, setToast] = useState(null);
   const [missionCompleted, setMissionCompleted] = useState(false);
   const [isReplaying, setIsReplaying] = useState(false);
@@ -252,6 +254,23 @@ export default function Level2KaliJembatanPage() {
             )}
           </div>
         )}
+
+        {/* BUBBLE PACELATHON AWAL SCENE (SADURUNGE MAJU) */}
+        <IntroSpeechBubbles
+          visible={!introDismissed && !isCrossing && placedLogs.length === 0 && !bridgeBuilt}
+          onDismiss={() => setIntroDismissed(true)}
+          left="1.5%"
+          bottom="64%"
+          width="31.5%"
+          leftBubble={{
+            speaker: 'Putri Rara Runting',
+            text: 'Waahh... kali iki banyune banter tenan. Kepriye iki carane nyebrang?',
+          }}
+          rightBubble={{
+            speaker: 'Putri Rara Kuning',
+            text: 'Aja grusa-grusu, iki ana kayu gelondongan, ayo dijupuk lan disusun supaya bisa nyebrang!',
+          }}
+        />
 
         {/* SPRITE 2D PIXEL ART MLAKU ALON NGANTI MENTOK TEPI TENGEN */}
         <div

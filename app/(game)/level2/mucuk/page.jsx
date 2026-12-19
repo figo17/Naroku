@@ -10,6 +10,7 @@ import PixelRoroPair from '@/components/game/PixelRoroPair';
 import { recordLevel2Mission, hasCompletedLevel2Mission } from '@/lib/level2Progress';
 import MissionCompletedBanner from '@/components/game/MissionCompletedBanner';
 import SceneLogo, { UnesaLogo } from '@/components/game/SceneLogo';
+import IntroSpeechBubbles from '@/components/game/IntroSpeechBubbles';
 
 const START_POS = { x: 18.5, y: 86.0 };
 const GATE_TARGET = { x: 70.3, y: 58.8 };
@@ -31,7 +32,12 @@ export default function Level2MucukPage() {
   const charPosRef = useRef(START_POS);
   const [facingLeft, setFacingLeft] = useState(false);
   const [isWalking, setIsWalking] = useState(false);
+  const [hasMoved, setHasMoved] = useState(false);
   const [showStoryModal, setShowStoryModal] = useState(false);
+
+  useEffect(() => {
+    if (isWalking) setHasMoved(true);
+  }, [isWalking]);
   const [missionCompleted, setMissionCompleted] = useState(false);
   const [isReplaying, setIsReplaying] = useState(false);
 
@@ -258,6 +264,23 @@ export default function Level2MucukPage() {
             ⬇ Mlebu Gerbang
           </div>
         </div>
+
+        {/* BUBBLE PACELATHON AWAL SCENE (SADURUNGE MAJU) */}
+        <IntroSpeechBubbles
+          visible={!hasMoved}
+          onDismiss={() => setHasMoved(true)}
+          left="3%"
+          bottom="53%"
+          width="33%"
+          leftBubble={{
+            speaker: 'Putri Rara Runting',
+            text: 'Iya Mbakyu... ayo!',
+          }}
+          rightBubble={{
+            speaker: 'Putri Rara Kuning',
+            text: 'Adhiku... ayo awakdhewe ngumbara ing alas Gunung Wilis, supaya bisa pikantuk tamba.',
+          }}
+        />
 
         {/* SPRITE 2D PIXEL ART BERGERAK (SAYA CEDHAK GERBANG SAYA CILIK) */}
         <div

@@ -10,6 +10,7 @@ import PixelRoroPair from '@/components/game/PixelRoroPair';
 import { recordLevel2Mission, hasCompletedLevel2Mission } from '@/lib/level2Progress';
 import MissionCompletedBanner from '@/components/game/MissionCompletedBanner';
 import SceneLogo, { UnesaLogo } from '@/components/game/SceneLogo';
+import IntroSpeechBubbles from '@/components/game/IntroSpeechBubbles';
 
 const SPEED_X = 16.5;
 const SPEED_Y = 13.0;
@@ -80,6 +81,11 @@ export default function Level2AlasKapakPage() {
   const charPosRef = useRef({ x: 22, y: 84 });
   const [facingLeft, setFacingLeft] = useState(false);
   const [isWalking, setIsWalking] = useState(false);
+  const [hasMoved, setHasMoved] = useState(false);
+
+  useEffect(() => {
+    if (isWalking) setHasMoved(true);
+  }, [isWalking]);
 
   const [hasAxe, setHasAxe] = useState(false);
   const hasAxeRef = useRef(false);
@@ -469,6 +475,23 @@ export default function Level2AlasKapakPage() {
             }}
           />
         ))}
+
+        {/* BUBBLE PACELATHON AWAL SCENE (SADURUNGE MAJU) */}
+        <IntroSpeechBubbles
+          visible={!hasMoved && !hasAxe && !treeCleared}
+          onDismiss={() => setHasMoved(true)}
+          left="3%"
+          bottom="47%"
+          width="36%"
+          leftBubble={{
+            speaker: 'Putri Rara Runting',
+            text: 'Tenang Mbakyu, iku ana kapak. Ayo nggunakake kapak iki kanggo nugel wit iki, supaya bisa liwat.',
+          }}
+          rightBubble={{
+            speaker: 'Putri Rara Kuning',
+            text: 'Dhuh... ana wit gedhe sing ngalangi dalan. Kepriye iki dhik?',
+          }}
+        />
 
         {/* SPRITE 2D PIXEL ART LANGSUNG NYAMBUNG */}
         <div

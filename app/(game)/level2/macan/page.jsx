@@ -10,6 +10,7 @@ import PixelRoroPair from '@/components/game/PixelRoroPair';
 import { recordLevel2Mission, hasCompletedLevel2Mission } from '@/lib/level2Progress';
 import MissionCompletedBanner from '@/components/game/MissionCompletedBanner';
 import SceneLogo, { UnesaLogo } from '@/components/game/SceneLogo';
+import IntroSpeechBubbles from '@/components/game/IntroSpeechBubbles';
 
 const START_POS = { x: 24, y: 89 };
 // Diperlambat supaya macan mlaku alon-alon nyebrang dalan alas (6.2 detik)
@@ -55,6 +56,11 @@ export default function Level2MacanPage() {
   const charPosRef = useRef(START_POS);
   const [facingLeft, setFacingLeft] = useState(false);
   const [isWalking, setIsWalking] = useState(false);
+  const [hasMoved, setHasMoved] = useState(false);
+
+  useEffect(() => {
+    if (isWalking) setHasMoved(true);
+  }, [isWalking]);
 
   const [tiger, setTiger] = useState({
     visible: true,
@@ -345,6 +351,23 @@ export default function Level2MacanPage() {
             </div>
           </div>
         )}
+
+        {/* BUBBLE PACELATHON AWAL SCENE (SADURUNGE MAJU) */}
+        <IntroSpeechBubbles
+          visible={!hasMoved}
+          onDismiss={() => setHasMoved(true)}
+          left="3.5%"
+          bottom="41%"
+          width="35%"
+          leftBubble={{
+            speaker: 'Putri Rara Runting',
+            text: 'Ati-ati Mbakyu... ana macan liwat ing ngarepe awak dhewe.',
+          }}
+          rightBubble={{
+            speaker: 'Putri Rara Kuning',
+            text: 'Ssttt aja rame-rame Dhik, tetep maju alon-alon ae.',
+          }}
+        />
 
         {/* SPRITE 2D PIXEL ART LANGSUNG NYAMBUNG */}
         <div

@@ -10,6 +10,7 @@ import PixelRoroPair from '@/components/game/PixelRoroPair';
 import { recordLevel2Mission, hasCompletedLevel2Mission } from '@/lib/level2Progress';
 import MissionCompletedBanner from '@/components/game/MissionCompletedBanner';
 import SceneLogo, { UnesaLogo } from '@/components/game/SceneLogo';
+import IntroSpeechBubbles from '@/components/game/IntroSpeechBubbles';
 
 const START_POS = { x: 24.5, y: 84.0 };
 const SPEED_X = 16.5;
@@ -28,6 +29,11 @@ export default function Level2GuaOborPage() {
   const charPosRef = useRef(START_POS);
   const [facingLeft, setFacingLeft] = useState(false);
   const [isWalking, setIsWalking] = useState(false);
+  const [hasMoved, setHasMoved] = useState(false);
+
+  useEffect(() => {
+    if (isWalking) setHasMoved(true);
+  }, [isWalking]);
 
   const [hasTorch, setHasTorch] = useState(false);
   const hasTorchRef = useRef(false);
@@ -261,6 +267,23 @@ export default function Level2GuaOborPage() {
             <div className="w-16 h-8 rounded-full border-2 border-dashed border-cyan-300/75 bg-cyan-400/15 animate-pulse" />
           </div>
         )}
+
+        {/* BUBBLE PACELATHON AWAL SCENE (SADURUNGE MAJU) */}
+        <IntroSpeechBubbles
+          visible={!hasMoved && !hasTorch}
+          onDismiss={() => setHasMoved(true)}
+          left="4%"
+          bottom="44%"
+          width="34%"
+          leftBubble={{
+            speaker: 'Putri Rara Runting',
+            text: 'Mbakyu, guwane peteng banget... aku wedi.',
+          }}
+          rightBubble={{
+            speaker: 'Putri Rara Kuning',
+            text: 'Aja wedi Dhik, jupuken obor kuwi supaya dalane padhang.',
+          }}
+        />
 
         {/* SPRITE 2D PIXEL ART LANGSUNG NYAMBUNG */}
         <div
