@@ -10,6 +10,7 @@ import PixelRoroPair from '@/components/game/PixelRoroPair';
 import { recordLevel2Mission, hasCompletedLevel2Mission } from '@/lib/level2Progress';
 import MissionCompletedBanner from '@/components/game/MissionCompletedBanner';
 import SceneLogo, { UnesaLogo } from '@/components/game/SceneLogo';
+import IntroSpeechBubbles from '@/components/game/IntroSpeechBubbles';
 
 const START_POS = { x: 24.5, y: 88.5 };
 const SPEED_X = 16.5;
@@ -31,7 +32,12 @@ export default function Level2KembangPage() {
   const charPosRef = useRef(START_POS);
   const [facingLeft, setFacingLeft] = useState(false);
   const [isWalking, setIsWalking] = useState(false);
+  const [hasMoved, setHasMoved] = useState(false);
   const [toast, setToast] = useState(null);
+
+  useEffect(() => {
+    if (isWalking) setHasMoved(true);
+  }, [isWalking]);
   const [missionCompleted, setMissionCompleted] = useState(false);
   const [isReplaying, setIsReplaying] = useState(false);
 
@@ -263,6 +269,23 @@ export default function Level2KembangPage() {
             <div className="w-12 h-8 rounded-full border-2 border-dashed border-emerald-300/80 bg-emerald-400/15 animate-pulse" />
           </div>
         )}
+
+        {/* BUBBLE PACELATHON AWAL SCENE (SADURUNGE MAJU) */}
+        <IntroSpeechBubbles
+          visible={!hasMoved && stage === 'walk'}
+          onDismiss={() => setHasMoved(true)}
+          left="4%"
+          bottom="41%"
+          width="35%"
+          leftBubble={{
+            speaker: 'Putri Rara Runting',
+            text: 'Sing ati-ati Mbakyu, kabute kandel banget.',
+          }}
+          rightBubble={{
+            speaker: 'Putri Rara Kuning',
+            text: 'Aku wedi Dhik, kabute kandel. Nanging awakdhewe kudu gunakake kembang iki supaya kabute ilang.',
+          }}
+        />
 
         {/* Sprite 2D Pixel Art Putri Rara Runting & Rara Kuning */}
         <div

@@ -9,6 +9,7 @@ import AnalogJoystick from '@/components/game/AnalogJoystick';
 import { recordLevel2Mission, hasCompletedLevel2Mission } from '@/lib/level2Progress';
 import MissionCompletedBanner from '@/components/game/MissionCompletedBanner';
 import SceneLogo, { UnesaLogo } from '@/components/game/SceneLogo';
+import IntroSpeechBubbles from '@/components/game/IntroSpeechBubbles';
 
 /*
   STAGE FLOW (/level2/labirin - langsung nyambung saka /level2/kembang):
@@ -34,7 +35,12 @@ export default function Level2LabirinPage() {
   const walkPhaseRef = useRef(0);
   const [walkFrame, setWalkFrame] = useState(0);
   const [isMoving, setIsMoving] = useState(false);
+  const [hasMoved, setHasMoved] = useState(false);
   const [facingLeft, setFacingLeft] = useState(false);
+
+  useEffect(() => {
+    if (isMoving) setHasMoved(true);
+  }, [isMoving]);
   const [leanDeg, setLeanDeg] = useState(0);
 
   // Unified Controller Input (360° Analog Stick + Keyboard WASD/Arrows)
@@ -319,6 +325,23 @@ export default function Level2LabirinPage() {
           </div>
           <div className="w-16 h-10 rounded-full border-2 border-dashed border-emerald-300/80 bg-emerald-400/15 animate-pulse" />
         </div>
+
+        {/* BUBBLE PACELATHON AWAL SCENE (SADURUNGE MAJU) */}
+        <IntroSpeechBubbles
+          visible={!hasMoved}
+          onDismiss={() => setHasMoved(true)}
+          left="6%"
+          bottom="36%"
+          width="36%"
+          leftBubble={{
+            speaker: 'Putri Rara Kuning',
+            text: 'Dalane katon ruwet dhik, aku wedi yen kesasar.',
+          }}
+          rightBubble={{
+            speaker: 'Putri Rara Runting',
+            text: 'Aja kuwatir Mbakyu..., mlaku kanthi alon-alon wae lan tetep bebarengan, mengko mesthi bisa nemokake dalan.',
+          }}
+        />
 
         {/* SPRITE KARAKTER 2D PIXEL ART AKTIF WIWIT AWAL */}
         <div
