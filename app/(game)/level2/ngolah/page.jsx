@@ -9,6 +9,7 @@ import AnalogJoystick from '@/components/game/AnalogJoystick';
 import { recordLevel2Mission, hasCompletedLevel2Mission } from '@/lib/level2Progress';
 import MissionCompletedBanner from '@/components/game/MissionCompletedBanner';
 import SceneLogo from '@/components/game/SceneLogo';
+import IntroSpeechBubbles from '@/components/game/IntroSpeechBubbles';
 
 const NGOLAH_STEPS = [
   {
@@ -91,7 +92,12 @@ export default function Level2NgolahJamuPage() {
   const [loading, setLoading] = useState(true);
   const [audioPlaying, setAudioPlaying] = useState(false);
   const [completedSteps, setCompletedSteps] = useState([]); // [1, 2, 3, 4]
+  const [introDismissed, setIntroDismissed] = useState(false);
   const [resiFrame, setResiFrame] = useState(0); // 0..5 dikontrol langsung saka Analog
+
+  useEffect(() => {
+    if (completedSteps.length > 0) setIntroDismissed(true);
+  }, [completedSteps.length]);
   const [ulekProgress, setUlekProgress] = useState(0); // 0..100%
   const [isGrinding, setIsGrinding] = useState(false);
   const [herbFlecks, setHerbFlecks] = useState([]);
@@ -514,6 +520,19 @@ export default function Level2NgolahJamuPage() {
           priority
           sizes="100vw"
           className="object-contain object-center pointer-events-none z-[15]"
+        />
+
+        {/* BUBBLE PACELATHON AWAL RESI DARMO (SADURUNGE Nindakake Tahap) */}
+        <IntroSpeechBubbles
+          visible={!introDismissed && completedSteps.length === 0 && !isGrinding}
+          onDismiss={() => setIntroDismissed(true)}
+          left="7.5%"
+          bottom="63%"
+          width="27%"
+          leftBubble={{
+            speaker: 'RESI DARMO',
+            text: 'Saiki godhong-godhonge wis oleh. Takracik dadi jamu tradhisional kanggo nambani penyakit Rara Kuning lan Rara Runting. Gatekna cara ngolahé, ya.',
+          }}
         />
 
         {/* ========================================================
