@@ -5,7 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
-import { useStudentProgress } from '@/lib/studentProgress';
+import { useStudentProgress, ALL_GAME_SCENES } from '@/lib/studentProgress';
 import LockedSceneAlert from '@/components/game/LockedSceneAlert';
 import SceneLogo from '@/components/game/SceneLogo';
 
@@ -18,6 +18,7 @@ export default function PetaPetualanganPage() {
   const [hoveredLevel, setHoveredLevel] = useState(null);
   const [isLevel1Done, setIsLevel1Done] = useState(false);
   const [isLevel2Done, setIsLevel2Done] = useState(false);
+  const [showSceneJumper, setShowSceneJumper] = useState(false);
 
   useEffect(() => {
     async function checkAuth() {
@@ -163,7 +164,7 @@ export default function PetaPetualanganPage() {
           onMouseEnter={() => setHoveredLevel(2)}
           onMouseLeave={() => setHoveredLevel(null)}
           title={
-            progress?.isLevel1Done || isLevel1Done || progress?.isStaff
+            progress?.isLevel1Done || isLevel1Done || progress?.isStaff || progress?.unlockAll
               ? 'Level 2: Cengkorongan Crita (Balungan Cerita)'
               : 'Level 2 Isih Digembok – Rampungake Level 1 dhisik!'
           }
@@ -172,7 +173,7 @@ export default function PetaPetualanganPage() {
         >
           <div className="opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none mb-1 px-3 py-1 bg-black/85 border border-yellow-400/80 rounded-full text-yellow-300 text-[10px] sm:text-xs font-bold tracking-wide shadow-lg flex items-center gap-1.5 whitespace-nowrap">
             <span>
-              {progress?.isLevel1Done || isLevel1Done || progress?.isStaff
+              {progress?.isLevel1Done || isLevel1Done || progress?.isStaff || progress?.unlockAll
                 ? '▶ Miwiti Level 2'
                 : '🔒 Level 2 (Isih Digembok)'}
             </span>
@@ -186,7 +187,7 @@ export default function PetaPetualanganPage() {
           onMouseEnter={() => setHoveredLevel(3)}
           onMouseLeave={() => setHoveredLevel(null)}
           title={
-            progress?.isLevel2Done || isLevel2Done || progress?.isStaff
+            progress?.isLevel2Done || isLevel2Done || progress?.isStaff || progress?.unlockAll
               ? 'Level 3: Nulis Crita'
               : 'Level 3 Isih Digembok – Rampungake Level 1 & 2 dhisik!'
           }
@@ -195,7 +196,7 @@ export default function PetaPetualanganPage() {
         >
           <div className="opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none mb-1 px-3 py-1 bg-black/85 border border-yellow-400/80 rounded-full text-yellow-300 text-[10px] sm:text-xs font-bold tracking-wide shadow-lg flex items-center gap-1.5 whitespace-nowrap">
             <span>
-              {progress?.isLevel2Done || isLevel2Done || progress?.isStaff
+              {progress?.isLevel2Done || isLevel2Done || progress?.isStaff || progress?.unlockAll
                 ? '▶ Miwiti Level 3'
                 : '🔒 Level 3 (Isih Digembok)'}
             </span>
@@ -203,13 +204,23 @@ export default function PetaPetualanganPage() {
         </button>
 
         {/* Floating Quick Action Nav di Pojok Bawah */}
-        <div className="absolute bottom-2.5 left-4 right-4 z-30 flex items-center justify-between pointer-events-none">
+        <div className="absolute bottom-2.5 left-4 right-4 z-30 flex items-center justify-between pointer-events-none gap-2">
           <Link
             href="/beranda"
             className="pointer-events-auto flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/75 hover:bg-black/90 border border-yellow-500/60 text-yellow-300 text-[11px] sm:text-xs font-bold backdrop-blur-md shadow-md active:scale-95 transition-all"
           >
             <span>⬅</span> Bali menyang Beranda
           </Link>
+
+          {(progress?.unlockAll || progress?.isStaff) && (
+            <button
+              type="button"
+              onClick={() => setShowSceneJumper(true)}
+              className="pointer-events-auto flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-950/90 hover:bg-emerald-900 border border-yellow-400/80 text-yellow-300 text-[11px] sm:text-xs font-extrabold backdrop-blur-md shadow-lg cursor-pointer active:scale-95 transition-all"
+            >
+              <span>🔓</span> Loncat Scene (Mode Bebas)
+            </button>
+          )}
 
           {studentProfile && (
             <div className="hidden sm:flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-950/80 border border-emerald-700/60 text-emerald-200 text-[11px] backdrop-blur-sm shadow">
@@ -225,6 +236,43 @@ export default function PetaPetualanganPage() {
             <span>📖</span> Capaian Pasinaon
           </Link>
         </div>
+
+        {/* Modal Loncat Scene (aktif nalika Gembok Dibuka saka Dashboard Guru) */}
+        {showSceneJumper && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+            <div className="w-full max-w-2xl max-h-[85vh] flex flex-col bg-stone-900 border-2 border-yellow-500/80 rounded-2xl p-5 shadow-2xl">
+              <div className="flex items-center justify-between border-b border-stone-800 pb-3 mb-3">
+                <div>
+                  <h3 className="font-serif font-black text-yellow-400 text-base sm:text-lg">
+                    🔓 Akses Bebas Kabeh Level &amp; Scene
+                  </h3>
+                  <p className="text-[11px] text-emerald-300/80">
+                    Pilih scene endi wae kanggo langsung mriksa alur, sprite, lan bubble pacelathon.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowSceneJumper(false)}
+                  className="px-3 py-1 rounded-lg bg-stone-800 hover:bg-stone-700 text-stone-200 text-xs font-bold cursor-pointer"
+                >
+                  ✕ Tutup
+                </button>
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 overflow-y-auto pr-1">
+                {ALL_GAME_SCENES.map((sc) => (
+                  <Link
+                    key={sc.href}
+                    href={sc.href}
+                    className="px-3 py-2 rounded-xl bg-stone-950/90 hover:bg-emerald-950 border border-emerald-700/60 hover:border-yellow-400 text-xs font-bold text-stone-100 hover:text-yellow-300 transition flex items-center justify-between gap-1"
+                  >
+                    <span className="truncate">{sc.label}</span>
+                    <span className="text-yellow-400 text-[10px]">➜</span>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* Alert level terkunci */}
         <LockedSceneAlert alert={lockAlert} onClose={clearLockAlert} />

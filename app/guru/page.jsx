@@ -4,10 +4,15 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { LEVEL2_MISSIONS } from "@/lib/level2Progress";
+import { ALL_GAME_SCENES } from "@/lib/studentProgress";
 
 export default function GuruDashboardPage() {
   const supabase = createClient();
   const [loading, setLoading] = useState(true);
+  const [unlockAllLevels, setUnlockAllLevels] = useState(true);
+  const [savingLockSetting, setSavingLockSetting] = useState(false);
+  const [lockMessage, setLockMessage] = useState(null);
+  const [showSceneLinks, setShowSceneLinks] = useState(false);
   const [stats, setStats] = useState({
     totalClasses: 0,
     totalStudents: 0,
@@ -31,7 +36,7 @@ export default function GuruDashboardPage() {
         } = await supabase.auth.getUser();
         if (!user) return;
 
-        const [classesRes, quizRes, allMuridRes, oriRes, nanRes, lv3NarRes, lv3PiyRes] = await Promise.all([
+        const [classesRes, quizRes, allMuridRes, oriRes, nanRes, lv3NarRes, lv3PiyRes, lockSettingRes] = await Promise.all([
           supabase
             .from("classes")
             .select("id, nama_kelas, class_code, deskripsi, created_at")
@@ -55,7 +60,12 @@ export default function GuruDashboardPage() {
             .order("updated_at", { ascending: false }),
           supabase.from("level3_nulis_answers").select("user_id, narasi"),
           supabase.from("level3_piyeulan_answers").select("user_id, is_completed"),
+          supabase.from("game_access_settings").select("unlock_all_levels").eq("id", 1).maybeSingle(),
         ]);
+
+        if (lockSettingRes?.data && typeof lockSettingRes.data.unlock_all_levels === "boolean") {
+          setUnlockAllLevels(lockSettingRes.data.unlock_all_levels);
+        }
 
         const classList = classesRes.data || [];
         const muridList = allMuridRes.data || [];
@@ -123,6 +133,41 @@ export default function GuruDashboardPage() {
     loadDashboardData();
   }, [supabase]);
 
+  const handleToggleLockMode = async (nextUnlockAll) => {
+    try {
+      setSavingLockSetting(true);
+      setLockMessage(null);
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+
+      const { error } = await supabase.from("game_access_settings").upsert(
+        {
+          id: 1,
+          unlock_all_levels: nextUnlockAll,
+          updated_by: user?.id || null,
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: "id" }
+      );
+
+      if (error) {
+        console.error("Failed updating game_access_settings:", error);
+        setLockMessage({ type: "error", text: "Gagal menyimpan pengaturan gembok level." });
+      } else {
+        setUnlockAllLevels(nextUnlockAll);
+        setLockMessage({
+          type: "success",
+          text: nextUnlockAll
+            ? "🔓 Gembok dibuka: semua level & scene bebas diakses untuk pengecekan."
+            : "🔒 Gembok ditutup: murid wajib mengerjakan level & progress secara berurutan.",
+        });
+      }
+    } finally {
+      setSavingLockSetting(false);
+    }
+  };
+
   return (
     <div className="space-y-8">
       {/* Page Title */}
@@ -131,8 +176,104 @@ export default function GuruDashboardPage() {
           Ringkasan Guru
         </h1>
         <p className="text-sm text-stone-300 mt-1">
-          Pantau statistik kelas, murid terdaftar, serta seluruh jawaban evaluasi Level 1 &amp; Level 2.
+          Pantau statistik kelas, murid terdaftar, kontrol gembok level, serta seluruh jawaban evaluasi.
         </p>
+      </div>
+
+      {/* Kontrol Buka / Tutup Gembok Level & Progress Scene */}
+      <div
+        className={`rounded-2xl p-5 sm:p-6 border-2 shadow-xl transition-all ${
+          unlockAllLevels
+            ? "bg-gradient-to-r from-emerald-950/85 via-stone-900 to-amber-950/60 border-emerald-500/70"
+            : "bg-gradient-to-r from-rose-950/75 via-stone-900 to-amber-950/60 border-amber-600/70"
+        }`}
+      >
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="space-y-1.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <span
+                className={`px-3 py-0.5 rounded-full text-xs font-black border ${
+                  unlockAllLevels
+                    ? "bg-emerald-900/90 text-emerald-200 border-emerald-400"
+                    : "bg-rose-900/90 text-rose-200 border-rose-400"
+                }`}
+              >
+                {unlockAllLevels ? "🔓 GEMBOK TERBUKA (BEBAS AKSES)" : "🔒 GEMBOK AKTIF (WAJIB URUT)"}
+              </span>
+              <h2 className="font-serif font-black text-yellow-400 text-base sm:text-lg">
+                Kontrol Gembok Level &amp; Progress Scene
+              </h2>
+            </div>
+            <p className="text-xs sm:text-sm text-stone-300 leading-relaxed max-w-2xl">
+              {unlockAllLevels
+                ? "Mode bebas akses aktif: Guru & Murid dapat membuka Level 1, Level 2, Level 3, serta melompat langsung ke seluruh progress scene tanpa syarat urutan."
+                : "Mode belajar berurutan aktif: Murid harus menyelesaikan Level 1 dan misi/scene sebelumnya terlebih dahulu sebelum level & scene berikutnya terbuka."}
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            <button
+              type="button"
+              disabled={savingLockSetting || unlockAllLevels}
+              onClick={() => handleToggleLockMode(true)}
+              className={`px-4 py-2.5 rounded-xl text-xs font-black border transition cursor-pointer flex items-center gap-1.5 ${
+                unlockAllLevels
+                  ? "bg-emerald-600 text-stone-950 border-emerald-300 shadow-[0_0_16px_rgba(16,185,129,0.5)] cursor-default"
+                  : "bg-stone-950 hover:bg-emerald-900/80 text-emerald-300 border-emerald-500/70"
+              } disabled:opacity-80`}
+            >
+              <span>🔓</span>
+              <span>Buka Gembok (Bebas)</span>
+            </button>
+            <button
+              type="button"
+              disabled={savingLockSetting || !unlockAllLevels}
+              onClick={() => handleToggleLockMode(false)}
+              className={`px-4 py-2.5 rounded-xl text-xs font-black border transition cursor-pointer flex items-center gap-1.5 ${
+                !unlockAllLevels
+                  ? "bg-amber-500 text-stone-950 border-yellow-200 shadow-[0_0_16px_rgba(245,158,11,0.5)] cursor-default"
+                  : "bg-stone-950 hover:bg-rose-950/90 text-rose-200 border-rose-500/70"
+              } disabled:opacity-80`}
+            >
+              <span>🔒</span>
+              <span>Tutup Gembok (Harus Urut)</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowSceneLinks((v) => !v)}
+              className="px-3.5 py-2.5 rounded-xl text-xs font-bold bg-stone-800 hover:bg-stone-700 border border-yellow-500/50 text-yellow-300 cursor-pointer transition"
+            >
+              {showSceneLinks ? "Tutup Daftar Scene ▲" : "Cek Semua Scene ▼"}
+            </button>
+          </div>
+        </div>
+
+        {lockMessage && (
+          <div
+            className={`mt-3 px-3.5 py-2 rounded-xl text-xs font-bold border ${
+              lockMessage.type === "error"
+                ? "bg-red-950/80 border-red-500 text-red-200"
+                : "bg-emerald-950/80 border-emerald-500 text-emerald-200"
+            }`}
+          >
+            {lockMessage.text}
+          </div>
+        )}
+
+        {showSceneLinks && (
+          <div className="mt-4 pt-4 border-t border-stone-700/70 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-2">
+            {ALL_GAME_SCENES.map((sc) => (
+              <Link
+                key={sc.href}
+                href={sc.href}
+                className="px-2.5 py-1.5 rounded-lg bg-stone-950/85 hover:bg-emerald-950 border border-stone-700 hover:border-yellow-400 text-[11px] font-semibold text-stone-200 hover:text-yellow-300 transition truncate"
+                title={sc.href}
+              >
+                {sc.label}
+              </Link>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Top Stats Cards */}

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
+import { fetchStudentProgress } from '@/lib/studentProgress';
 import SceneLogo, { UnesaLogo } from '@/components/game/SceneLogo';
 
 export default function Level2Adegan2Page() {
@@ -33,12 +34,15 @@ export default function Level2Adegan2Page() {
           return;
         }
 
-        // Check if student has completed Level 1 essay answers (all 4 characters)
-        const { data: essayData } = await supabase
-          .from('level1_essay_answers')
-          .select('*')
-          .eq('user_id', user.id)
-          .maybeSingle();
+        // Check global teacher lock override + Level 1 completion
+        const [prog, { data: essayData }] = await Promise.all([
+          fetchStudentProgress(supabase),
+          supabase
+            .from('level1_essay_answers')
+            .select('*')
+            .eq('user_id', user.id)
+            .maybeSingle(),
+        ]);
 
         const missing = [];
         if (!essayData?.tokoh1_answer?.trim()) missing.push('Tokoh 1 (Rara Kuning)');
@@ -48,8 +52,9 @@ export default function Level2Adegan2Page() {
 
         setMissingChars(missing);
 
-        if (missing.length === 0) {
+        if (prog.unlockAll || prog.isStaff || missing.length === 0) {
           setIsLevel1Completed(true);
+          setShowLockedModal(false);
         } else {
           setIsLevel1Completed(false);
           setShowLockedModal(true);
