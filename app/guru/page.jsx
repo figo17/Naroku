@@ -14,7 +14,6 @@ export default function GuruDashboardPage() {
   const [lockMessage, setLockMessage] = useState(null);
   const [showSceneLinks, setShowSceneLinks] = useState(false);
   const [stats, setStats] = useState({
-    totalClasses: 0,
     totalStudents: 0,
     totalQuizzes: 0,
     lv2OrientasiDone: 0,
@@ -24,7 +23,6 @@ export default function GuruDashboardPage() {
     lv3NarasiDone: 0,
     lv3PiyeulanDone: 0,
   });
-  const [recentClasses, setRecentClasses] = useState([]);
   const [recentLv2Submissions, setRecentLv2Submissions] = useState([]);
 
   useEffect(() => {
@@ -36,12 +34,7 @@ export default function GuruDashboardPage() {
         } = await supabase.auth.getUser();
         if (!user) return;
 
-        const [classesRes, quizRes, allMuridRes, oriRes, nanRes, lv3NarRes, lv3PiyRes, lockSettingRes] = await Promise.all([
-          supabase
-            .from("classes")
-            .select("id, nama_kelas, class_code, deskripsi, created_at")
-            .eq("teacher_id", user.id)
-            .order("created_at", { ascending: false }),
+        const [quizRes, allMuridRes, oriRes, nanRes, lv3NarRes, lv3PiyRes, lockSettingRes] = await Promise.all([
           supabase
             .from("quizzes")
             .select("id", { count: "exact", head: true })
@@ -67,7 +60,6 @@ export default function GuruDashboardPage() {
           setUnlockAllLevels(lockSettingRes.data.unlock_all_levels);
         }
 
-        const classList = classesRes.data || [];
         const muridList = allMuridRes.data || [];
         const oriList = oriRes.data || [];
         const nanList = nanRes.data || [];
@@ -108,7 +100,6 @@ export default function GuruDashboardPage() {
           .slice(0, 6);
 
         setStats({
-          totalClasses: classList.length,
           totalStudents: muridList.length,
           totalQuizzes: quizRes.count || 0,
           lv2OrientasiDone: oriList.filter((o) => o.is_completed).length,
@@ -121,7 +112,6 @@ export default function GuruDashboardPage() {
           lv3PiyeulanDone: (lv3PiyRes.data || []).filter((p) => p.is_completed).length,
         });
 
-        setRecentClasses(classList.slice(0, 4));
         setRecentLv2Submissions(combined);
       } catch (err) {
         console.error("Dashboard error:", err);
@@ -176,7 +166,7 @@ export default function GuruDashboardPage() {
           Ringkasan Guru
         </h1>
         <p className="text-sm text-stone-300 mt-1">
-          Pantau statistik kelas, murid terdaftar, kontrol gembok level, serta seluruh jawaban evaluasi.
+          Pantau statistik murid terdaftar, kontrol gembok level, serta seluruh jawaban evaluasi.
         </p>
       </div>
 
@@ -277,23 +267,7 @@ export default function GuruDashboardPage() {
       </div>
 
       {/* Top Stats Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-        <div className="bg-amber-950/40 border border-amber-800/80 rounded-xl p-6 shadow-lg backdrop-blur relative overflow-hidden">
-          <div className="absolute top-0 right-0 p-4 text-4xl opacity-15 select-none">🏫</div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-amber-300/80">Total Kelas</p>
-          <div className="mt-2 flex items-baseline">
-            <span className="text-4xl font-extrabold font-serif text-yellow-400">
-              {loading ? "..." : stats.totalClasses}
-            </span>
-            <span className="ml-2 text-xs text-stone-400">kelas aktif</span>
-          </div>
-          <div className="mt-4">
-            <Link href="/guru/kelas" className="text-xs font-medium text-amber-300 hover:text-yellow-400">
-              Kelola Kelas →
-            </Link>
-          </div>
-        </div>
-
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
         <div className="bg-emerald-950/30 border border-emerald-800/80 rounded-xl p-6 shadow-lg backdrop-blur relative overflow-hidden">
           <div className="absolute top-0 right-0 p-4 text-4xl opacity-15 select-none">👥</div>
           <p className="text-xs font-semibold uppercase tracking-wider text-emerald-300/80">Total Murid</p>
@@ -499,64 +473,6 @@ export default function GuruDashboardPage() {
                     &ldquo;{item.gladhenAnswer}&rdquo;
                   </p>
                 )}
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
-
-      {/* Quick Access / Recent Classes */}
-      <div className="space-y-4">
-        <div className="flex items-center justify-between">
-          <h2 className="text-lg font-serif font-bold text-amber-200">Kelas Terbaru</h2>
-          <Link href="/guru/kelas" className="text-xs text-amber-400 hover:text-yellow-300 font-medium transition">
-            Lihat Semua Kelas →
-          </Link>
-        </div>
-
-        {loading ? (
-          <div className="p-8 text-center text-stone-400 bg-stone-900/60 rounded-xl border border-stone-800">
-            Sedang mengambil data kelas...
-          </div>
-        ) : recentClasses.length === 0 ? (
-          <div className="p-8 text-center bg-stone-900/60 rounded-xl border border-stone-800 space-y-3">
-            <p className="text-stone-400">Belum ada kelas yang dibuat.</p>
-            <Link
-              href="/guru/kelas"
-              className="inline-block px-4 py-2 bg-amber-700 hover:bg-amber-600 text-stone-100 rounded-lg text-sm font-medium transition shadow"
-            >
-              + Buat Kelas Pertama
-            </Link>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {recentClasses.map((cls) => (
-              <div
-                key={cls.id}
-                className="p-5 bg-amber-950/20 border border-amber-900/60 rounded-xl hover:border-amber-700 transition flex flex-col justify-between"
-              >
-                <div>
-                  <div className="flex items-start justify-between">
-                    <h3 className="font-serif font-bold text-yellow-400 text-base">{cls.nama_kelas}</h3>
-                    <span className="font-mono text-xs font-bold px-2 py-1 rounded bg-amber-900 text-yellow-300 border border-amber-700">
-                      {cls.class_code}
-                    </span>
-                  </div>
-                  <p className="text-xs text-stone-400 mt-2 line-clamp-2">
-                    {cls.deskripsi || "Tidak ada deskripsi"}
-                  </p>
-                </div>
-                <div className="mt-4 pt-3 border-t border-stone-800 flex items-center justify-between">
-                  <span className="text-[11px] text-stone-500">
-                    Dibuat: {new Date(cls.created_at).toLocaleDateString("id-ID")}
-                  </span>
-                  <Link
-                    href={`/guru/kelas/${cls.id}`}
-                    className="text-xs font-medium text-emerald-400 hover:text-emerald-300"
-                  >
-                    Buka Detail &amp; Murid →
-                  </Link>
-                </div>
               </div>
             ))}
           </div>
