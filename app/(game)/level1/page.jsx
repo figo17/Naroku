@@ -701,27 +701,34 @@ export default function Level1OrientasiTokohPage() {
               className="absolute left-[2.5%] top-[1.0%] w-[20%] h-[7.2%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30"
             />
 
-            {/* Progress Dots: Dot 1 (Centhang Ciri), Dot 2..5 (Pilihan Tokoh) */}
-            <div className="absolute left-[60.2%] top-[3.2%] w-[14.5%] h-[4.5%] z-30 flex items-center justify-between">
+            {/* Progress Dots: Dot 1 (Centhang Ciri), Dot 2..5 (Pilihan Tokoh) — selaras presisi dengan background 1024x576 */}
+            {[
+              { cx: '61.23%', cy: '3.82%', w: '2.05%', h: '3.65%', type: 'centhang' },
+              { cx: '64.31%', cy: '3.91%', w: '1.56%', h: '2.78%', idx: 0 },
+              { cx: '67.33%', cy: '3.91%', w: '1.56%', h: '2.78%', idx: 1 },
+              { cx: '70.31%', cy: '3.91%', w: '1.56%', h: '2.78%', idx: 2 },
+              { cx: '73.34%', cy: '3.91%', w: '1.56%', h: '2.78%', idx: 3 },
+            ].map((dot, i) => (
               <button
+                key={i}
                 type="button"
-                onClick={() => setActiveView('centhang')}
-                title="Bali menyang Centhang Ciri Tokoh"
-                className="w-3.5 h-3.5 rounded-full bg-stone-900/80 border border-yellow-400/60 hover:bg-yellow-400/40 hover:scale-125 transition-all cursor-pointer"
-              />
-              {[0, 1, 2, 3].map((idx) => (
-                <button
-                  key={idx}
-                  type="button"
-                  onClick={() => {
-                    setActiveCharIndex(idx);
+                onClick={() => {
+                  if (dot.type === 'centhang') {
                     setActiveView('centhang');
-                  }}
-                  title={`Deleng Ciri Tokoh: ${charactersLevel1[idx]?.name}`}
-                  className="w-3.5 h-3.5 rounded-full bg-stone-900/80 border border-yellow-400/60 hover:bg-yellow-400/40 hover:scale-125 transition-all cursor-pointer"
-                />
-              ))}
-            </div>
+                  } else {
+                    setActiveCharIndex(dot.idx);
+                    setActiveView('centhang');
+                  }
+                }}
+                title={
+                  dot.type === 'centhang'
+                    ? 'Bali menyang Centhang Ciri Tokoh'
+                    : `Deleng Ciri Tokoh: ${charactersLevel1[dot.idx]?.name}`
+                }
+                style={{ left: dot.cx, top: dot.cy, width: dot.w, height: dot.h }}
+                className="absolute -translate-x-1/2 -translate-y-1/2 z-30 rounded-full bg-transparent hover:bg-yellow-400/25 hover:ring-2 hover:ring-yellow-300/75 active:scale-95 transition-all cursor-pointer"
+              />
+            ))}
 
             {/* Top Right Icons: Cerita (Buku), Panduan (?), Audio (Speaker) */}
             <button
