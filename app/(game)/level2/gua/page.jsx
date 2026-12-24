@@ -208,13 +208,14 @@ export default function Level2GuaOborPage() {
     <div className="relative w-screen h-screen bg-[#04070b] text-stone-100 flex flex-col items-center justify-center overflow-hidden select-none font-sans">
       <style>{`
         @keyframes torchFlicker {
-          0%, 100% { transform: scale(1) rotate(-6deg); opacity: 0.92; }
-          50%      { transform: scale(1.08) rotate(-3deg); opacity: 1; }
+          0%, 100% { transform: scale(1) rotate(8deg); opacity: 0.94; }
+          50%      { transform: scale(1.06) rotate(11deg); opacity: 1; }
         }
         .anim-torch { animation: torchFlicker 0.9s ease-in-out infinite; }
       `}</style>
 
       <div className="relative w-full h-full max-w-[calc(100vh*16/9)] max-h-[calc(100vw*9/16)] aspect-[16/9] overflow-hidden shadow-2xl">
+        {/* Background awal (obor isih ana) */}
         <Image
           src="/assets/level2/screen_gua_tanpa_cewe.jpg"
           alt="Guwa Gunung Wilis"
@@ -222,6 +223,17 @@ export default function Level2GuaOborPage() {
           priority
           sizes="100vw"
           className="object-contain object-center"
+        />
+        {/* Background sawise obor dijupuk (obor tengah & label hilang) */}
+        <Image
+          src="/assets/level2/screen_gua_tanpa_obor.jpg"
+          alt="Guwa Gunung Wilis tanpa obor"
+          fill
+          priority
+          sizes="100vw"
+          className={`object-contain object-center transition-opacity duration-300 ${
+            hasTorch ? 'opacity-100' : 'opacity-0'
+          }`}
         />
 
         <div className="absolute top-2.5 left-4 z-[35] flex items-center gap-2">
@@ -305,24 +317,32 @@ export default function Level2GuaOborPage() {
             />
           )}
 
-          <PixelRoroPair isWalking={isWalking} facingLeft={facingLeft}>
-            {hasTorch && (
-              <div className="absolute -right-6 -top-3 z-30 anim-torch">
+          <PixelRoroPair
+            isWalking={isWalking}
+            facingLeft={facingLeft}
+            kuningHandItem={
+              hasTorch ? (
                 <div
-                  className="relative"
-                  style={{ width: '6.5vw', maxWidth: 76, minWidth: 42, aspectRatio: '1/1' }}
+                  className="relative w-full h-full anim-torch"
+                  style={{ transformOrigin: '51% 78%' }}
                 >
                   <Image
                     src="/assets/level2/item-obor.png"
-                    alt="Obor Murup"
+                    alt="Obor Murup ing Tangan"
                     fill
-                    sizes="76px"
+                    sizes="90px"
                     className="object-contain drop-shadow-[0_0_16px_rgba(251,191,36,0.95)]"
                   />
                 </div>
-              </div>
-            )}
-          </PixelRoroPair>
+              ) : null
+            }
+            kuningHandItemStyle={{
+              width: '132%',
+              aspectRatio: '1 / 1',
+              transform: 'translate(-51%, -78%)',
+              zIndex: 3,
+            }}
+          />
         </div>
 
         <AnalogJoystick

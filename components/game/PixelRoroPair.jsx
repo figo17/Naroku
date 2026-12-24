@@ -16,6 +16,7 @@ export default function PixelRoroPair({
   order = 'runting-first',
   heightCss = 'clamp(72px, 20vh, 142px)',
   kuningHandItem = null,
+  kuningHandItemStyle = null,
   children,
 }) {
   const [autoStep, setAutoStep] = useState(0);
@@ -51,6 +52,7 @@ export default function PixelRoroPair({
             aspectRatio: '455 / 196',
             transform: 'translate(-22%, -27%)',
             zIndex: 1,
+            ...kuningHandItemStyle,
           }}
         >
           {kuningHandItem}
