@@ -17,15 +17,17 @@ const SPEED_X = 16.5;
 const SPEED_Y = 13.0;
 
 const PILE = [
-  { left: 40, top: 66 },
-  { left: 47, top: 72 },
-  { left: 54, top: 78 },
+  { left: 42, top: 69 },
+  { left: 48, top: 74 },
+  { left: 54, top: 79 },
 ];
 const SLOTS = [
-  { left: 58, top: 40 },
-  { left: 66, top: 44 },
-  { left: 74, top: 48 },
+  { left: 54, top: 49 },
+  { left: 63, top: 51 },
+  { left: 72, top: 53 },
 ];
+const CLIFF_EDGE_ZONE = { minX: 43, maxX: 62, minY: 42, maxY: 60 };
+const PILE_PICKUP_ZONE = { minX: 35, maxX: 59, minY: 62, maxY: 92 };
 
 export default function Level2PringPage() {
   const router = useRouter();
@@ -43,6 +45,16 @@ export default function Level2PringPage() {
   const [isWalking, setIsWalking] = useState(false);
   const [hasMoved, setHasMoved] = useState(false);
   const [placed, setPlaced] = useState([false, false, false]);
+  const [carryingIdx, setCarryingIdx] = useState(null);
+  const placedRef = useRef([false, false, false]);
+  const carryingIdxRef = useRef(null);
+
+  useEffect(() => {
+    placedRef.current = placed;
+  }, [placed]);
+  useEffect(() => {
+    carryingIdxRef.current = carryingIdx;
+  }, [carryingIdx]);
 
   useEffect(() => {
     if (isWalking) setHasMoved(true);
@@ -80,11 +92,58 @@ export default function Level2PringPage() {
     analogRef.current = { x: 0, y: 0, active: false };
   }, []);
 
+  const pickupBamboo = useCallback(
+    (idx) => {
+      if (carryingIdxRef.current !== null) return;
+      const targetIdx =
+        idx !== undefined && !placedRef.current[idx]
+          ? idx
+          : placedRef.current.findIndex((p) => !p);
+      if (targetIdx === -1) return;
+
+      carryingIdxRef.current = targetIdx;
+      setCarryingIdx(targetIdx);
+      if (stageRef.current === 'walk') {
+        goStage('carry');
+      }
+      setToast({
+        type: 'info',
+        text: `🪵 Pring wis digawa! Gawa menyang bibir tebing kanggo dipasang (${placedRef.current.filter(Boolean).length}/3).`,
+      });
+    },
+    [goStage]
+  );
+
+  const placeBambooAtCliff = useCallback(() => {
+    const idx = carryingIdxRef.current;
+    if (idx === null || placedRef.current[idx]) return;
+
+    const next = placedRef.current.map((p, j) => p || j === idx);
+    placedRef.current = next;
+    setPlaced(next);
+    carryingIdxRef.current = null;
+    setCarryingIdx(null);
+
+    const count = next.filter(Boolean).length;
+    if (count >= 3) {
+      goStage('bridge');
+      setToast({
+        type: 'success',
+        text: '🌉 Kreteg pring wis dadi! Mlaku nyebrang nganti mentok seberang tengen!',
+      });
+    } else {
+      setToast({
+        type: 'success',
+        text: `✅ Pring ${count}/3 dipasang ing bibir tebing! Jupuk pring sabanjure!`,
+      });
+    }
+  }, [goStage]);
+
   const moveCharacter = useCallback(
     (dx, dy) => {
       if (doneRef.current) return;
       const s = stageRef.current;
-      if (s !== 'walk' && s !== 'bridge') return;
+      if (s !== 'walk' && s !== 'carry' && s !== 'bridge') return;
 
       if (dx < -0.02) setFacingLeft(true);
       else if (dx > 0.02) setFacingLeft(false);
@@ -105,13 +164,32 @@ export default function Level2PringPage() {
       charPosRef.current = { x: nx, y: ny };
       setCharPos({ x: nx, y: ny });
 
-      if (s === 'walk' && nx >= 36 && ny >= 60 && ny <= 92) {
-        stopAnalog();
-        goStage('arrange');
-        setToast({
-          type: 'success',
-          text: '🎋 Pencet pring siji-siji kanggo nyusun 3 pring dadi kreteg!',
-        });
+      if (
+        s === 'walk' &&
+        nx >= PILE_PICKUP_ZONE.minX &&
+        nx <= PILE_PICKUP_ZONE.maxX &&
+        ny >= PILE_PICKUP_ZONE.minY &&
+        ny <= PILE_PICKUP_ZONE.maxY
+      ) {
+        pickupBamboo(0);
+      } else if (s === 'carry') {
+        if (
+          carryingIdxRef.current === null &&
+          nx >= PILE_PICKUP_ZONE.minX &&
+          nx <= PILE_PICKUP_ZONE.maxX &&
+          ny >= PILE_PICKUP_ZONE.minY &&
+          ny <= PILE_PICKUP_ZONE.maxY
+        ) {
+          pickupBamboo();
+        } else if (
+          carryingIdxRef.current !== null &&
+          nx >= CLIFF_EDGE_ZONE.minX &&
+          nx <= CLIFF_EDGE_ZONE.maxX &&
+          ny >= CLIFF_EDGE_ZONE.minY &&
+          ny <= CLIFF_EDGE_ZONE.maxY
+        ) {
+          placeBambooAtCliff();
+        }
       } else if (s === 'bridge' && nx >= 96.0 && !doneRef.current) {
         doneRef.current = true;
         stopAnalog();
@@ -120,21 +198,8 @@ export default function Level2PringPage() {
         router.push('/level2/kembang');
       }
     },
-    [goStage, router, stopAnalog, supabase]
+    [pickupBamboo, placeBambooAtCliff, router, stopAnalog, supabase]
   );
-
-  const placeBamboo = (i) => {
-    if (stageRef.current !== 'arrange' || placed[i]) return;
-    const next = placed.map((p, j) => p || j === i);
-    setPlaced(next);
-    if (next.every(Boolean)) {
-      goStage('bridge');
-      setToast({
-        type: 'success',
-        text: '🌉 Kreteg pring wis dadi! Mlaku nyebrang nganti mentok seberang tengen!',
-      });
-    }
-  };
 
   useEffect(() => {
     const keys = new Set();
@@ -215,11 +280,13 @@ export default function Level2PringPage() {
         />
         <Image
           src="/assets/level2/screen_pring_kosong.jpg"
-          alt="Jurang Gunung Wilis - Susun Pring"
+          alt="Jurang Gunung Wilis - Gawa lan Pasang Pring"
           fill
           priority
           sizes="100vw"
-          className={`object-contain object-center ${stage === 'arrange' ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
+          className={`object-contain object-center transition-opacity duration-300 ${
+            stage === 'carry' ? 'opacity-100' : 'opacity-0 pointer-events-none'
+          }`}
         />
         <Image
           src="/assets/level2/screen_pring_jembatan.jpg"
@@ -250,8 +317,13 @@ export default function Level2PringPage() {
         {/* Petunjuk */}
         <div className="absolute top-2.5 right-4 z-40 flex items-center gap-2">
           <div className="px-3.5 py-1.5 rounded-full bg-stone-950/90 border border-amber-400/80 text-amber-300 font-bold text-[10px] sm:text-xs">
-            {stage === 'walk' && '🚶 Cedhaki tumpukan pring!'}
-            {stage === 'arrange' && `🎋 Susun pring: ${placed.filter(Boolean).length}/3`}
+            {stage === 'walk' && '🚶 Cedhaki tumpukan pring kanggo njupuk!'}
+            {stage === 'carry' &&
+              carryingIdx === null &&
+              `🎋 Jupuk pring saka tumpukan (${placed.filter(Boolean).length}/3)`}
+            {stage === 'carry' &&
+              carryingIdx !== null &&
+              `🪵 Gawa pring menyang bibir tebing (${placed.filter(Boolean).length}/3)`}
             {stage === 'bridge' && '🌉 Nyebrang kreteg nganti mentok seberang tengen!'}
           </div>
           <UnesaLogo variant="inline" />
@@ -262,55 +334,105 @@ export default function Level2PringPage() {
           <button
             type="button"
             onClick={() => {
-              stopAnalog();
-              charPosRef.current = { x: 37, y: 78 };
-              setCharPos({ x: 37, y: 78 });
-              goStage('arrange');
-              setToast({
-                type: 'success',
-                text: '🎋 Pencet pring siji-siji kanggo nyusun 3 pring dadi kreteg!',
-              });
+              charPosRef.current = { x: 40, y: 76 };
+              setCharPos({ x: 40, y: 76 });
+              pickupBamboo(0);
             }}
-            title="Cedhaki lan susun pring"
+            title="Jupuk pring saka tumpukan"
             className="absolute left-[38%] top-[56%] w-[21%] h-[31%] rounded-3xl z-20 cursor-pointer hover:bg-amber-400/15 transition-all"
           >
-            <span className="sr-only">Pring</span>
+            <span className="sr-only">Jupuk Pring</span>
           </button>
         )}
 
-        {/* Arrange: 3 pring kanggo disusun */}
-        {stage === 'arrange' &&
+        {/* Carry: Tumpukan pring sing durung dijupuk & durung dipasang */}
+        {stage === 'carry' &&
           PILE.map((p, i) => {
-            const pos = placed[i] ? SLOTS[i] : p;
+            if (placed[i] || carryingIdx === i) return null;
+            const canPick = carryingIdx === null;
             return (
               <button
-                key={i}
+                key={`pile-${i}`}
                 type="button"
-                onClick={() => placeBamboo(i)}
-                disabled={placed[i]}
-                title={placed[i] ? 'Wis disusun' : 'Pencet kanggo nyusun pring'}
-                className={`absolute z-30 -translate-x-1/2 -translate-y-1/2 transition-all duration-500 ease-out ${
-                  placed[i] ? 'cursor-default' : 'cursor-pointer hover:scale-110 animate-pulse'
+                onClick={() => {
+                  if (!canPick) return;
+                  charPosRef.current = { x: p.left - 3, y: p.top + 6 };
+                  setCharPos({ x: p.left - 3, y: p.top + 6 });
+                  pickupBamboo(i);
+                }}
+                disabled={!canPick}
+                title={canPick ? 'Jupuk pring iki' : 'Pasang dhisik pring sing digawa ing bibir tebing!'}
+                className={`absolute z-20 -translate-x-1/2 -translate-y-1/2 transition-all duration-300 ${
+                  canPick
+                    ? 'cursor-pointer hover:scale-110 animate-pulse'
+                    : 'opacity-70 cursor-default'
                 }`}
                 style={{
-                  left: `${pos.left}%`,
-                  top: `${pos.top}%`,
-                  width: '11vw',
-                  maxWidth: 130,
+                  left: `${p.left}%`,
+                  top: `${p.top}%`,
+                  width: '10vw',
+                  maxWidth: 118,
+                  minWidth: 56,
+                  aspectRatio: '669/373',
+                }}
+              >
+                <Image
+                  src="/assets/level2/item-pring.png"
+                  alt={`Pring ${i + 1}`}
+                  fill
+                  sizes="118px"
+                  className="object-contain drop-shadow-[0_6px_10px_rgba(0,0,0,0.75)]"
+                />
+              </button>
+            );
+          })}
+
+        {/* Carry: Pring sing wis dipasang ing bibir tebing */}
+        {stage === 'carry' &&
+          SLOTS.map((slot, i) => {
+            if (!placed[i]) return null;
+            return (
+              <div
+                key={`slot-${i}`}
+                className="absolute z-[18] -translate-x-1/2 -translate-y-1/2 pointer-events-none transition-all duration-300"
+                style={{
+                  left: `${slot.left}%`,
+                  top: `${slot.top}%`,
+                  width: '11.5vw',
+                  maxWidth: 136,
                   minWidth: 64,
                   aspectRatio: '669/373',
                 }}
               >
                 <Image
                   src="/assets/level2/item-pring.png"
-                  alt="Pring"
+                  alt={`Pring terpasang ${i + 1}`}
                   fill
-                  sizes="130px"
-                  className="object-contain drop-shadow-[0_6px_10px_rgba(0,0,0,0.7)]"
+                  sizes="136px"
+                  className="object-contain drop-shadow-[0_6px_12px_rgba(0,0,0,0.85)]"
                 />
-              </button>
+              </div>
             );
           })}
+
+        {/* Carry: Target bibir tebing nalika lagi nggawa pring */}
+        {stage === 'carry' && carryingIdx !== null && (
+          <button
+            type="button"
+            onClick={() => {
+              charPosRef.current = { x: 47, y: 55 };
+              setCharPos({ x: 47, y: 55 });
+              placeBambooAtCliff();
+            }}
+            title="Pasang pring ing bibir tebing"
+            className="absolute left-[54%] top-[51%] -translate-x-1/2 -translate-y-1/2 z-30 flex flex-col items-center gap-1 cursor-pointer group"
+          >
+            <span className="px-2.5 py-0.5 rounded-full bg-amber-950/95 border border-yellow-300 text-yellow-200 text-[9px] sm:text-[11px] font-bold shadow-xl animate-bounce whitespace-nowrap">
+              ⬇ Pasang ing Bibir Tebing
+            </span>
+            <span className="w-20 h-11 rounded-full border-2 border-dashed border-yellow-300/90 bg-yellow-400/20 group-hover:bg-yellow-400/35 animate-pulse" />
+          </button>
+        )}
 
         {/* Zona tujuan seberang kreteg (mentok tengen) */}
         {stage === 'bridge' && (
@@ -349,12 +471,33 @@ export default function Level2PringPage() {
             transformOrigin: 'bottom center',
           }}
         >
-          <PixelRoroPair isWalking={isWalking} facingLeft={facingLeft} />
+          <PixelRoroPair
+            isWalking={isWalking}
+            facingLeft={facingLeft}
+            kuningHandItem={
+              carryingIdx !== null ? (
+                <div className="relative w-full h-full">
+                  <Image
+                    src="/assets/level2/item-pring.png"
+                    alt="Pring sing digawa"
+                    fill
+                    sizes="96px"
+                    className="object-contain drop-shadow-[0_4px_8px_rgba(0,0,0,0.85)]"
+                  />
+                </div>
+              ) : null
+            }
+            kuningHandItemStyle={{
+              width: '148%',
+              aspectRatio: '669 / 373',
+              transform: 'translate(-45%, -55%) rotate(-8deg)',
+              zIndex: 3,
+            }}
+          />
         </div>
 
         {/* Analog Kontroler */}
         <AnalogJoystick
-          disabled={stage === 'arrange'}
           onChange={(v) => {
             analogRef.current = v;
           }}
