@@ -30,8 +30,8 @@ export const charactersLevel1 = [
       'Nandhang lara gondhok.',
       'Putri Patih Lembu Amiseno.',
     ],
-    boxCenterX: 72.31,
-    boxCentersY: [41.41, 46.96, 52.60, 58.25, 63.98],
+    boxCenterX: 71.45,
+    boxCentersY: [42.99, 48.40, 53.82, 59.24, 64.65],
   },
   {
     id: 'rara_runting',
@@ -60,8 +60,8 @@ export const charactersLevel1 = [
       'Adhite Rara Kuning.',
       'Nandhang lara kuning.',
     ],
-    boxCenterX: 72.36,
-    boxCentersY: [41.32, 46.88, 52.52, 58.25, 63.98],
+    boxCenterX: 71.55,
+    boxCentersY: [44.00, 49.24, 54.51, 59.72, 64.93],
   },
   {
     id: 'resi_darmo',
@@ -90,8 +90,8 @@ export const charactersLevel1 = [
       'Rambut gondhel lan jenggot putih.',
       'Duwe ilmu obat-obatan.',
     ],
-    boxCenterX: 72.27,
-    boxCentersY: [41.32, 46.88, 52.52, 58.25, 63.98],
+    boxCenterX: 71.60,
+    boxCentersY: [43.61, 48.75, 53.75, 58.89, 63.89],
   },
   {
     id: 'lembu_amiseno',
@@ -119,7 +119,7 @@ export const charactersLevel1 = [
       'Bapake Rara Kuning lan Rara Runting.',
       'Raja utawa patih ing Karajaan Daha.',
     ],
-    boxCenterX: 72.31,
-    boxCentersY: [41.15, 46.61, 52.08, 57.64, 63.11],
+    boxCenterX: 71.55,
+    boxCentersY: [43.60, 48.61, 53.61, 58.75, 63.82],
   },
 ];

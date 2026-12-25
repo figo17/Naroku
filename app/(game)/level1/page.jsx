@@ -8,7 +8,6 @@ import { createClient } from '@/lib/supabase/client';
 import { charactersLevel1 } from '@/data/charactersLevel1';
 import { useStudentProgress } from '@/lib/studentProgress';
 import LockedSceneAlert from '@/components/game/LockedSceneAlert';
-import SceneLogo from '@/components/game/SceneLogo';
 
 export default function Level1OrientasiTokohPage() {
   const router = useRouter();
@@ -417,7 +416,7 @@ export default function Level1OrientasiTokohPage() {
            ======================================================== */}
         {activeView === 'centhang' && (
           <>
-            {/* Background Slide Artwork Sesuai Tokoh yang Aktif */}
+            {/* Background Slide Artwork Sesuai Tokoh yang Aktif (logo sudah menyatu di artwork) */}
             <Image
               src={currentChar.image}
               alt={`Tantangan ${currentChar.name}`}
@@ -426,57 +425,33 @@ export default function Level1OrientasiTokohPage() {
               sizes="100vw"
               className="object-contain object-center transition-all duration-300"
             />
-            <SceneLogo variant="level1Char" />
 
-            {/* Top Navbar Hitboxes (Exact 1024x576 Coordinates) */}
+            {/* Top Navbar Hitboxes (Exact 16:9 Unified Coordinates) */}
             <Link
               href="/beranda"
               title="Rara Kuning – Bali menyang Beranda"
-              className="absolute left-[5.0%] top-[0.8%] w-[18.0%] h-[6.8%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30"
+              className="absolute left-[1.5%] top-[0.5%] w-[28.0%] h-[8.5%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30"
             />
             <Link
               href="/beranda"
               title="Menu Beranda"
-              className="absolute left-[28.2%] top-[1.2%] w-[4.0%] h-[5.5%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30"
+              className="absolute left-[34.8%] top-[1.5%] w-[6.2%] h-[6.5%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30"
             />
             <Link
               href="/cptp"
               title="Capaian lan Tujuan Pasinaon (CP/TP)"
-              className="absolute left-[39.2%] top-[1.2%] w-[4.4%] h-[5.5%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30"
+              className="absolute left-[44.2%] top-[1.5%] w-[7.0%] h-[6.5%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30"
             />
             <button
               type="button"
-              onClick={() => setActiveView('centhang')}
-              title="Tokoh – Level 1 Orientasi Tokoh"
-              className="absolute left-[44.8%] top-[1.2%] w-[4.2%] h-[5.5%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30"
+              onClick={() => navigateGuarded('/profile')}
+              title="Profil Murid"
+              className="absolute left-[54.8%] top-[1.5%] w-[11.2%] h-[6.5%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30"
             />
             <Link
-              href="/peta"
-              title="Misi – Peta Petualangan"
-              className="absolute left-[50.4%] top-[1.2%] w-[3.4%] h-[5.5%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30"
-            />
-            <Link
-              href="/peta"
-              title="Ngulandara – Peta Petualangan"
-              className="absolute left-[55.0%] top-[1.2%] w-[6.8%] h-[5.5%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30"
-            />
-            <button
-              type="button"
-              onClick={() => navigateGuarded('/level3/simpanan')}
-              title="Jurnal – Simpanan Jawaban"
-              className="absolute left-[63.0%] top-[1.2%] w-[4.2%] h-[5.5%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30"
-            />
-            <button
-              type="button"
-              onClick={() => navigateGuarded('/level2/grojogan')}
-              title="Grojogan Rara Kuning"
-              className="absolute left-[68.4%] top-[1.2%] w-[5.8%] h-[5.5%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30"
-            />
-            <button
-              type="button"
-              onClick={() => navigateGuarded('/level3/piyeulan')}
-              title="Evaluasi – Piyeulan Level 3"
-              className="absolute left-[75.4%] top-[1.2%] w-[5.2%] h-[5.5%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30"
+              href="/pengembang"
+              title="Profil Pengembang"
+              className="absolute left-[69.0%] top-[1.5%] w-[16.8%] h-[6.5%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30"
             />
 
             {/* Top Right Audio (Speaker) */}
@@ -484,7 +459,7 @@ export default function Level1OrientasiTokohPage() {
               type="button"
               onClick={() => setAudioPlaying((p) => !p)}
               title={audioPlaying ? 'Pateni Swara' : 'Uripake Swara'}
-              className="absolute left-[92.3%] top-[0.8%] w-[3.4%] h-[6.4%] rounded-full bg-transparent hover:bg-yellow-400/20 cursor-pointer z-30 flex items-center justify-center"
+              className="absolute left-[93.4%] top-[0.8%] w-[4.4%] h-[7.6%] rounded-full bg-transparent hover:bg-yellow-400/20 cursor-pointer z-30 flex items-center justify-center"
             >
               {audioPlaying && (
                 <span className="w-2.5 h-2.5 rounded-full bg-yellow-400 animate-ping opacity-75" />
@@ -496,7 +471,7 @@ export default function Level1OrientasiTokohPage() {
               href="/peta"
               title="Bali menyang Peta Petualangan"
               aria-label="Bali menyang Peta"
-              className="absolute left-[87.5%] top-[11.2%] w-[8.2%] h-[6.2%] rounded-full bg-transparent hover:bg-yellow-400/25 hover:ring-2 hover:ring-yellow-400/80 active:scale-95 transition-all cursor-pointer z-30 flex items-center justify-center"
+              className="absolute left-[85.8%] top-[14.2%] w-[9.2%] h-[7.2%] rounded-full bg-transparent hover:bg-yellow-400/25 hover:ring-2 hover:ring-yellow-400/80 active:scale-95 transition-all cursor-pointer z-30 flex items-center justify-center"
             >
               <span className="sr-only">Bali menyang Peta</span>
             </Link>
@@ -506,13 +481,13 @@ export default function Level1OrientasiTokohPage() {
               type="button"
               onClick={handlePrevChar}
               title="Tokoh Sadurunge (Panah Kiwa)"
-              className="absolute left-[9.3%] top-[45.5%] w-[3.5%] h-[6.5%] rounded-full bg-transparent hover:bg-yellow-400/20 hover:ring-2 hover:ring-yellow-300/60 active:scale-90 transition-all cursor-pointer z-30"
+              className="absolute left-[9.4%] top-[47.5%] w-[4.0%] h-[7.2%] rounded-full bg-transparent hover:bg-yellow-400/20 hover:ring-2 hover:ring-yellow-300/60 active:scale-90 transition-all cursor-pointer z-30"
             />
             <button
               type="button"
               onClick={handleNextChar}
               title="Tokoh Sabanjure (Panah Tengen)"
-              className="absolute left-[23.6%] top-[45.5%] w-[3.5%] h-[6.5%] rounded-full bg-transparent hover:bg-yellow-400/20 hover:ring-2 hover:ring-yellow-300/60 active:scale-90 transition-all cursor-pointer z-30"
+              className="absolute left-[22.8%] top-[47.5%] w-[4.0%] h-[7.2%] rounded-full bg-transparent hover:bg-yellow-400/20 hover:ring-2 hover:ring-yellow-300/60 active:scale-90 transition-all cursor-pointer z-30"
             />
 
             {/* Checkbox Rows (5 Opsi Ciri-ciri – Presisi Persis ing Tengah Saben Kothak) */}
@@ -530,9 +505,9 @@ export default function Level1OrientasiTokohPage() {
                     onClick={() => handleToggleOption(idx)}
                     title={optionText}
                     style={{
-                      left: '71.2%',
+                      left: '70.0%',
                       top: `${centerY}%`,
-                      width: '22.8%',
+                      width: '23.8%',
                       height: '4.4%',
                     }}
                     className="absolute -translate-y-1/2 z-20 cursor-pointer rounded-lg bg-transparent hover:bg-yellow-400/10 transition-colors flex items-center justify-end pr-2 select-none"
@@ -604,7 +579,7 @@ export default function Level1OrientasiTokohPage() {
               onClick={handleCheckAnswers}
               disabled={isSavingChecklist}
               title={isChecklistLocked ? 'Jawaban wis dikunci' : 'Priksa Jawaban Ciri-ciri Tokoh'}
-              className={`absolute left-[75.0%] top-[69.0%] w-[15.8%] h-[6.5%] rounded-xl bg-transparent transition-all cursor-pointer z-30 flex items-center justify-center ${
+              className={`absolute left-[73.0%] top-[68.5%] w-[18.0%] h-[6.8%] rounded-full bg-transparent transition-all cursor-pointer z-30 flex items-center justify-center ${
                 isChecklistLocked
                   ? 'opacity-75'
                   : 'hover:bg-yellow-400/20 hover:ring-2 hover:ring-yellow-300/80 active:scale-95'
@@ -663,17 +638,29 @@ export default function Level1OrientasiTokohPage() {
               })}
             </div>
 
-            {/* Tombol Melayang Lanjut menyang Tantangan Nulis */}
-            <div className="absolute bottom-2.5 right-4 z-30">
+            {/* Tombol Bacut ing Artwork (Patih Lembu Amiseno) utawa Melayang */}
+            {activeCharIndex === 3 ? (
               <button
                 type="button"
                 onClick={() => setActiveView('uraian')}
-                className="flex items-center gap-1.5 px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-full bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-stone-950 font-black text-xs shadow-xl active:scale-95 transition-all animate-pulse"
+                title="Bacut menyang Tantangan Nulis"
+                aria-label="Bacut menyang Tantangan Nulis"
+                className="absolute left-[85.8%] top-[85.2%] w-[12.6%] h-[8.8%] rounded-full bg-transparent hover:bg-yellow-400/20 hover:ring-2 hover:ring-yellow-300/80 active:scale-95 transition-all cursor-pointer z-30"
               >
-                <span>📝</span>
-                <span>Lanjut menyang Tantangan Nulis →</span>
+                <span className="sr-only">Bacut menyang Tantangan Nulis</span>
               </button>
-            </div>
+            ) : (
+              <div className="absolute bottom-2.5 right-4 z-30">
+                <button
+                  type="button"
+                  onClick={() => setActiveView('uraian')}
+                  className="flex items-center gap-1.5 px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-full bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-stone-950 font-black text-xs shadow-xl active:scale-95 transition-all animate-pulse"
+                >
+                  <span>📝</span>
+                  <span>Lanjut menyang Tantangan Nulis →</span>
+                </button>
+              </div>
+            )}
           </>
         )}
 
@@ -683,7 +670,7 @@ export default function Level1OrientasiTokohPage() {
            ======================================================== */}
         {activeView === 'uraian' && (
           <>
-            {/* Background Artwork Tantangan Uraian */}
+            {/* Background Artwork Tantangan Uraian (logo sudah menyatu di artwork) */}
             <Image
               src="/assets/level1/screen_tantangan_uraian.jpg"
               alt="Tantangan Nulis Pangenalan Tokoh"
@@ -692,22 +679,21 @@ export default function Level1OrientasiTokohPage() {
               sizes="100vw"
               className="object-contain object-center"
             />
-            <SceneLogo variant="level1Uraian" />
 
             {/* Top Navbar Hitbox: Logo -> Beranda */}
             <Link
               href="/beranda"
               title="Legenda Rara Kuning – Bali menyang Beranda"
-              className="absolute left-[2.5%] top-[1.0%] w-[20%] h-[7.2%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30"
+              className="absolute left-[1.5%] top-[0.5%] w-[28.0%] h-[8.5%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30"
             />
 
-            {/* Progress Dots: Dot 1 (Centhang Ciri), Dot 2..5 (Pilihan Tokoh) — selaras presisi dengan background 1024x576 */}
+            {/* Progress Dots: Dot 1 (Centhang Ciri), Dot 2..5 (Pilihan Tokoh) — selaras presisi dengan background 1280x720 */}
             {[
-              { cx: '61.23%', cy: '3.82%', w: '2.05%', h: '3.65%', type: 'centhang' },
-              { cx: '64.31%', cy: '3.91%', w: '1.56%', h: '2.78%', idx: 0 },
-              { cx: '67.33%', cy: '3.91%', w: '1.56%', h: '2.78%', idx: 1 },
-              { cx: '70.31%', cy: '3.91%', w: '1.56%', h: '2.78%', idx: 2 },
-              { cx: '73.34%', cy: '3.91%', w: '1.56%', h: '2.78%', idx: 3 },
+              { cx: '63.20%', cy: '5.28%', w: '1.95%', h: '3.47%', type: 'centhang' },
+              { cx: '66.45%', cy: '5.35%', w: '1.72%', h: '3.06%', idx: 0 },
+              { cx: '69.57%', cy: '5.35%', w: '1.72%', h: '3.06%', idx: 1 },
+              { cx: '72.70%', cy: '5.35%', w: '1.72%', h: '3.06%', idx: 2 },
+              { cx: '75.86%', cy: '5.35%', w: '1.72%', h: '3.06%', idx: 3 },
             ].map((dot, i) => (
               <button
                 key={i}
@@ -730,24 +716,12 @@ export default function Level1OrientasiTokohPage() {
               />
             ))}
 
-            {/* Top Right Icons: Cerita (Buku), Panduan (?), Audio (Speaker) */}
-            <button
-              type="button"
-              onClick={() => setShowStoryModal(true)}
-              title="Waca Ringkesan Crita"
-              className="absolute left-[83.8%] top-[2.0%] w-[4.0%] h-[7.0%] rounded-full bg-transparent hover:bg-yellow-400/20 hover:ring-1 hover:ring-yellow-300/40 cursor-pointer z-30"
-            />
-            <button
-              type="button"
-              onClick={() => setShowHelpModal(true)}
-              title="Pituduh Pengerjaan"
-              className="absolute left-[89.2%] top-[2.0%] w-[4.0%] h-[7.0%] rounded-full bg-transparent hover:bg-yellow-400/20 hover:ring-1 hover:ring-yellow-300/40 cursor-pointer z-30"
-            />
+            {/* Top Right Audio (Speaker) */}
             <button
               type="button"
               onClick={() => setAudioPlaying((p) => !p)}
               title={audioPlaying ? 'Pateni Swara' : 'Uripake Swara'}
-              className="absolute left-[94.5%] top-[2.0%] w-[4.0%] h-[7.0%] rounded-full bg-transparent hover:bg-yellow-400/20 hover:ring-1 hover:ring-yellow-300/40 cursor-pointer z-30 flex items-center justify-center"
+              className="absolute left-[93.4%] top-[0.8%] w-[4.4%] h-[7.6%] rounded-full bg-transparent hover:bg-yellow-400/20 hover:ring-1 hover:ring-yellow-300/40 cursor-pointer z-30 flex items-center justify-center"
             >
               {audioPlaying && (
                 <span className="w-2 h-2 rounded-full bg-yellow-400 animate-ping" />
@@ -759,7 +733,7 @@ export default function Level1OrientasiTokohPage() {
                ---------------------------------------------------- */}
             
             {/* Tokoh 1 (Rara Kuning) */}
-            <div className="absolute left-[21.8%] top-[55.0%] w-[17.2%] h-[23.0%] z-20">
+            <div className="absolute left-[22.6%] top-[58.5%] w-[17.6%] h-[21.5%] z-20">
               <textarea
                 value={essayAnswers.tokoh1}
                 readOnly={isEssayLocked}
@@ -776,7 +750,7 @@ export default function Level1OrientasiTokohPage() {
             </div>
 
             {/* Tokoh 2 (Rara Runting) */}
-            <div className="absolute left-[41.1%] top-[55.0%] w-[17.1%] h-[23.0%] z-20">
+            <div className="absolute left-[41.8%] top-[58.5%] w-[17.6%] h-[21.5%] z-20">
               <textarea
                 value={essayAnswers.tokoh2}
                 readOnly={isEssayLocked}
@@ -793,7 +767,7 @@ export default function Level1OrientasiTokohPage() {
             </div>
 
             {/* Tokoh 3 (Resi Darmo) */}
-            <div className="absolute left-[60.0%] top-[55.0%] w-[17.6%] h-[23.0%] z-20">
+            <div className="absolute left-[60.8%] top-[58.5%] w-[17.6%] h-[21.5%] z-20">
               <textarea
                 value={essayAnswers.tokoh3}
                 readOnly={isEssayLocked}
@@ -810,7 +784,7 @@ export default function Level1OrientasiTokohPage() {
             </div>
 
             {/* Tokoh 4 (Patih Lembu Amiseno) */}
-            <div className="absolute left-[79.6%] top-[55.0%] w-[17.6%] h-[23.0%] z-20">
+            <div className="absolute left-[79.8%] top-[58.5%] w-[17.6%] h-[21.5%] z-20">
               <textarea
                 value={essayAnswers.tokoh4}
                 readOnly={isEssayLocked}
@@ -838,7 +812,7 @@ export default function Level1OrientasiTokohPage() {
                   ? 'Wangsulan wis dikunci – Klik Edit Jawaban kanggo ngowahi'
                   : 'Simpen Kabeh Wangsulan menyang Database'
               }
-              className="absolute left-[40.5%] top-[84.8%] w-[22.8%] h-[9.8%] rounded-full bg-transparent hover:bg-yellow-400/15 hover:ring-2 hover:ring-yellow-300/80 hover:shadow-[0_0_25px_rgba(250,204,21,0.5)] active:scale-[0.98] transition-all cursor-pointer z-30 flex items-center justify-center"
+              className="absolute left-[38.6%] top-[85.0%] w-[22.8%] h-[10.8%] rounded-full bg-transparent hover:bg-yellow-400/15 hover:ring-2 hover:ring-yellow-300/80 hover:shadow-[0_0_25px_rgba(250,204,21,0.5)] active:scale-[0.98] transition-all cursor-pointer z-30 flex items-center justify-center"
             >
               {isSavingEssay && (
                 <span className="text-amber-950 font-black text-xs sm:text-sm bg-yellow-300 px-3 py-1 rounded-full animate-pulse shadow-md">
