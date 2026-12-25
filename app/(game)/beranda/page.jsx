@@ -96,10 +96,10 @@ export default function StudentHomePage() {
         </div>
       </header>
 
-      {/* Main Artwork Container Presisi 1024:413 */}
+      {/* Main Artwork Container Presisi 16:9 */}
       <main className="relative z-10 flex-1 w-full flex items-center justify-center px-2 py-1 overflow-hidden">
         <div
-          className="relative w-full h-full max-w-[calc((100vh-84px)*1024/413)] max-h-[calc(100vw*413/1024)] aspect-[1024/413] overflow-hidden shadow-2xl rounded-lg"
+          className="relative w-full h-full max-w-[calc((100vh-84px)*16/9)] max-h-[calc(100vw*9/16)] aspect-[16/9] overflow-hidden shadow-2xl rounded-lg"
         >
           <Image
             src="/assets/backgrounds/student-home-hero.jpg"
@@ -109,70 +109,40 @@ export default function StudentHomePage() {
             sizes="100vw"
             className="object-contain object-center"
           />
-          <SceneLogo variant="studentHome" />
 
-          {/* ===== TOP NAVBAR HITBOXES (Exact 1024x413 Coordinates) ===== */}
+          {/* ===== TOP NAVBAR HITBOXES (Exact 16:9 Coordinates) ===== */}
           <Link
             href="/beranda"
             title="Beranda"
             aria-label="Logo Beranda"
-            className="absolute left-[6.2%] top-[1.0%] w-[18.2%] h-[9.0%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30"
+            className="absolute left-[1.5%] top-[0.5%] w-[28.0%] h-[8.5%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30"
           />
           <Link
             href="/beranda"
             title="Menu Beranda"
-            className="absolute left-[30.5%] top-[2.0%] w-[3.8%] h-[7.2%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30"
+            className="absolute left-[34.8%] top-[1.5%] w-[6.2%] h-[6.5%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30"
           />
           <Link
             href="/cptp"
             title="CP/TP"
-            className="absolute left-[41.2%] top-[2.0%] w-[4.0%] h-[7.2%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30"
+            className="absolute left-[44.2%] top-[1.5%] w-[7.0%] h-[6.5%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30"
           />
           <Link
-            href="/level1"
-            title="Tokoh – Level 1 Orientasi Tokoh"
-            className="absolute left-[46.6%] top-[2.0%] w-[4.0%] h-[7.2%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30"
+            href="/profile"
+            title="Profil Murid"
+            className="absolute left-[54.8%] top-[1.5%] w-[11.2%] h-[6.5%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30"
           />
           <Link
-            href="/peta"
-            title="Misi – Peta Petualangan"
-            className="absolute left-[51.8%] top-[2.0%] w-[3.2%] h-[7.2%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30"
+            href="/pengembang"
+            title="Profil Pengembang"
+            className="absolute left-[69.0%] top-[1.5%] w-[16.8%] h-[6.5%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30"
           />
-          <Link
-            href="/peta"
-            title="Ngulandara – Peta Petualangan"
-            className="absolute left-[56.3%] top-[2.0%] w-[6.5%] h-[7.2%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30"
-          />
-          <button
-            type="button"
-            onClick={() => navigateGuarded('/level3/simpanan')}
-            title="Jurnal – Simpanan Jawaban"
-            className="absolute left-[64.0%] top-[2.0%] w-[4.0%] h-[7.2%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30"
-          >
-            <span className="sr-only">Jurnal</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => navigateGuarded('/level2/grojogan')}
-            title="Grojogan Rara Kuning"
-            className="absolute left-[69.2%] top-[2.0%] w-[5.5%] h-[7.2%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30"
-          >
-            <span className="sr-only">Grojogan</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => navigateGuarded('/level3/piyeulan')}
-            title="Evaluasi Piyeulan"
-            className="absolute left-[75.8%] top-[2.0%] w-[5.2%] h-[7.2%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30"
-          >
-            <span className="sr-only">Evaluasi</span>
-          </button>
 
           {/* Audio Toggle */}
           <button
             type="button"
             onClick={() => setAudioPlaying(!audioPlaying)}
-            className="absolute left-[91.4%] top-[1.5%] w-[3.6%] h-[8.2%] rounded-full bg-transparent hover:bg-yellow-400/20 cursor-pointer z-30 flex items-center justify-center"
+            className="absolute left-[93.4%] top-[0.8%] w-[4.4%] h-[7.6%] rounded-full bg-transparent hover:bg-yellow-400/20 cursor-pointer z-30 flex items-center justify-center"
             title={audioPlaying ? 'Pateni Swara' : 'Uripake Swara'}
           >
             {audioPlaying && (
@@ -181,18 +151,18 @@ export default function StudentHomePage() {
             <span className="sr-only">Swara</span>
           </button>
 
-          {/* ===== MAIN BUTTON HITBOXES (Exact 1024x413 Coordinates) ===== */}
+          {/* ===== MAIN BUTTON HITBOXES (Exact 16:9 Coordinates) ===== */}
           <Link
             href="/peta"
             aria-label="Miwiti Dolanan"
             title="Miwiti Dolanan menyang Peta Petualangan"
-            className="absolute left-[25.0%] top-[61.5%] w-[24.4%] h-[10.7%] rounded-xl bg-transparent hover:bg-yellow-300/15 hover:ring-2 hover:ring-yellow-300/75 active:scale-[0.98] transition-all duration-150 cursor-pointer z-25"
+            className="absolute left-[14.5%] top-[64.0%] w-[35.3%] h-[12.6%] rounded-2xl bg-transparent hover:bg-yellow-300/15 hover:ring-2 hover:ring-yellow-300/75 active:scale-[0.98] transition-all duration-150 cursor-pointer z-25"
           />
           <Link
             href="/cptp"
-            aria-label="CP Lan Tujuan Pasinaon"
-            title="CP Lan Tujuan Pasinaon"
-            className="absolute left-[50.4%] top-[61.5%] w-[24.5%] h-[10.7%] rounded-xl bg-transparent hover:bg-emerald-300/15 hover:ring-2 hover:ring-yellow-300/75 active:scale-[0.98] transition-all duration-150 cursor-pointer z-25"
+            aria-label="CP Lan Ancas Pasinaon"
+            title="CP Lan Ancas Pasinaon"
+            className="absolute left-[50.3%] top-[64.0%] w-[35.2%] h-[12.6%] rounded-2xl bg-transparent hover:bg-emerald-300/15 hover:ring-2 hover:ring-yellow-300/75 active:scale-[0.98] transition-all duration-150 cursor-pointer z-25"
           />
         </div>
       </main>

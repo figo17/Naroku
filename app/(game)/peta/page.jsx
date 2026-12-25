@@ -7,7 +7,6 @@ import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { useStudentProgress, ALL_GAME_SCENES } from '@/lib/studentProgress';
 import LockedSceneAlert from '@/components/game/LockedSceneAlert';
-import SceneLogo from '@/components/game/SceneLogo';
 
 export default function PetaPetualanganPage() {
   const router = useRouter();
@@ -87,7 +86,7 @@ export default function PetaPetualanganPage() {
         di atas tombol grafis pada gambar peta di layar mana pun (HP, tablet, laptop, PC).
       */}
       <div className="relative w-full h-full max-w-[calc(100vh*16/9)] max-h-[calc(100vw*9/16)] aspect-[16/9] overflow-hidden shadow-2xl">
-        {/* Background Artwork Peta Petualangan */}
+        {/* Background Artwork Peta Petualangan (logo Rara Kuning & UNESA sudah menyatu di artwork) */}
         <Image
           src="/assets/backgrounds/peta-petualangan.jpg"
           alt="Peta Petualangan Alur Crita Rara Kuning"
@@ -96,17 +95,16 @@ export default function PetaPetualanganPage() {
           sizes="100vw"
           className="object-contain object-center"
         />
-        <SceneLogo variant="peta" />
 
         {/* ========================================================
-            TOP NAVBAR HITBOXES (Exact 1024x576 Coordinates)
+            TOP NAVBAR HITBOXES (Exact 16:9 Coordinates)
            ======================================================== */}
         {/* Hitbox: Logo Rara Kuning -> Beranda */}
         <Link
           href="/beranda"
           title="Rara Kuning – Bali menyang Beranda"
           aria-label="Logo Beranda"
-          className="absolute left-[2.2%] top-[0.6%] w-[18.6%] h-[6.8%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30"
+          className="absolute left-[1.5%] top-[0.5%] w-[28.0%] h-[8.5%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30"
         />
 
         {/* Hitbox: Menu -> Beranda */}
@@ -114,7 +112,7 @@ export default function PetaPetualanganPage() {
           href="/beranda"
           title="Bali menyang Beranda"
           aria-label="Menu Beranda"
-          className="absolute left-[32.5%] top-[1.2%] w-[4.5%] h-[5.5%] rounded-md bg-transparent hover:bg-yellow-400/10 hover:ring-1 hover:ring-yellow-300/40 transition-all cursor-pointer z-30"
+          className="absolute left-[34.8%] top-[1.5%] w-[6.2%] h-[6.5%] rounded-md bg-transparent hover:bg-yellow-400/10 hover:ring-1 hover:ring-yellow-300/40 transition-all cursor-pointer z-30"
         />
 
         {/* Hitbox: CP/TP -> Capaian & Tujuan Pasinaon */}
@@ -122,7 +120,24 @@ export default function PetaPetualanganPage() {
           href="/cptp"
           title="Bukak Capaian lan Tujuan Pasinaon (CP/TP)"
           aria-label="CP/TP"
-          className="absolute left-[47.0%] top-[1.2%] w-[4.8%] h-[5.5%] rounded-md bg-transparent hover:bg-yellow-400/10 hover:ring-1 hover:ring-yellow-300/40 transition-all cursor-pointer z-30"
+          className="absolute left-[44.2%] top-[1.5%] w-[7.0%] h-[6.5%] rounded-md bg-transparent hover:bg-yellow-400/10 hover:ring-1 hover:ring-yellow-300/40 transition-all cursor-pointer z-30"
+        />
+
+        {/* Hitbox: Profil Murid -> /profile */}
+        <button
+          type="button"
+          onClick={() => navigateGuarded('/profile')}
+          title="Profil Murid"
+          aria-label="Profil Murid"
+          className="absolute left-[54.8%] top-[1.5%] w-[11.2%] h-[6.5%] rounded-md bg-transparent hover:bg-yellow-400/10 hover:ring-1 hover:ring-yellow-300/40 transition-all cursor-pointer z-30"
+        />
+
+        {/* Hitbox: Profil Pengembang -> /pengembang */}
+        <Link
+          href="/pengembang"
+          title="Profil Pengembang"
+          aria-label="Profil Pengembang"
+          className="absolute left-[69.0%] top-[1.5%] w-[16.8%] h-[6.5%] rounded-md bg-transparent hover:bg-yellow-400/10 hover:ring-1 hover:ring-yellow-300/40 transition-all cursor-pointer z-30"
         />
 
         {/* Hitbox: Speaker / Audio Toggle */}
@@ -131,7 +146,7 @@ export default function PetaPetualanganPage() {
           onClick={() => setAudioPlaying((prev) => !prev)}
           title={audioPlaying ? 'Pateni Swara' : 'Uripake Swara'}
           aria-label="Toggle Audio"
-          className="absolute left-[93.4%] top-[0.8%] w-[3.8%] h-[6.4%] rounded-full bg-transparent hover:bg-yellow-400/20 hover:ring-2 hover:ring-yellow-300/50 transition-all cursor-pointer z-30 flex items-center justify-center"
+          className="absolute left-[93.4%] top-[0.8%] w-[4.4%] h-[7.6%] rounded-full bg-transparent hover:bg-yellow-400/20 hover:ring-2 hover:ring-yellow-300/50 transition-all cursor-pointer z-30 flex items-center justify-center"
         >
           {audioPlaying && (
             <span className="w-2.5 h-2.5 rounded-full bg-yellow-400 animate-ping opacity-75" />
@@ -139,25 +154,25 @@ export default function PetaPetualanganPage() {
         </button>
 
         {/* ========================================================
-            LEVEL 1-3 TRANSPARENT HITBOXES (Exact 1024x576 Coordinates)
+            LEVEL 1-3 TRANSPARENT HITBOXES (Exact 16:9 Coordinates)
            ======================================================== */}
 
-        {/* ---------------- LEVEL 1: ORIENTASI TOKOH ---------------- */}
+        {/* ---------------- LEVEL 1: JEJERE PARAGA ---------------- */}
         <Link
           href="/level1"
           onMouseEnter={() => setHoveredLevel(1)}
           onMouseLeave={() => setHoveredLevel(null)}
-          title="Level 1: Orientasi Tokoh"
-          aria-label="Level 1 Orientasi Tokoh"
-          className="group absolute left-[11.6%] top-[26.0%] w-[19.8%] h-[33.0%] rounded-3xl bg-transparent hover:bg-yellow-400/10 hover:ring-2 hover:ring-yellow-400/60 hover:shadow-[0_0_25px_rgba(250,204,21,0.5)] active:scale-95 transition-all duration-200 cursor-pointer z-20 flex flex-col items-center justify-end pb-1"
+          title="Level 1: Jejere Paraga"
+          aria-label="Level 1 Jejere Paraga"
+          className="group absolute left-[11.8%] top-[27.0%] w-[20.6%] h-[33.5%] rounded-3xl bg-transparent hover:bg-yellow-400/10 hover:ring-2 hover:ring-yellow-400/60 hover:shadow-[0_0_25px_rgba(250,204,21,0.5)] active:scale-95 transition-all duration-200 cursor-pointer z-20 flex flex-col items-center justify-end pb-1"
         >
           {/* Tooltip Indikator Level 1 */}
           <div className="opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none mb-1 px-3 py-1 bg-black/85 border border-yellow-400/80 rounded-full text-yellow-300 text-[10px] sm:text-xs font-bold tracking-wide shadow-lg flex items-center gap-1.5 whitespace-nowrap">
-            <span>▶</span> Miwiti Level 1 (Orientasi Tokoh)
+            <span>▶</span> Miwiti Level 1 (Jejere Paraga)
           </div>
         </Link>
 
-        {/* ---------------- LEVEL 2: CENGKORONGAN CRITA ---------------- */}
+        {/* ---------------- LEVEL 2: CENGKRONGAN CRITA ---------------- */}
         <button
           type="button"
           onClick={() => navigateGuarded('/level2')}
@@ -165,11 +180,11 @@ export default function PetaPetualanganPage() {
           onMouseLeave={() => setHoveredLevel(null)}
           title={
             progress?.isLevel1Done || isLevel1Done || progress?.isStaff || progress?.unlockAll
-              ? 'Level 2: Cengkorongan Crita (Balungan Cerita)'
+              ? 'Level 2: Cengkrongan Crita (Balungan Cerita)'
               : 'Level 2 Isih Digembok – Rampungake Level 1 dhisik!'
           }
-          aria-label="Level 2 Cengkorongan Crita"
-          className="group absolute left-[40.5%] top-[29.0%] w-[19.6%] h-[32.5%] rounded-3xl bg-transparent hover:bg-yellow-400/10 hover:ring-2 hover:ring-yellow-400/60 hover:shadow-[0_0_25px_rgba(250,204,21,0.5)] active:scale-95 transition-all duration-200 cursor-pointer z-20 flex flex-col items-center justify-end pb-1"
+          aria-label="Level 2 Cengkrongan Crita"
+          className="group absolute left-[39.4%] top-[33.0%] w-[21.0%] h-[31.0%] rounded-3xl bg-transparent hover:bg-yellow-400/10 hover:ring-2 hover:ring-yellow-400/60 hover:shadow-[0_0_25px_rgba(250,204,21,0.5)] active:scale-95 transition-all duration-200 cursor-pointer z-20 flex flex-col items-center justify-end pb-1"
         >
           <div className="opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none mb-1 px-3 py-1 bg-black/85 border border-yellow-400/80 rounded-full text-yellow-300 text-[10px] sm:text-xs font-bold tracking-wide shadow-lg flex items-center gap-1.5 whitespace-nowrap">
             <span>
@@ -192,7 +207,7 @@ export default function PetaPetualanganPage() {
               : 'Level 3 Isih Digembok – Rampungake Level 1 & 2 dhisik!'
           }
           aria-label="Level 3 Nulis Crita"
-          className="group absolute left-[70.4%] top-[32.5%] w-[19.2%] h-[28.0%] rounded-3xl bg-transparent hover:bg-yellow-400/10 hover:ring-2 hover:ring-yellow-400/60 hover:shadow-[0_0_25px_rgba(250,204,21,0.5)] active:scale-95 transition-all duration-200 cursor-pointer z-20 flex flex-col items-center justify-end pb-1"
+          className="group absolute left-[68.8%] top-[34.0%] w-[21.0%] h-[28.0%] rounded-3xl bg-transparent hover:bg-yellow-400/10 hover:ring-2 hover:ring-yellow-400/60 hover:shadow-[0_0_25px_rgba(250,204,21,0.5)] active:scale-95 transition-all duration-200 cursor-pointer z-20 flex flex-col items-center justify-end pb-1"
         >
           <div className="opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none mb-1 px-3 py-1 bg-black/85 border border-yellow-400/80 rounded-full text-yellow-300 text-[10px] sm:text-xs font-bold tracking-wide shadow-lg flex items-center gap-1.5 whitespace-nowrap">
             <span>
