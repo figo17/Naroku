@@ -6,7 +6,6 @@ import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import AnalogJoystick from '@/components/game/AnalogJoystick';
-import SceneLogo from '@/components/game/SceneLogo';
 
 const HERBAL_LEAVES = [
   {
@@ -14,28 +13,28 @@ const HERBAL_LEAVES = [
     name: 'Godhong Tapak Liman',
     targetCount: 3,
     khasiat: 'Nglancarake getih, ngudhunake panas benter, lan ngempiske abuh gondhok.',
-    top: '38.2%',
+    top: '48.2%',
   },
   {
     id: 'sirih',
     name: 'Godhong Sirih',
     targetCount: 3,
     khasiat: 'Ngresiki kuman ing kulit, ngurangi gatel-gatel, lan nguwatake daya tahan awak.',
-    top: '48.8%',
+    top: '56.8%',
   },
   {
     id: 'sambiloto',
     name: 'Godhong Sambiloto',
     targetCount: 3,
     khasiat: 'Jamu pait kang mandi banget kanggo nambani lelara kuning lan ngresiki ati.',
-    top: '58.8%',
+    top: '65.2%',
   },
   {
     id: 'mindi',
     name: 'Godhong Mindi',
     targetCount: 3,
     khasiat: 'Marasake lelara kulit sisik lan ngresiki racun saka njero lan njaba awak.',
-    top: '68.6%',
+    top: '73.5%',
   },
 ];
 
@@ -135,40 +134,40 @@ export default function Level2MudhunPage() {
           sizes="100vw"
           className="object-contain object-center"
         />
-        <SceneLogo variant="mudhun" />
 
         {/* ========================================================
-            TOP NAVBAR HITBOXES
+            TOP NAVBAR HITBOXES (Exact 16:9 Unified Coordinates)
            ======================================================== */}
         <Link
           href="/beranda"
           title="Rara Kuning - Bali menyang Beranda"
-          className="absolute left-[1.8%] top-[1.0%] w-[20%] h-[7.2%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30"
+          className="absolute left-[1.5%] top-[0.5%] w-[28.0%] h-[8.5%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30"
         />
-
-        <button
-          type="button"
-          onClick={() => setShowStoryModal(true)}
-          title="Kawruh Gegodhongan Jamu"
-          className="absolute left-[83.8%] top-[1.2%] w-[4.0%] h-[6.8%] rounded-full bg-transparent hover:bg-yellow-400/20 cursor-pointer z-30"
-        >
-          <span className="sr-only">Kawruh Jamu</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setShowHelpModal(true)}
-          title="Petunjuk Tantangan"
-          className="absolute left-[89.1%] top-[1.2%] w-[4.0%] h-[6.8%] rounded-full bg-transparent hover:bg-yellow-400/20 cursor-pointer z-30"
-        >
-          <span className="sr-only">Petunjuk</span>
-        </button>
-
+        <Link
+          href="/beranda"
+          title="Menu Beranda"
+          className="absolute left-[33.0%] top-[1.5%] w-[6.2%] h-[6.5%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30"
+        />
+        <Link
+          href="/cptp"
+          title="Capaian lan Tujuan Pasinaon (CP/TP)"
+          className="absolute left-[42.8%] top-[1.5%] w-[7.0%] h-[6.5%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30"
+        />
+        <Link
+          href="/profile"
+          title="Profil Murid"
+          className="absolute left-[53.2%] top-[1.5%] w-[11.2%] h-[6.5%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30"
+        />
+        <Link
+          href="/pengembang"
+          title="Profil Pengembang"
+          className="absolute left-[67.8%] top-[1.5%] w-[16.8%] h-[6.5%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30"
+        />
         <button
           type="button"
           onClick={() => setAudioPlaying((p) => !p)}
           title={audioPlaying ? 'Pateni Swara' : 'Uripake Swara'}
-          className="absolute left-[94.4%] top-[1.2%] w-[4.0%] h-[6.8%] rounded-full bg-transparent hover:bg-yellow-400/20 cursor-pointer z-30 flex items-center justify-center"
+          className="absolute left-[93.4%] top-[0.8%] w-[4.4%] h-[7.6%] rounded-full bg-transparent hover:bg-yellow-400/20 cursor-pointer z-30 flex items-center justify-center"
         >
           {audioPlaying && (
             <span className="w-2.5 h-2.5 rounded-full bg-yellow-400 animate-ping opacity-80" />
@@ -180,7 +179,7 @@ export default function Level2MudhunPage() {
         <div
           onClick={() => setShowStoryModal(true)}
           title="Klik kanggo maca dhawuhe Resi Darmo"
-          className="absolute left-[20.2%] top-[10.8%] w-[34.8%] h-[32.5%] rounded-3xl bg-transparent hover:bg-yellow-400/10 cursor-pointer z-20 transition-all"
+          className="absolute left-[20.4%] top-[21.0%] w-[36.8%] h-[30.0%] rounded-3xl bg-transparent hover:bg-yellow-400/10 cursor-pointer z-20 transition-all"
         />
 
         {/* Hitbox Interaktif 4 Kartu Gegodhongan ing Panel Tantanganmu */}
@@ -195,7 +194,7 @@ export default function Level2MudhunPage() {
             }
             style={{ top: leaf.top }}
             title={`${leaf.name}: ${leaf.khasiat}`}
-            className="absolute left-[73.2%] w-[24.2%] h-[9.2%] rounded-xl bg-transparent hover:bg-emerald-400/15 hover:ring-1 hover:ring-emerald-500/60 transition-all cursor-pointer z-25"
+            className="absolute left-[72.8%] w-[24.2%] h-[7.6%] rounded-xl bg-transparent hover:bg-emerald-400/15 hover:ring-1 hover:ring-emerald-500/60 transition-all cursor-pointer z-25"
           >
             <span className="sr-only">{leaf.name}</span>
           </button>
@@ -208,7 +207,7 @@ export default function Level2MudhunPage() {
           type="button"
           onClick={handleMiwitiNgumbara}
           title="Miwiti Ngumbara Golek Gegodhongan Jamu"
-          className="absolute left-[36.0%] top-[88.3%] w-[26.8%] h-[8.2%] rounded-full bg-transparent hover:bg-yellow-300/20 hover:ring-2 hover:ring-yellow-300 hover:shadow-[0_0_28px_rgba(250,204,21,0.7)] active:scale-[0.98] transition-all duration-200 cursor-pointer z-35 flex items-center justify-center"
+          className="absolute left-[36.2%] top-[88.6%] w-[26.8%] h-[8.4%] rounded-full bg-transparent hover:bg-yellow-300/20 hover:ring-2 hover:ring-yellow-300 hover:shadow-[0_0_28px_rgba(250,204,21,0.7)] active:scale-[0.98] transition-all duration-200 cursor-pointer z-35 flex items-center justify-center"
         >
           <span className="sr-only">Miwiti Ngumbara</span>
         </button>
