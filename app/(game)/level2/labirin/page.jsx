@@ -9,41 +9,32 @@ import AnalogJoystick from '@/components/game/AnalogJoystick';
 import PixelRoroPair from '@/components/game/PixelRoroPair';
 import { recordLevel2Mission, hasCompletedLevel2Mission } from '@/lib/level2Progress';
 import MissionCompletedBanner from '@/components/game/MissionCompletedBanner';
-import IntroSpeechBubbles from '@/components/game/IntroSpeechBubbles';
+import walkMask from '@/data/labirinWalkMask.json';
 
-// 17 cols x 9 rows (0 = path, 1 = hedge wall)
-const MAZE = [
-  [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
-  [1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1],
-  [1, 0, 1, 0, 1, 0, 1, 1, 1, 0, 1, 0, 1, 1, 1, 0, 1],
-  [1, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1],
-  [0, 0, 1, 1, 1, 0, 1, 0, 1, 1, 1, 0, 1, 0, 1, 0, 0],
-  [1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1],
-  [1, 1, 1, 0, 1, 1, 1, 1, 0, 1, 1, 1, 1, 0, 1, 0, 1],
-  [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
-  [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
-];
+const MASK_W = walkMask.w; // 160
+const MASK_H = walkMask.h; // 90
+const MASK_ROWS = walkMask.rows;
 
-const COLS = MAZE[0].length;
-const ROWS = MAZE.length;
-const START_CELL = { x: 1.3, y: 4.5 };
-const EXIT_CELL = { x: 16.5, y: 4.5 };
-const PRASASTI_CELL = { x: 8.5, y: 6.5 };
-const PLAYER_RADIUS = 0.28;
-const MOVE_SPEED = 3.2; // cells per second
+// Koordinat ing persen (%) layar 16:9 (1280x720)
+const START_POS = { x: 20.5, y: 60.5 };
+const EXIT_POS = { x: 86.2, y: 59.5 };
+const PRASASTI_POS = { x: 53.6, y: 73.2 };
+const SPEED_X = 11.5; // % / detik
+const SPEED_Y = 16.5; // % / detik (proporsional rasio 16:9)
 
-function isWalkable(cx, cy) {
-  const sample = [
-    [cx - PLAYER_RADIUS, cy - PLAYER_RADIUS * 0.7],
-    [cx + PLAYER_RADIUS, cy - PLAYER_RADIUS * 0.7],
-    [cx - PLAYER_RADIUS, cy + PLAYER_RADIUS * 0.7],
-    [cx + PLAYER_RADIUS, cy + PLAYER_RADIUS * 0.7],
+function isWalkablePct(px, py) {
+  const offsets = [
+    [0, 0],
+    [-0.9, -0.6],
+    [0.9, -0.6],
+    [-0.9, 0.5],
+    [0.9, 0.5],
   ];
-  for (const [sx, sy] of sample) {
-    const col = Math.floor(sx);
-    const row = Math.floor(sy);
-    if (row < 0 || row >= ROWS || col < 0 || col >= COLS) return false;
-    if (MAZE[row][col] === 1) return false;
+  for (const [ox, oy] of offsets) {
+    const gx = Math.floor(((px + ox) / 100) * MASK_W);
+    const gy = Math.floor(((py + oy) / 100) * MASK_H);
+    if (gx < 0 || gx >= MASK_W || gy < 0 || gy >= MASK_H) return false;
+    if (MASK_ROWS[gy][gx] !== '1') return false;
   }
   return true;
 }
@@ -55,12 +46,12 @@ export default function Level2LabirinPage() {
   const doneRef = useRef(false);
 
   const [loading, setLoading] = useState(true);
-  const [pos, setPos] = useState(START_CELL);
-  const posRef = useRef({ ...START_CELL });
+  const [pos, setPos] = useState(START_POS);
+  const posRef = useRef({ ...START_POS });
   const [isWalking, setIsWalking] = useState(false);
   const [facingLeft, setFacingLeft] = useState(false);
-  const [hasMoved, setHasMoved] = useState(false);
   const [readPrasasti, setReadPrasasti] = useState(false);
+  const [audioPlaying, setAudioPlaying] = useState(false);
 
   const analogRef = useRef({ x: 0, y: 0, active: false });
   const keysRef = useRef(new Set());
@@ -143,18 +134,18 @@ export default function Level2LabirinPage() {
 
   const handleInteract = useCallback(() => {
     const p = posRef.current;
-    const distPrasasti = Math.hypot(p.x - PRASASTI_CELL.x, p.y - PRASASTI_CELL.y);
-    const distExit = Math.hypot(p.x - EXIT_CELL.x, p.y - EXIT_CELL.y);
+    const distPrasasti = Math.hypot(p.x - PRASASTI_POS.x, p.y - PRASASTI_POS.y);
+    const distExit = Math.hypot(p.x - EXIT_POS.x, p.y - EXIT_POS.y);
 
-    if (distExit < 1.8) {
+    if (distExit < 7.5) {
       handleFinish();
-    } else if (distPrasasti < 1.8) {
+    } else if (distPrasasti < 9.5) {
       playSound('chime');
       setReadPrasasti(true);
       setShowPrasastiModal(true);
     } else {
       setToast({
-        text: '🧭 Terus mlaku menyang gerbang "Metu →" ing sisih tengen (utawa mampir Prasasti ing tengah)!',
+        text: '🧭 Terus mlaku ngliwati lorong lemah menyang gerbang "Metu →" ing sisih tengen!',
       });
     }
   }, [handleFinish, playSound]);
@@ -179,13 +170,12 @@ export default function Level2LabirinPage() {
         const mag = Math.hypot(ix, iy);
         if (mag > 0.08) {
           const norm = mag > 1 ? 1 / mag : 1;
-          const dx = ix * norm * MOVE_SPEED * dt;
-          const dy = iy * norm * MOVE_SPEED * dt;
+          const dx = ix * norm * SPEED_X * dt;
+          const dy = iy * norm * SPEED_Y * dt;
 
-          if (dx < -0.01) setFacingLeft(true);
-          else if (dx > 0.01) setFacingLeft(false);
+          if (dx < -0.02) setFacingLeft(true);
+          else if (dx > 0.02) setFacingLeft(false);
 
-          setHasMoved(true);
           setIsWalking(true);
           if (walkTimerRef.current) clearTimeout(walkTimerRef.current);
           walkTimerRef.current = setTimeout(() => setIsWalking(false), 160);
@@ -194,17 +184,17 @@ export default function Level2LabirinPage() {
           let nx = cur.x;
           let ny = cur.y;
 
-          // Separate X & Y collision for buttery corner sliding
-          if (isWalkable(cur.x + dx, cur.y)) nx = cur.x + dx;
-          if (isWalkable(nx, cur.y + dy)) ny = cur.y + dy;
+          // Sliding tabrakan sumbu X & Y saka peta piksel background asli
+          if (isWalkablePct(cur.x + dx, cur.y)) nx = cur.x + dx;
+          if (isWalkablePct(nx, cur.y + dy)) ny = cur.y + dy;
 
           if (nx !== cur.x || ny !== cur.y) {
             const next = { x: nx, y: ny };
             posRef.current = next;
             setPos(next);
 
-            // Exit check at "Metu →" archway
-            if (nx >= 15.95 && Math.abs(ny - 4.5) < 0.75) {
+            // Tekan gerbang "Metu →" ing sisih tengen
+            if (nx >= 85.2 && Math.abs(ny - EXIT_POS.y) < 5.5) {
               handleFinish();
             }
           }
@@ -245,253 +235,123 @@ export default function Level2LabirinPage() {
     );
   }
 
-  const nearPrasasti = Math.hypot(pos.x - PRASASTI_CELL.x, pos.y - PRASASTI_CELL.y) < 1.5;
+  // Posisi titik abang live ing minimap pojok kiwa ndhuwur (x=3.5..12.8%, y=23.6..38.0%)
+  const miniX = 3.6 + Math.max(0, Math.min(1, (pos.x - 16) / 72)) * 9.0;
+  const miniY = 23.8 + Math.max(0, Math.min(1, (pos.y - 26) / 60)) * 13.8;
+  const nearPrasasti = Math.hypot(pos.x - PRASASTI_POS.x, pos.y - PRASASTI_POS.y) < 9.5;
 
   return (
     <div className="relative w-screen h-screen bg-[#04120a] text-stone-100 flex items-center justify-center overflow-hidden select-none font-sans">
       <div className="relative w-full h-full max-w-[calc(100vh*16/9)] max-h-[calc(100vw*9/16)] aspect-[16/9] overflow-hidden shadow-2xl">
-        {/* Background Header + Ornate Frame Lv 2 - Mucuk */}
+        {/* Background Labirin Asli 16:9 */}
         <Image
-          src="/assets/level2/screen_pring_tanpa_cewe.jpg"
-          alt="Frame Lv 2 - Mucuk"
+          src="/assets/level2/screen_labirin_polos.jpg"
+          alt="Labirin Alas Gunung Wilis"
           fill
           priority
           sizes="100vw"
           className="object-contain object-center"
         />
 
-        {/* Forest Backdrop inside Ornate Gold Border */}
+        {/* Top Navbar Hitboxes (Exact 16:9 Unified Coordinates) */}
+        <Link
+          href="/beranda"
+          title="Rara Kuning – Bali menyang Beranda"
+          className="absolute left-[1.5%] top-[0.5%] w-[28.0%] h-[8.5%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30"
+        />
+        <Link
+          href="/beranda"
+          title="Menu Beranda"
+          className="absolute left-[33.0%] top-[1.5%] w-[6.2%] h-[6.5%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30"
+        />
+        <Link
+          href="/cptp"
+          title="Capaian lan Tujuan Pasinaon (CP/TP)"
+          className="absolute left-[42.8%] top-[1.5%] w-[7.0%] h-[6.5%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30"
+        />
+        <Link
+          href="/profile"
+          title="Profil Murid"
+          className="absolute left-[53.2%] top-[1.5%] w-[11.2%] h-[6.5%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30"
+        />
+        <Link
+          href="/pengembang"
+          title="Profil Pengembang"
+          className="absolute left-[67.8%] top-[1.5%] w-[16.8%] h-[6.5%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30"
+        />
+        <button
+          type="button"
+          onClick={() => setAudioPlaying((p) => !p)}
+          title={audioPlaying ? 'Pateni Swara' : 'Uripake Swara'}
+          className="absolute left-[93.4%] top-[0.8%] w-[4.4%] h-[7.6%] rounded-full bg-transparent hover:bg-yellow-400/20 cursor-pointer z-30 flex items-center justify-center"
+        >
+          {audioPlaying && (
+            <span className="w-2.5 h-2.5 rounded-full bg-yellow-400 animate-ping opacity-75" />
+          )}
+        </button>
+
+        {/* Live Tracking Dot ing Minimap Artwork */}
         <div
-          className="absolute rounded-[22px] overflow-hidden shadow-inner"
+          className="absolute z-25 w-2.5 h-2.5 rounded-full bg-red-500 border border-yellow-200 shadow-[0_0_8px_rgba(239,68,68,0.95)] -translate-x-1/2 -translate-y-1/2 pointer-events-none transition-all duration-75"
+          style={{ left: `${miniX}%`, top: `${miniY}%` }}
+        />
+
+        {/* Hitbox Prasasti ing Tengah */}
+        <button
+          type="button"
+          onClick={() => {
+            playSound('chime');
+            setReadPrasasti(true);
+            setShowPrasastiModal(true);
+          }}
+          title={readPrasasti ? 'Prasasti Gunung Wilis (Wis diwaca)' : 'Waca Prasasti Gunung Wilis'}
+          className={`absolute -translate-x-1/2 -translate-y-1/2 w-[4.8%] h-[10%] rounded-full z-20 cursor-pointer bg-transparent hover:bg-yellow-300/20 ${
+            nearPrasasti ? 'ring-2 ring-yellow-300/90 animate-pulse' : ''
+          }`}
+          style={{ left: `${PRASASTI_POS.x}%`, top: `${PRASASTI_POS.y}%` }}
+        />
+
+        {/* Hitbox Gerbang Metu (Tengen) */}
+        <button
+          type="button"
+          onClick={handleInteract}
+          title="Gerbang Metu"
+          className="absolute left-[87.2%] top-[50%] w-[7.5%] h-[14%] rounded-xl z-20 cursor-pointer bg-transparent hover:bg-yellow-300/20"
+        />
+
+        {/* Hitbox Tombol Interaksi (Kanan Bawah ing Artwork) */}
+        <button
+          type="button"
+          onClick={handleInteract}
+          title="Interaksi (E / Spasi)"
+          aria-label="Interaksi"
+          className={`absolute left-[87.2%] top-[74.0%] w-[10.8%] h-[19.8%] rounded-full z-30 cursor-pointer bg-transparent hover:bg-yellow-300/20 active:scale-95 transition-all ${
+            nearPrasasti ? 'ring-4 ring-yellow-300/90 animate-pulse' : ''
+          }`}
+        />
+
+        {/* Sprite 2D Pixel Art (Rara Runting & Rara Kuning) */}
+        <div
+          className="absolute z-25 pointer-events-none"
           style={{
-            left: '1.9%',
-            top: '21.4%',
-            width: '96.2%',
-            height: '74.8%',
-            background:
-              'radial-gradient(circle at 50% 45%, #174927 0%, #0d2e19 65%, #071b0e 100%)',
+            left: `${pos.x}%`,
+            top: `${pos.y}%`,
+            transform: 'translate(-50%, -90%)',
           }}
         >
-          {/* Ambient fireflies */}
-          <span className="absolute left-[14%] top-[18%] w-2 h-2 rounded-full bg-yellow-300/80 blur-[1px] animate-pulse" />
-          <span className="absolute left-[88%] top-[24%] w-2 h-2 rounded-full bg-amber-300/80 blur-[1px] animate-pulse" />
-          <span className="absolute left-[11%] top-[74%] w-1.5 h-1.5 rounded-full bg-yellow-200/70 blur-[1px] animate-pulse" />
-          <span className="absolute left-[91%] top-[68%] w-2 h-2 rounded-full bg-yellow-300/75 blur-[1px] animate-pulse" />
-
-          {/* Back / Map compact nav pills (top-center inside forest frame) */}
-          <div className="absolute top-2 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2">
-            <Link
-              href="/level2/kembang"
-              className="px-2.5 py-1 rounded-full bg-stone-950/85 hover:bg-stone-900 border border-yellow-500/50 text-yellow-300 text-[9px] sm:text-[11px] font-bold"
-            >
-              ⬅ Kembang Pusaka
-            </Link>
-            <Link
-              href="/peta"
-              className="px-2.5 py-1 rounded-full bg-stone-950/85 hover:bg-stone-900 border border-yellow-500/50 text-yellow-300 text-[9px] sm:text-[11px] font-bold"
-            >
-              🗺️ Peta
-            </Link>
-          </div>
-
-          {/* Top-Left Live Minimap */}
-          <div className="absolute left-[2.2%] top-[3.5%] z-30 w-[10.5%] aspect-square rounded-xl bg-[#072112]/95 border-2 border-yellow-400 p-1.5 shadow-xl">
-            <div
-              className="w-full h-full grid relative rounded-md overflow-hidden"
-              style={{
-                gridTemplateColumns: `repeat(${COLS}, 1fr)`,
-                gridTemplateRows: `repeat(${ROWS}, 1fr)`,
-              }}
-            >
-              {MAZE.map((row, r) =>
-                row.map((cell, c) => (
-                  <div
-                    key={`${r}-${c}`}
-                    className={cell === 1 ? 'bg-[#367e2c]' : 'bg-[#d8b07b]'}
-                  />
-                ))
-              )}
-              {/* Exit Flag */}
-              <div
-                className="absolute w-1.5 h-1.5 bg-emerald-400 border border-white rounded-sm -translate-x-1/2 -translate-y-1/2"
-                style={{
-                  left: `${(EXIT_CELL.x / COLS) * 100}%`,
-                  top: `${(EXIT_CELL.y / ROWS) * 100}%`,
-                }}
-              />
-              {/* Live Player Red Dot */}
-              <div
-                className="absolute w-2 h-2 bg-red-500 border border-yellow-200 rounded-full -translate-x-1/2 -translate-y-1/2 shadow"
-                style={{
-                  left: `${(pos.x / COLS) * 100}%`,
-                  top: `${(pos.y / ROWS) * 100}%`,
-                }}
-              />
-            </div>
-          </div>
-
-          {/* MAIN INTERACTIVE PIXEL-ART HEDGE MAZE */}
-          <div
-            className="absolute z-10"
-            style={{
-              left: '14.5%',
-              top: '12.5%',
-              width: '71%',
-              height: '78%',
-            }}
-          >
-            {/* Tile Grid */}
-            <div
-              className="w-full h-full grid rounded-xl overflow-hidden shadow-[0_12px_30px_rgba(0,0,0,0.75)] border-2 border-[#2a5c1d]"
-              style={{
-                gridTemplateColumns: `repeat(${COLS}, 1fr)`,
-                gridTemplateRows: `repeat(${ROWS}, 1fr)`,
-              }}
-            >
-              {MAZE.map((row, r) =>
-                row.map((cell, c) => {
-                  if (cell === 1) {
-                    const showFlower = (r * 7 + c * 13) % 5 === 0;
-                    const southOpen = r + 1 < ROWS && MAZE[r + 1][c] === 0;
-                    return (
-                      <div
-                        key={`${r}-${c}`}
-                        className="relative"
-                        style={{
-                          background:
-                            'radial-gradient(circle at 30% 28%, #6dbb3d 0%, #448c25 52%, #295a19 100%)',
-                          boxShadow: southOpen
-                            ? 'inset 0 -5px 0 #1c4410, inset 0 2px 0 rgba(190,242,100,0.35)'
-                            : 'inset 0 2px 0 rgba(190,242,100,0.28), inset 0 -2px 0 rgba(15,40,10,0.45)',
-                        }}
-                      >
-                        {showFlower && (
-                          <span className="absolute right-[20%] top-[22%] w-1.5 h-1.5 rounded-full bg-white shadow-[0_0_4px_rgba(255,255,255,0.8)]" />
-                        )}
-                      </div>
-                    );
-                  }
-                  return (
-                    <div
-                      key={`${r}-${c}`}
-                      style={{
-                        background:
-                          (r + c) % 2 === 0
-                            ? 'linear-gradient(180deg, #deb57d 0%, #cfa167 100%)'
-                            : 'linear-gradient(180deg, #d7ac72 0%, #c89a5f 100%)',
-                        boxShadow: 'inset 0 0 6px rgba(101,67,33,0.18)',
-                      }}
-                    />
-                  );
-                })
-              )}
-            </div>
-
-            {/* Entrance Sign: Miwiti → (Left Arch) */}
-            <div
-              className="absolute -translate-y-1/2 z-20 pointer-events-none flex flex-col items-center"
-              style={{ left: '-7.8%', top: `${(4.5 / ROWS) * 100}%` }}
-            >
-              <div className="w-9 sm:w-12 h-11 sm:h-14 rounded-t-full border-2 border-emerald-400/90 bg-gradient-to-t from-amber-300 via-yellow-200/80 to-amber-500/40 shadow-[0_0_20px_rgba(250,204,21,0.75)]" />
-              <span className="-mt-6 px-1.5 py-0.5 rounded bg-amber-100 border-2 border-amber-900 text-amber-950 font-black text-[8px] sm:text-[10px] shadow whitespace-nowrap">
-                Miwiti➜
-              </span>
-            </div>
-
-            {/* Exit Sign: Metu → (Right Arch) */}
-            <button
-              type="button"
-              onClick={handleInteract}
-              className="absolute -translate-y-1/2 z-20 flex flex-col items-center cursor-pointer group"
-              style={{ right: '-7.8%', top: `${(4.5 / ROWS) * 100}%` }}
-              title="Gerbang Metu"
-            >
-              <div className="w-9 sm:w-12 h-11 sm:h-14 rounded-t-full border-2 border-yellow-300 bg-gradient-to-t from-amber-300 via-yellow-200/90 to-emerald-400/50 shadow-[0_0_24px_rgba(250,204,21,0.9)] animate-pulse" />
-              <span className="-mt-6 px-1.5 py-0.5 rounded bg-amber-100 group-hover:bg-yellow-300 border-2 border-amber-900 text-amber-950 font-black text-[8px] sm:text-[10px] shadow whitespace-nowrap">
-                Metu➜
-              </span>
-            </button>
-
-            {/* Stone Prasasti Marker in Center Alcove */}
-            <button
-              type="button"
-              onClick={() => {
-                playSound('chime');
-                setReadPrasasti(true);
-                setShowPrasastiModal(true);
-              }}
-              title="Prasasti Gunung Wilis"
-              className={`absolute -translate-x-1/2 -translate-y-1/2 z-15 flex flex-col items-center cursor-pointer transition-transform hover:scale-110 ${
-                nearPrasasti ? 'animate-bounce' : ''
-              }`}
-              style={{
-                left: `${(PRASASTI_CELL.x / COLS) * 100}%`,
-                top: `${(PRASASTI_CELL.y / ROWS) * 100}%`,
-              }}
-            >
-              <div className="w-5 h-6 sm:w-6 sm:h-7 rounded-t-full bg-stone-400 border-2 border-stone-700 shadow-md flex items-center justify-center text-[9px] sm:text-[11px]">
-                {readPrasasti ? '✓' : '📜'}
-              </div>
-            </button>
-
-            {/* Walking 2D Pixel Art Sprite Pair (Scaled for Maze Corridors!) */}
-            <div
-              className="absolute z-25 pointer-events-none"
-              style={{
-                left: `${(pos.x / COLS) * 100}%`,
-                top: `${(pos.y / ROWS) * 100}%`,
-                transform: 'translate(-50%, -72%)',
-              }}
-            >
-              <PixelRoroPair
-                isWalking={isWalking}
-                facingLeft={facingLeft}
-                heightCss="clamp(30px, 7.6vh, 52px)"
-              />
-            </div>
-          </div>
-
-          {/* Speech Bubbles at Start */}
-          <IntroSpeechBubbles
-            visible={!hasMoved}
-            onDismiss={() => setHasMoved(true)}
-            left="16%"
-            bottom="64%"
-            width="42%"
-            leftBubble={{
-              speaker: 'Putri Rara Kuning',
-              text: 'Dalane katon ruwet dhik, aku wedi yen kesasar.',
-            }}
-            rightBubble={{
-              speaker: 'Putri Rara Runting',
-              text: 'Aja kuwatir Mbakyu..., mlaku alon-alon wae menyang gerbang "Metu →"!',
-            }}
-          />
-
-          {/* Bottom-Right Interaksi Button */}
-          <button
-            type="button"
-            onClick={handleInteract}
-            title="Interaksi (E / Spasi)"
-            className={`absolute right-[2.2%] bottom-[4%] z-30 w-14 h-14 sm:w-16 sm:h-16 md:w-20 md:h-20 rounded-full border-[3px] flex flex-col items-center justify-center shadow-2xl active:scale-95 transition-all cursor-pointer ${
-              nearPrasasti
-                ? 'bg-amber-950/95 border-yellow-300 text-yellow-300 animate-pulse'
-                : 'bg-[#072112]/90 hover:bg-[#0d3a20] border-yellow-400 text-yellow-300'
-            }`}
-          >
-            <span className="text-lg sm:text-2xl leading-none">✋</span>
-            <span className="text-[8px] sm:text-[10px] font-black tracking-wide mt-0.5 text-amber-100">
-              Interaksi
-            </span>
-          </button>
-
-          {/* Interactive 360° Analog Controller (Bottom-Left) */}
-          <AnalogJoystick
-            onChange={(v) => {
-              analogRef.current = v;
-            }}
+          <PixelRoroPair
+            isWalking={isWalking}
+            facingLeft={facingLeft}
+            heightCss="clamp(34px, 8.6vh, 60px)"
           />
         </div>
+
+        {/* Analog Kontroler 360° (pas ing pojok kiwa ngisor) */}
+        <AnalogJoystick
+          onChange={(v) => {
+            analogRef.current = v;
+          }}
+        />
       </div>
 
       {/* Modal Prasasti */}
