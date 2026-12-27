@@ -5,7 +5,6 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
-import SceneLogo, { UnesaLogo } from '@/components/game/SceneLogo';
 
 function countUkara(text) {
   if (!text || !text.trim()) return 0;
@@ -200,8 +199,8 @@ export default function SimpananJawabanView({ onClose, onInsertText }) {
 
   return (
     <div className="relative w-screen h-screen bg-[#04120a] text-stone-100 flex items-center justify-center overflow-hidden select-none font-sans">
-      {/* Container 4:3 (1024 x 768) */}
-      <div className="relative w-full h-full max-w-[calc(100vh*4/3)] max-h-[calc(100vw*3/4)] aspect-[4/3] overflow-hidden shadow-2xl">
+      {/* Container 16:9 (1280 x 720) */}
+      <div className="relative w-full h-full max-w-[calc(100vh*16/9)] max-h-[calc(100vw*9/16)] aspect-[16/9] overflow-hidden shadow-2xl">
         <Image
           src="/assets/level3/screen_simpanan_jawaban.jpg"
           alt="Simpanan Jawaban Gladhen Nulis Siswa"
@@ -210,59 +209,50 @@ export default function SimpananJawabanView({ onClose, onInsertText }) {
           sizes="100vw"
           className="object-contain object-center"
         />
-        <SceneLogo variant="topLeft" />
-        <UnesaLogo variant="belowRightNav" />
 
-        {/* ===== TOP BAR HITBOXES (Inventori, Misi, Peta, Jurnal, Swara, Setelan) ===== */}
+        {/* ===== TOP BAR HITBOXES (16:9) ===== */}
+        <Link href="/beranda" title="Rara Kuning - Beranda" className="absolute left-[1.5%] top-[0.5%] w-[24.0%] h-[8.0%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30" />
+        <Link href="/beranda" title="Menu" className="absolute left-[26.0%] top-[1.2%] w-[5.8%] h-[6.0%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30" />
+        <Link href="/cptp" title="CP/TP" className="absolute left-[33.0%] top-[1.2%] w-[6.2%] h-[6.0%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30" />
+        <Link href="/profile" title="Profil Murid" className="absolute left-[40.5%] top-[1.2%] w-[10.0%] h-[6.0%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30" />
+        <Link href="/pengembang" title="Profil Pengembang" className="absolute left-[51.5%] top-[1.2%] w-[14.5%] h-[6.0%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30" />
         <button
           type="button"
           onClick={() => setPage(1)}
           title="Halaman 1: Gladhen Alur Crita"
-          className="absolute left-[49.0%] top-[1.0%] w-[11.2%] h-[5.2%] rounded-lg bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30"
-        />
-        <button
-          type="button"
-          onClick={() => setPage(2)}
-          title="Halaman 2: Paraga Level 1"
-          className="absolute left-[61.0%] top-[1.0%] w-[8.2%] h-[5.2%] rounded-lg bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30"
+          className="absolute left-[67.2%] top-[1.2%] w-[8.4%] h-[6.0%] rounded-full bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30"
         />
         <Link
           href="/peta"
           title="Peta Petualangan"
-          className="absolute left-[70.0%] top-[1.0%] w-[8.2%] h-[5.2%] rounded-lg bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30"
-        />
-        <button
-          type="button"
-          onClick={handleClose}
-          title="Bali menyang Mode Nulis Level 3"
-          className="absolute left-[79.0%] top-[1.0%] w-[10.0%] h-[5.2%] rounded-lg bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30"
+          className="absolute left-[76.4%] top-[1.2%] w-[7.8%] h-[6.0%] rounded-full bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30"
         />
         <button
           type="button"
           onClick={() => setAudioPlaying((p) => !p)}
           title={audioPlaying ? 'Pateni Swara' : 'Uripake Swara'}
-          className="absolute left-[90.0%] top-[1.0%] w-[4.2%] h-[5.2%] rounded-lg bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30"
+          className="absolute left-[90.4%] top-[1.0%] w-[4.0%] h-[6.8%] rounded-full bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30"
         />
         <button
           type="button"
           onClick={handleClose}
           title="Tutup Simpanan Jawaban"
-          className="absolute left-[94.8%] top-[1.0%] w-[4.2%] h-[5.2%] rounded-lg bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30"
+          className="absolute left-[94.8%] top-[1.0%] w-[4.0%] h-[6.8%] rounded-full bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30"
         />
 
-        {/* ===== TOMBOL CLOSE ABANG (✕) ING POJOK TENGEN NDHUWUR BINGKAI ===== */}
+        {/* ===== TOMBOL CLOSE ABANG (✕) ===== */}
         <button
           type="button"
           onClick={handleClose}
           title="Tutup Simpanan Jawaban"
           aria-label="Tutup"
-          className="absolute left-[92.3%] top-[31.8%] w-[5.0%] h-[5.8%] rounded-full bg-transparent hover:bg-white/20 hover:ring-2 hover:ring-yellow-200 active:scale-95 transition-all cursor-pointer z-35"
+          className="absolute left-[93.4%] top-[33.0%] w-[4.8%] h-[7.2%] rounded-full bg-transparent hover:bg-white/20 hover:ring-2 hover:ring-yellow-200 active:scale-95 transition-all cursor-pointer z-35"
         >
           <span className="sr-only">Tutup</span>
         </button>
 
-        {/* ===== GRID 2x2 KARTU JAWABAN ASLI MURID (MENIMPA AREA PERKAMEN) ===== */}
-        <div className="absolute left-[5.2%] top-[43.8%] w-[89.6%] h-[38.8%] z-25 grid grid-cols-2 grid-rows-2 gap-2.5 sm:gap-3.5">
+        {/* ===== GRID 2x2 KARTU JAWABAN ASLI MURID ===== */}
+        <div className="absolute left-[3.2%] top-[46.0%] w-[93.6%] h-[39.0%] z-25 grid grid-cols-2 grid-rows-2 gap-2.5 sm:gap-3.5">
           {loading ? (
             <div className="col-span-2 row-span-2 flex flex-col items-center justify-center text-amber-950 gap-2">
               <div className="w-8 h-8 border-3 border-amber-800 border-t-transparent rounded-full animate-spin" />
@@ -364,7 +354,7 @@ export default function SimpananJawabanView({ onClose, onInsertText }) {
         </div>
 
         {/* ===== PAGINATION TENGAH NGISOR: <  1 / 2  > ===== */}
-        <div className="absolute left-1/2 top-[84.4%] -translate-x-1/2 z-30 flex items-center gap-3 sm:gap-4">
+        <div className="absolute left-[32.5%] top-[87.0%] z-30 flex items-center gap-3 sm:gap-4">
           <button
             type="button"
             onClick={() => setPage((p) => (p > 1 ? p - 1 : totalPages))}
@@ -387,6 +377,27 @@ export default function SimpananJawabanView({ onClose, onInsertText }) {
             ❯
           </button>
         </div>
+
+        {/* ===== TOMBOL: Simpen kabeh wangsulan kanthi urut ===== */}
+        <button
+          type="button"
+          onClick={() => {
+            const combined = allCards
+              .map((c) => c.text?.trim())
+              .filter(Boolean)
+              .join('\n\n');
+            if (onInsertText && combined) {
+              onInsertText(combined);
+              if (onClose) onClose();
+            } else {
+              handleClose();
+            }
+          }}
+          title="Simpen kabeh wangsulan kanthi urut"
+          className="absolute left-[59.4%] top-[86.8%] w-[32.0%] h-[7.2%] rounded-full bg-transparent hover:bg-emerald-300/20 hover:ring-2 hover:ring-yellow-300 active:scale-[0.98] transition-all cursor-pointer z-35"
+        >
+          <span className="sr-only">Simpen kabeh wangsulan kanthi urut</span>
+        </button>
       </div>
 
       {/* Toast */}

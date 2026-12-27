@@ -8,7 +8,6 @@ import { createClient } from '@/lib/supabase/client';
 import SimpananJawabanView from '@/components/game/SimpananJawabanView';
 import { fetchStudentProgress, checkSceneAccess } from '@/lib/studentProgress';
 import LockedSceneAlert from '@/components/game/LockedSceneAlert';
-import SceneLogo, { UnesaLogo } from '@/components/game/SceneLogo';
 
 /*
   Lv 3 – Mode Nulis (1024 x 768, 4:3)
@@ -189,9 +188,9 @@ export default function Level3NulisPage() {
 
   return (
     <div className="relative w-screen h-screen bg-[#04120a] text-stone-100 flex items-center justify-center overflow-hidden select-none font-sans">
-      {/* Container 4:3 (1024 x 768) – containerType size kanggo unit cqh */}
+      {/* Container 16:9 (1280 x 720) – containerType size kanggo unit cqh */}
       <div
-        className="relative w-full h-full max-w-[calc(100vh*4/3)] max-h-[calc(100vw*3/4)] aspect-[4/3] overflow-hidden shadow-2xl"
+        className="relative w-full h-full max-w-[calc(100vh*16/9)] max-h-[calc(100vw*9/16)] aspect-[16/9] overflow-hidden shadow-2xl"
         style={{ containerType: 'size' }}
       >
         <Image
@@ -202,30 +201,25 @@ export default function Level3NulisPage() {
           sizes="100vw"
           className="object-contain object-center"
         />
-        <SceneLogo variant="topLeft" />
-        <UnesaLogo variant="belowRightNav" />
 
-        {/* ===== TOP BAR: Tas (Simpanan Jawaban), Tugas, Peta, Buku Cathetan (Simpanan Jawaban), Swara, Setelan ===== */}
+        {/* ===== TOP BAR 16:9: Logo, Menu, CP/TP, Profil Murid, Profil Pengembang, Tas, Peta, Swara, Setelan ===== */}
+        <Link href="/beranda" title="Rara Kuning - Beranda" className="absolute left-[1.5%] top-[0.5%] w-[26.0%] h-[8.0%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30" />
+        <Link href="/beranda" title="Menu" className="absolute left-[29.2%] top-[1.2%] w-[5.8%] h-[6.0%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30" />
+        <Link href="/cptp" title="CP/TP" className="absolute left-[37.0%] top-[1.2%] w-[6.2%] h-[6.0%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30" />
+        <Link href="/profile" title="Profil Murid" className="absolute left-[45.0%] top-[1.2%] w-[9.6%] h-[6.0%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30" />
+        <Link href="/pengembang" title="Profil Pengembang" className="absolute left-[56.0%] top-[1.2%] w-[13.4%] h-[6.0%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30" />
         <button type="button" onClick={() => setShowSimpanan(true)} title="Tas – Bukak Simpanan Jawabanmu"
-          className="absolute left-[53.8%] top-[1.0%] w-[7.2%] h-[4.6%] rounded-lg bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30">
+          className="absolute left-[69.8%] top-[1.2%] w-[7.8%] h-[6.0%] rounded-full bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30">
           <span className="sr-only">Simpanan Jawaban</span>
         </button>
-        <button type="button" onClick={() => setModal('tugas')} title="Tugas"
-          className="absolute left-[61.9%] top-[1.0%] w-[8.6%] h-[4.6%] rounded-lg bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30">
-          <span className="sr-only">Tugas</span>
-        </button>
         <Link href="/peta" title="Peta Petualangan"
-          className="absolute left-[71.3%] top-[1.0%] w-[8.0%] h-[4.6%] rounded-lg bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30" />
-        <button type="button" onClick={() => setShowSimpanan(true)} title="Buku Cathetan – Rekapan Jawaban Sadurunge"
-          className="absolute left-[80.1%] top-[1.0%] w-[12.4%] h-[4.6%] rounded-lg bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30">
-          <span className="sr-only">Buku Cathetan Jawaban</span>
-        </button>
+          className="absolute left-[78.2%] top-[1.2%] w-[7.8%] h-[6.0%] rounded-full bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30" />
         <button type="button" onClick={() => setAudioPlaying((p) => !p)} title={audioPlaying ? 'Pateni Swara' : 'Uripake Swara'}
-          className="absolute left-[93.0%] top-[1.0%] w-[3.0%] h-[4.6%] rounded-lg bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30">
+          className="absolute left-[91.8%] top-[1.0%] w-[3.6%] h-[6.8%] rounded-full bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30">
           <span className="sr-only">Swara</span>
         </button>
         <Link href="/level3" title="Bali menyang Intro Level 3"
-          className="absolute left-[96.3%] top-[1.0%] w-[3.1%] h-[4.6%] rounded-lg bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30" />
+          className="absolute left-[95.8%] top-[1.0%] w-[3.4%] h-[6.8%] rounded-full bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30" />
 
         {/* ===== TEXTBOX TRANSPARAN ING NDHUWUR GARIS KERTAS ===== */}
         <textarea
@@ -234,14 +228,14 @@ export default function Level3NulisPage() {
           onChange={(e) => setNarasi(e.target.value)}
           placeholder="Tulisen critane Legenda Rara Kuning ing kene ..."
           spellCheck={false}
-          className={`absolute z-20 left-[4.3%] top-[55.2%] w-[69.9%] h-[31.05%] bg-transparent text-amber-950 font-serif tracking-wide px-[0.8%] py-0 border-none outline-none focus:outline-none focus:ring-0 resize-none overflow-y-auto placeholder:text-stone-400/90 placeholder:italic selection:bg-amber-300/40 select-text ${
+          className={`absolute z-20 left-[3.0%] top-[49.0%] w-[74.5%] h-[38.0%] bg-transparent text-amber-950 font-serif tracking-wide px-[0.8%] py-0 border-none outline-none focus:outline-none focus:ring-0 resize-none overflow-y-auto placeholder:text-stone-400/90 placeholder:italic selection:bg-amber-300/40 select-text ${
             isLocked ? 'cursor-not-allowed opacity-90' : ''
           }`}
-          style={{ fontSize: '2.2cqh', lineHeight: '3.45cqh' }}
+          style={{ fontSize: '2.3cqh', lineHeight: '3.9cqh' }}
         />
 
         {/* Indikator cacahing tembung (pojok tengen ngisor kertas) */}
-        <div className="absolute z-20 left-[58.5%] top-[83.2%] px-2 py-0.5 rounded-full bg-amber-900/85 border border-amber-500/60 text-amber-100 text-[9px] sm:text-[11px] font-bold pointer-events-none">
+        <div className="absolute z-20 left-[60.5%] top-[84.5%] px-2 py-0.5 rounded-full bg-amber-900/85 border border-amber-500/60 text-amber-100 text-[9px] sm:text-[11px] font-bold pointer-events-none">
           {wordCount} tembung
         </div>
 
@@ -281,32 +275,19 @@ export default function Level3NulisPage() {
           </Link>
         </div>
 
-        {/* ===== TOMBOL TENGEN: Priksa Gladhen, Simpen, Ngulang ===== */}
-        <button type="button" onClick={() => setModal('priksa')} title="Priksa Gladhen"
-          className="absolute left-[80.0%] top-[71.9%] w-[19.2%] h-[6.5%] rounded-lg bg-transparent hover:bg-yellow-300/20 hover:ring-2 hover:ring-yellow-300 active:scale-[0.98] transition-all cursor-pointer z-30">
-          <span className="sr-only">Priksa Gladhen</span>
-        </button>
+        {/* ===== TOMBOL TENGEN: Simpen (ijo) & Priksa maneh (abang) ===== */}
         <button type="button" onClick={handleSimpen} disabled={isSaving} title={isSaving ? 'Nyimpen...' : isLocked ? 'Wis dikunci – Klik Edit Jawaban' : 'Simpen'}
-          className="absolute left-[80.0%] top-[79.3%] w-[19.2%] h-[6.5%] rounded-lg bg-transparent hover:bg-emerald-300/20 hover:ring-2 hover:ring-emerald-300 active:scale-[0.98] transition-all cursor-pointer z-30 flex items-center justify-end pr-3 disabled:opacity-70">
+          className="absolute left-[81.0%] top-[72.4%] w-[17.6%] h-[6.8%] rounded-xl bg-transparent hover:bg-emerald-300/20 hover:ring-2 hover:ring-emerald-300 active:scale-[0.98] transition-all cursor-pointer z-30 flex items-center justify-end pr-3 disabled:opacity-70">
           {isSaving && <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />}
           <span className="sr-only">Simpen</span>
         </button>
         <button
           type="button"
-          onClick={() => {
-            if (isLocked) {
-              setToast({
-                type: 'info',
-                text: '🔒 Tulisan wis dikunci. Pencet "✏️ Edit Jawaban" dhisik kanggo ngosongake.',
-              });
-              return;
-            }
-            setModal('ngulang');
-          }}
-          title="Ngulang"
-          className="absolute left-[80.0%] top-[86.8%] w-[19.2%] h-[6.5%] rounded-lg bg-transparent hover:bg-red-300/20 hover:ring-2 hover:ring-red-300 active:scale-[0.98] transition-all cursor-pointer z-30"
+          onClick={() => setModal('priksa')}
+          title="Priksa maneh"
+          className="absolute left-[81.0%] top-[80.6%] w-[17.6%] h-[7.8%] rounded-xl bg-transparent hover:bg-red-300/20 hover:ring-2 hover:ring-yellow-300 active:scale-[0.98] transition-all cursor-pointer z-30"
         >
-          <span className="sr-only">Ngulang</span>
+          <span className="sr-only">Priksa maneh</span>
         </button>
       </div>
 

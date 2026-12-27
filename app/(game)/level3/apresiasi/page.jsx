@@ -5,7 +5,6 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
-import SceneLogo, { UnesaLogo } from '@/components/game/SceneLogo';
 
 const AVATARS = [
   '/assets/level3/avatar-1.png',
@@ -350,8 +349,8 @@ export default function Level3GaleriApresiasiPage() {
 
   return (
     <div className="relative w-screen h-screen bg-[#04100b] text-stone-100 flex items-center justify-center overflow-hidden select-none font-sans">
-      {/* Container 4:3 (1024 x 768) */}
-      <div className="relative w-full h-full max-w-[calc(100vh*4/3)] max-h-[calc(100vw*3/4)] aspect-[4/3] overflow-hidden shadow-2xl">
+      {/* Container 16:9 (1280 x 720) */}
+      <div className="relative w-full h-full max-w-[calc(100vh*16/9)] max-h-[calc(100vw*9/16)] aspect-[16/9] overflow-hidden shadow-2xl">
         <Image
           src="/assets/level3/screen_galeri_apresiasi.jpg"
           alt="Galeri Wangsulan Siswa – Apresiasi Crita Level 3"
@@ -360,33 +359,6 @@ export default function Level3GaleriApresiasiPage() {
           sizes="100vw"
           className="object-contain object-center"
         />
-        <SceneLogo variant="topLeft" />
-        <UnesaLogo variant="belowRightNav" />
-
-        {/* ===== TOP BAR HITBOXES ===== */}
-        {!isStaff && (
-          <Link
-            href="/level3/simpanan"
-            title="Inventori – Simpanan Jawabanmu"
-            className="absolute left-[53.2%] top-[1.0%] w-[9.6%] h-[5.0%] rounded-lg bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30"
-          />
-        )}
-        <Link
-          href={isStaff ? '/guru/rekap-level3' : '/level3'}
-          title={isStaff ? 'Rekap Guru Level 3' : 'Tujuan Misi Level 3'}
-          className="absolute left-[63.8%] top-[1.0%] w-[7.2%] h-[5.0%] rounded-lg bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30"
-        />
-        <Link
-          href={isStaff ? '/guru' : '/peta'}
-          title={isStaff ? 'Dashboard Guru' : 'Peta Petualangan'}
-          className="absolute left-[71.8%] top-[1.0%] w-[7.6%] h-[5.0%] rounded-lg bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30"
-        />
-        <button
-          type="button"
-          onClick={handleClose}
-          title={isStaff ? 'Bali menyang Rekap Level 3' : 'Bali menyang Mode Nulis'}
-          className="absolute left-[80.2%] top-[1.0%] w-[9.2%] h-[5.0%] rounded-lg bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30"
-        />
 
         {/* ===== TOMBOL CLOSE ABANG (✕) ===== */}
         <button
@@ -394,13 +366,13 @@ export default function Level3GaleriApresiasiPage() {
           onClick={handleClose}
           title="Tutup Galeri Apresiasi"
           aria-label="Tutup"
-          className="absolute left-[92.2%] top-[13.2%] w-[4.5%] h-[5.6%] rounded-full bg-transparent hover:bg-white/20 hover:ring-2 hover:ring-yellow-200 active:scale-95 transition-all cursor-pointer z-35"
+          className="absolute left-[88.4%] top-[12.6%] w-[4.2%] h-[6.8%] rounded-full bg-transparent hover:bg-white/20 hover:ring-2 hover:ring-yellow-200 active:scale-95 transition-all cursor-pointer z-35"
         >
           <span className="sr-only">Tutup</span>
         </button>
 
         {/* ===== BARIS FILTER & PENCARIAN MINI ING NDHUWUR KARTU ===== */}
-        <div className="absolute left-[6.8%] top-[23.8%] w-[86.4%] z-30 flex items-center justify-between gap-2">
+        <div className="absolute left-[10.8%] top-[23.6%] w-[78.4%] z-30 flex items-center justify-between gap-2">
           <div className="flex items-center gap-1.5">
             <button
               type="button"
@@ -459,7 +431,7 @@ export default function Level3GaleriApresiasiPage() {
         </div>
 
         {/* ===== GRID 3x2 KARTU GALERI WANGSULAN SISWA ===== */}
-        <div className="absolute left-[6.8%] top-[28.2%] w-[86.4%] h-[50.8%] z-25 grid grid-cols-3 grid-rows-2 gap-x-3 sm:gap-x-4 gap-y-3.5 sm:gap-y-4">
+        <div className="absolute left-[10.8%] top-[27.8%] w-[78.4%] h-[53.5%] z-25 grid grid-cols-3 grid-rows-2 gap-x-3 sm:gap-x-4 gap-y-3.5 sm:gap-y-4">
           {loading ? (
             <div className="col-span-3 row-span-2 flex flex-col items-center justify-center text-amber-200 gap-2.5">
               <div className="w-9 h-9 border-4 border-yellow-400 border-t-transparent rounded-full animate-spin" />
@@ -595,7 +567,7 @@ export default function Level3GaleriApresiasiPage() {
         </div>
 
         {/* ===== PAGINATION TENGAH NGISOR: ❮  1 / N  ❯ ===== */}
-        <div className="absolute left-1/2 top-[81.6%] -translate-x-1/2 z-30 flex items-center gap-3 sm:gap-4">
+        <div className="absolute left-1/2 top-[83.2%] -translate-x-1/2 z-30 flex items-center gap-3 sm:gap-4">
           <button
             type="button"
             onClick={() => setPage((p) => (p > 1 ? p - 1 : totalPages))}
@@ -619,17 +591,14 @@ export default function Level3GaleriApresiasiPage() {
           </button>
         </div>
 
-        {/* ===== TOMBOL LANJUT MENYANG HALAMAN PUNGKASAN LEVEL 3: PIYEULAN ===== */}
-        {!isStaff && (
-          <Link
-            href="/level3/piyeulan"
-            title="Lanjut menyang Evaluasi Piyeulan Level 3"
-            className="absolute right-[6.8%] top-[81.3%] z-35 px-3.5 py-1.5 sm:px-4 sm:py-1.5 rounded-full bg-gradient-to-r from-yellow-400 via-amber-400 to-yellow-500 hover:from-yellow-300 hover:to-amber-400 border-2 border-yellow-100 text-stone-950 font-serif font-black text-[10px] sm:text-xs shadow-[0_0_20px_rgba(250,204,21,0.65)] active:scale-95 transition-all flex items-center gap-1.5 animate-pulse whitespace-nowrap"
-          >
-            <span>📜 Lanjut: Piyeulan</span>
-            <span>➜</span>
-          </Link>
-        )}
+        {/* ===== HITBOX TOMBOL BACUT BAWAAN -> PIYEULAN ===== */}
+        <Link
+          href={isStaff ? '/guru/rekap-level3' : '/level3/piyeulan'}
+          title={isStaff ? 'Bali menyang Rekap Level 3' : 'Bacut menyang Piyeulan Level 3'}
+          className="absolute left-[71.2%] top-[82.6%] w-[14.2%] h-[6.8%] rounded-full bg-transparent hover:bg-emerald-300/20 hover:ring-2 hover:ring-yellow-300 active:scale-95 transition-all z-35"
+        >
+          <span className="sr-only">Bacut</span>
+        </Link>
       </div>
 
       {/* Toast */}

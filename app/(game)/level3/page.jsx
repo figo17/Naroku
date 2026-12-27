@@ -7,7 +7,6 @@ import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { fetchStudentProgress, checkSceneAccess } from '@/lib/studentProgress';
 import LockedSceneAlert from '@/components/game/LockedSceneAlert';
-import SceneLogo from '@/components/game/SceneLogo';
 
 export default function Level3IntroPage() {
   const router = useRouter();
@@ -91,45 +90,19 @@ export default function Level3IntroPage() {
           sizes="100vw"
           className="object-contain object-center"
         />
-        <SceneLogo variant="level3Intro" />
 
-        {/* ========================================================
-            TOP NAVBAR HITBOXES (Menu > Materi > CP/TP > Peta Petualangan)
-           ======================================================== */}
-        {/* Logo Rara Kuning -> Beranda */}
-        <Link
-          href="/beranda"
-          title="Rara Kuning - Bali menyang Beranda"
-          className="absolute left-[1.8%] top-[1.0%] w-[19.5%] h-[7.2%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30"
-        />
-
-        {/* Menu -> Beranda */}
-        <Link
-          href="/beranda"
-          title="Menu Beranda"
-          className="absolute left-[32.2%] top-[1.5%] w-[5.2%] h-[5.5%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30"
-        />
-
-        {/* CP/TP */}
-        <Link
-          href="/cptp"
-          title="Capaian lan Tujuan Pasinaon (CP/TP)"
-          className="absolute left-[47.2%] top-[1.5%] w-[5.5%] h-[5.5%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30"
-        />
-
-        {/* Peta Petualangan */}
-        <Link
-          href="/peta"
-          title="Peta Petualangan"
-          className="absolute left-[54.8%] top-[1.5%] w-[14.2%] h-[5.5%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30"
-        />
-
-        {/* Speaker / Audio Toggle */}
+        {/* Top Navbar Hitboxes (Unified 16:9 Header) */}
+        <Link href="/beranda" title="Rara Kuning - Bali menyang Beranda" className="absolute left-[1.5%] top-[0.5%] w-[28.0%] h-[8.5%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30" />
+        <Link href="/beranda" title="Menu Beranda" className="absolute left-[33.0%] top-[1.5%] w-[6.2%] h-[6.5%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30" />
+        <Link href="/cptp" title="Capaian lan Tujuan Pasinaon (CP/TP)" className="absolute left-[42.8%] top-[1.5%] w-[7.0%] h-[6.5%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30" />
+        <Link href="/profile" title="Profil Murid" className="absolute left-[53.2%] top-[1.5%] w-[11.2%] h-[6.5%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30" />
+        <Link href="/pengembang" title="Profil Pengembang" className="absolute left-[67.8%] top-[1.5%] w-[16.8%] h-[6.5%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30" />
+        <Link href="/peta" title="Peta Petualangan" className="absolute left-[89.2%] top-[9.8%] w-[9.6%] h-[5.6%] rounded-full bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30" />
         <button
           type="button"
           onClick={() => setAudioPlaying((p) => !p)}
           title={audioPlaying ? 'Pateni Swara' : 'Uripake Swara'}
-          className="absolute left-[93.2%] top-[1.2%] w-[4.8%] h-[6.8%] rounded-full bg-transparent hover:bg-yellow-400/20 cursor-pointer z-30 flex items-center justify-center"
+          className="absolute left-[93.4%] top-[0.8%] w-[4.4%] h-[7.6%] rounded-full bg-transparent hover:bg-yellow-400/20 cursor-pointer z-30 flex items-center justify-center"
         >
           {audioPlaying && (
             <span className="w-2.5 h-2.5 rounded-full bg-yellow-400 animate-ping opacity-80" />
@@ -137,10 +110,7 @@ export default function Level3IntroPage() {
           <span className="sr-only">Audio</span>
         </button>
 
-        {/* ========================================================
-            TOMBOL TRANSPARAN PRESISI: ✏️ MIWITI NULIS >>
-            (x: 383..717, y: 441..487 pada 1024x576)
-           ======================================================== */}
+        {/* Tombol Transparan: ✏️ Miwiti Nulis >> */}
         <button
           type="button"
           onClick={handleMiwitiNulis}
@@ -148,7 +118,7 @@ export default function Level3IntroPage() {
           onMouseLeave={() => setHoveredStart(false)}
           title="Miwiti Nulis Narasi Crita Lengkap"
           aria-label="Miwiti Nulis"
-          className="absolute left-[36.6%] top-[75.2%] w-[34.2%] h-[10.6%] rounded-full bg-transparent hover:bg-yellow-400/15 hover:ring-2 hover:ring-yellow-300 hover:shadow-[0_0_30px_rgba(250,204,21,0.7)] active:scale-[0.98] transition-all duration-200 cursor-pointer z-35 flex items-center justify-center"
+          className="absolute left-[35.4%] top-[76.2%] w-[35.2%] h-[10.8%] rounded-full bg-transparent hover:bg-yellow-400/15 hover:ring-2 hover:ring-yellow-300 hover:shadow-[0_0_30px_rgba(250,204,21,0.7)] active:scale-[0.98] transition-all duration-200 cursor-pointer z-35 flex items-center justify-center"
         >
           <span className="sr-only">Miwiti Nulis</span>
           {hoveredStart && (

@@ -7,7 +7,6 @@ import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { fetchStudentProgress, checkSceneAccess } from '@/lib/studentProgress';
 import LockedSceneAlert from '@/components/game/LockedSceneAlert';
-import SceneLogo, { UnesaLogo } from '@/components/game/SceneLogo';
 
 const PIWULANG_LIST = [
   {
@@ -16,7 +15,7 @@ const PIWULANG_LIST = [
     title: 'Sabar lan ikhlas nampa pacoban.',
     meaning:
       'Sanadyan nandhang lelara abot, Putri Rara Kuning lan Rara Runting tetep sabar, narima ing pandum, lan ora nyalahake kahanan.',
-    top: '30.8%',
+    top: '29.8%',
   },
   {
     id: 2,
@@ -24,7 +23,7 @@ const PIWULANG_LIST = [
     title: 'Ora gampang nglokro.',
     meaning:
       'Para putri ora putus asa nalika nempuh dalan rumpil ing alas Gunung Wilis nganti tekan Padhepokan Resi Darmo.',
-    top: '41.2%',
+    top: '40.5%',
   },
   {
     id: 3,
@@ -32,7 +31,7 @@ const PIWULANG_LIST = [
     title: 'Ngurmati alam.',
     meaning:
       'Tetuwuhan alas lan banyu grojogan dijaga kanthi becik amarga alam maringi usada lan panguripan kanggo manungsa.',
-    top: '51.8%',
+    top: '51.2%',
   },
   {
     id: 4,
@@ -40,7 +39,7 @@ const PIWULANG_LIST = [
     title: 'Tekad sing kuwat.',
     meaning:
       'Kanthi tekad lan ikhtiar sing mantep, saben rintangan — kali, jurang, guwa peteng, nganti labirin — kasil diliwati.',
-    top: '62.6%',
+    top: '61.9%',
   },
   {
     id: 5,
@@ -48,7 +47,7 @@ const PIWULANG_LIST = [
     title: 'Ngurmati tradhisi leluhur.',
     meaning:
       'Ngajeni pitutur wong tuwa, tata krama marang Resi Darmo, sarta nglestarekake kawruh jamu tradhisional Jawa.',
-    top: '73.2%',
+    top: '72.6%',
   },
 ];
 
@@ -180,18 +179,8 @@ export default function Level3PiwulangPage() {
 
   return (
     <div className="relative w-screen h-screen bg-[#04140d] text-stone-100 flex items-center justify-center overflow-hidden select-none font-sans">
-      {/* Ambient Full-Screen Backdrop supaya layar widescreen katon kebak lan resik */}
-      <Image
-        src="/assets/level3/screen_piwulang.jpg"
-        alt=""
-        fill
-        priority
-        sizes="100vw"
-        className="object-cover object-center blur-xl scale-110 opacity-65 pointer-events-none"
-      />
-
-      {/* Container Presisi 1024 x 770 */}
-      <div className="relative w-full h-full max-w-[calc(100vh*1024/770)] max-h-[calc(100vw*770/1024)] aspect-[1024/770] overflow-hidden shadow-2xl">
+      {/* Container Presisi 16:9 (1280 x 720) */}
+      <div className="relative w-full h-full max-w-[calc(100vh*16/9)] max-h-[calc(100vw*9/16)] aspect-[16/9] overflow-hidden shadow-2xl">
         <Image
           src="/assets/level3/screen_piwulang.jpg"
           alt="Piwulang saka Crita Legenda Rara Kuning"
@@ -201,42 +190,12 @@ export default function Level3PiwulangPage() {
           className="object-contain object-center"
         />
 
-        {/* Tombol Bali menyang Piyeulan ing Pojok Kiwa Ndhuwur */}
-        <div className="absolute left-3 top-2 z-35 flex items-center gap-2">
-          <SceneLogo variant="inline" />
-          <Link
-            href="/level3/piyeulan"
-            className="px-3 py-1 rounded-full bg-stone-950/85 hover:bg-stone-900 border border-yellow-500/55 text-yellow-300 text-[10px] sm:text-xs font-bold shadow-md"
-          >
-            ⬅ Bali menyang Piyeulan
-          </Link>
-        </div>
-        <UnesaLogo variant="belowRightNav" />
-
-        {/* ===== TOP BAR HITBOXES: Inventori, Misi, Peta, Jurnal, Swara, Setelan ===== */}
-        <Link
-          href="/level3/simpanan"
-          title="Inventori – Simpanan Jawabanmu"
-          className="absolute left-[53.5%] top-[0.9%] w-[10.0%] h-[5.0%] rounded-lg bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30"
-        />
-        <button
-          type="button"
-          onClick={() => setShowMisiModal(true)}
-          title="Misi & Ringkesan Pasinaon"
-          className="absolute left-[64.5%] top-[0.9%] w-[7.4%] h-[5.0%] rounded-lg bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30"
-        >
-          <span className="sr-only">Misi</span>
-        </button>
-        <Link
-          href="/peta"
-          title="Peta Petualangan"
-          className="absolute left-[72.7%] top-[0.9%] w-[7.5%] h-[5.0%] rounded-lg bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30"
-        />
-        <Link
-          href="/level3/apresiasi"
-          title="Jurnal – Galeri Apresiasi Siswa"
-          className="absolute left-[80.8%] top-[0.9%] w-[8.6%] h-[5.0%] rounded-lg bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30"
-        />
+        {/* Top Navbar Hitboxes (Unified 16:9 Header) */}
+        <Link href="/beranda" title="Rara Kuning - Beranda" className="absolute left-[1.5%] top-[0.5%] w-[28.0%] h-[8.5%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30" />
+        <Link href="/beranda" title="Menu" className="absolute left-[33.0%] top-[1.5%] w-[6.2%] h-[6.5%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30" />
+        <Link href="/cptp" title="CP/TP" className="absolute left-[42.8%] top-[1.5%] w-[7.0%] h-[6.5%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30" />
+        <Link href="/profile" title="Profil Murid" className="absolute left-[53.2%] top-[1.5%] w-[11.2%] h-[6.5%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30" />
+        <Link href="/pengembang" title="Profil Pengembang" className="absolute left-[67.8%] top-[1.5%] w-[16.8%] h-[6.5%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30" />
         <button
           type="button"
           onClick={() => {
@@ -244,20 +203,25 @@ export default function Level3PiwulangPage() {
             playChime(false);
           }}
           title={audioPlaying ? 'Pateni Swara' : 'Uripake Swara'}
-          className="absolute left-[90.2%] top-[0.9%] w-[4.1%] h-[5.0%] rounded-lg bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30 flex items-center justify-center"
+          className="absolute left-[93.4%] top-[0.8%] w-[4.4%] h-[7.6%] rounded-full bg-transparent hover:bg-yellow-400/20 cursor-pointer z-30 flex items-center justify-center"
         >
           {audioPlaying && (
-            <span className="w-2 h-2 rounded-full bg-yellow-400 animate-ping" />
+            <span className="w-2.5 h-2.5 rounded-full bg-yellow-400 animate-ping" />
           )}
           <span className="sr-only">Swara</span>
         </button>
-        <Link
-          href="/level3/piyeulan"
-          title="Bali menyang Piyeulan"
-          className="absolute left-[95.0%] top-[0.9%] w-[3.9%] h-[5.0%] rounded-lg bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30"
-        />
 
-        {/* ===== 5 BARIS PIWULANG INTERAKTIF (KLIK KANGGO TEGESE LUWIH JERO) ===== */}
+        {/* Tombol Bali Cilik */}
+        <div className="absolute left-3 top-[11.0%] z-35">
+          <Link
+            href="/level3/piyeulan"
+            className="px-3 py-1 rounded-full bg-stone-950/85 hover:bg-stone-900 border border-yellow-500/55 text-yellow-300 text-[10px] sm:text-xs font-bold shadow-md"
+          >
+            ⬅ Bali menyang Piyeulan
+          </Link>
+        </div>
+
+        {/* 5 Baris Piwulang Interaktif */}
         {PIWULANG_LIST.map((item) => (
           <button
             key={item.id}
@@ -268,22 +232,19 @@ export default function Level3PiwulangPage() {
             }}
             style={{ top: item.top }}
             title={`Klik kanggo maca tegese: ${item.title}`}
-            className="absolute left-[24.5%] w-[51.5%] h-[9.2%] rounded-full bg-transparent hover:bg-yellow-300/15 hover:ring-2 hover:ring-yellow-400/70 active:scale-[0.99] transition-all cursor-pointer z-25"
+            className="absolute left-[26.8%] w-[46.8%] h-[9.4%] rounded-full bg-transparent hover:bg-yellow-300/15 hover:ring-2 hover:ring-yellow-400/70 active:scale-[0.99] transition-all cursor-pointer z-25"
           >
             <span className="sr-only">{item.title}</span>
           </button>
         ))}
 
-        {/* ========================================================
-            TOMBOL TRANSPARAN PRESISI: ✔ RAMPUNG
-            (left: 38.2%, top: 88.0%, width: 23.6%, height: 8.0%)
-           ======================================================== */}
+        {/* Tombol Transparan: ✔ Rampung */}
         <button
           type="button"
           onClick={handleRampung}
           title="Rampungake Pasinaon Legenda Rara Kuning"
           aria-label="Rampung"
-          className="absolute left-[38.2%] top-[88.0%] w-[23.6%] h-[8.0%] rounded-full bg-transparent hover:bg-yellow-300/25 hover:ring-2 hover:ring-yellow-200 hover:shadow-[0_0_28px_rgba(250,204,21,0.8)] active:scale-[0.97] transition-all cursor-pointer z-35"
+          className="absolute left-[39.2%] top-[86.2%] w-[21.6%] h-[8.6%] rounded-full bg-transparent hover:bg-yellow-300/25 hover:ring-2 hover:ring-yellow-200 hover:shadow-[0_0_28px_rgba(250,204,21,0.8)] active:scale-[0.97] transition-all cursor-pointer z-35"
         >
           <span className="sr-only">Rampung</span>
         </button>

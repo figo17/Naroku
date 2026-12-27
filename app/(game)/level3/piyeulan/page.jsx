@@ -12,7 +12,6 @@ import {
 } from '@/data/piyeulanLevel3';
 import { fetchStudentProgress, checkSceneAccess } from '@/lib/studentProgress';
 import LockedSceneAlert from '@/components/game/LockedSceneAlert';
-import SceneLogo, { UnesaLogo } from '@/components/game/SceneLogo';
 
 export default function Level3PiyeulanPage() {
   const router = useRouter();
@@ -223,19 +222,9 @@ export default function Level3PiyeulanPage() {
 
   return (
     <div className="relative w-screen h-screen bg-[#04140d] text-stone-100 flex items-center justify-center overflow-hidden select-none font-sans">
-      {/* Ambient Full-Screen Backdrop supaya layar widescreen ora ana ruang kosong/putih */}
-      <Image
-        src="/assets/level3/screen_piyeulan.jpg"
-        alt=""
-        fill
-        priority
-        sizes="100vw"
-        className="object-cover object-center blur-xl scale-110 opacity-65 pointer-events-none"
-      />
-
-      {/* Container Presisi 766 x 576 (4:3) */}
+      {/* Container Presisi 16:9 (1280 x 720) */}
       <div
-        className="relative w-full h-full max-w-[calc(100vh*766/576)] max-h-[calc(100vw*576/766)] aspect-[766/576] overflow-hidden shadow-2xl"
+        className="relative w-full h-full max-w-[calc(100vh*16/9)] max-h-[calc(100vw*9/16)] aspect-[16/9] overflow-hidden shadow-2xl"
         style={{ containerType: 'size' }}
       >
         <Image
@@ -247,24 +236,24 @@ export default function Level3PiyeulanPage() {
           className="object-contain object-center"
         />
 
-        {/* Navigasi Pojok Kiwa & Tengen Ndhuwur */}
-        <div className="absolute top-2 left-3 z-40 flex items-center gap-2">
-          <SceneLogo variant="inline" />
+        {/* Top Navbar Hitboxes (Unified 16:9 Header) */}
+        <Link href="/beranda" title="Rara Kuning - Beranda" className="absolute left-[1.5%] top-[0.5%] w-[28.0%] h-[8.5%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30" />
+        <Link href="/beranda" title="Menu" className="absolute left-[33.0%] top-[1.5%] w-[6.2%] h-[6.5%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30" />
+        <Link href="/cptp" title="CP/TP" className="absolute left-[42.8%] top-[1.5%] w-[7.0%] h-[6.5%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30" />
+        <Link href="/profile" title="Profil Murid" className="absolute left-[53.2%] top-[1.5%] w-[11.2%] h-[6.5%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30" />
+        <Link href="/pengembang" title="Profil Pengembang" className="absolute left-[67.8%] top-[1.5%] w-[16.8%] h-[6.5%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30" />
+
+        {/* Status Cilik Dicenthang & Edit */}
+        <div className="absolute top-[11.0%] left-3 z-40 flex items-center gap-1.5">
           <Link
             href="/level3/apresiasi"
             className="px-2.5 py-1 rounded-full bg-stone-950/85 hover:bg-stone-900 border border-yellow-500/55 text-yellow-300 text-[10px] sm:text-xs font-bold shadow-md"
           >
             ⬅ Galeri Apresiasi
           </Link>
-          <Link
-            href="/peta"
-            className="px-2.5 py-1 rounded-full bg-stone-950/85 hover:bg-stone-900 border border-yellow-500/55 text-yellow-300 text-[10px] sm:text-xs font-bold shadow-md"
-          >
-            🗺️ Peta
-          </Link>
         </div>
 
-        <div className="absolute top-2.5 right-3 z-40 flex items-center gap-1.5">
+        <div className="absolute top-[11.0%] right-3 z-40 flex items-center gap-1.5">
           <div className="px-3 py-1 rounded-full bg-stone-950/90 border border-amber-400/75 text-amber-200 text-[10px] sm:text-xs font-extrabold shadow-md">
             ✓ Dicenthang: <span className="text-yellow-300">{answeredCount}/10</span>
           </div>
@@ -301,7 +290,6 @@ export default function Level3PiyeulanPage() {
               </Link>
             </>
           )}
-          <UnesaLogo variant="inline" />
         </div>
 
         {/* ========================================================
@@ -398,17 +386,14 @@ export default function Level3PiyeulanPage() {
           );
         })}
 
-        {/* ========================================================
-            TOMBOL TRANSPARAN PRESISI: ✔ PRIKSA JAWABAN
-            (left: 36.81%, top: 86.81%, width: 30.94%, height: 8.16%)
-           ======================================================== */}
+        {/* Tombol Transparan: ✔ Priksa Jawaban */}
         <button
           type="button"
           onClick={handlePriksaJawaban}
           disabled={isSaving}
           title={isSaving ? 'Nyimpen & Mriksa...' : 'Priksa lan Simpen Jawaban Piyeulan'}
           aria-label="Priksa Jawaban"
-          className="absolute left-[36.81%] top-[86.81%] w-[30.94%] h-[8.16%] rounded-full bg-transparent hover:bg-yellow-300/20 hover:ring-2 hover:ring-yellow-200 hover:shadow-[0_0_28px_rgba(250,204,21,0.75)] active:scale-[0.98] transition-all cursor-pointer z-35 flex items-center justify-end pr-4 disabled:opacity-60"
+          className="absolute left-[39.0%] top-[85.8%] w-[22.2%] h-[8.4%] rounded-full bg-transparent hover:bg-yellow-300/20 hover:ring-2 hover:ring-yellow-200 hover:shadow-[0_0_28px_rgba(250,204,21,0.75)] active:scale-[0.98] transition-all cursor-pointer z-35 flex items-center justify-end pr-4 disabled:opacity-60"
         >
           {isSaving && (
             <span className="w-4 h-4 border-2 border-amber-950 border-t-transparent rounded-full animate-spin" />
