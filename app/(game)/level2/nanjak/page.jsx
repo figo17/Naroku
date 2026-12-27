@@ -5,7 +5,6 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
-import SceneLogo from '@/components/game/SceneLogo';
 
 export default function Level2NanjakPage() {
   const router = useRouter();
@@ -148,7 +147,7 @@ export default function Level2NanjakPage() {
         Menjamin koordinat textbox transparan & tombol presisi 100% di semua layar
       */}
       <div className="relative w-full h-full max-w-[calc(100vh*16/9)] max-h-[calc(100vw*9/16)] aspect-[16/9] overflow-hidden shadow-2xl select-none">
-        {/* Artwork Utama Lv 2 Nanjak */}
+        {/* Artwork Utama Lv 2 Nanjak (logo sudah menyatu di artwork) */}
         <Image
           src="/assets/level2/screen_nanjak_tugas_nulis.jpg"
           alt="Lv 2 - Nanjak: Tugas Nulis Rara Kuning lan Rara Runting"
@@ -157,42 +156,40 @@ export default function Level2NanjakPage() {
           sizes="100vw"
           className="object-contain object-center"
         />
-        <SceneLogo variant="nanjak" />
 
         {/* ========================================================
-            TOP NAVBAR HITBOXES
+            TOP NAVBAR HITBOXES (Exact 16:9 Unified Coordinates)
            ======================================================== */}
-        {/* Logo / Judul Kiri Atas -> Beranda */}
         <Link
           href="/beranda"
           title="Legenda Rara Kuning - Bali menyang Beranda"
-          className="absolute left-[2.5%] top-[1.5%] w-[18%] h-[8%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30"
+          className="absolute left-[1.5%] top-[0.5%] w-[28.0%] h-[8.5%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30"
         />
-
-        {/* Top Right Icons: Buku (Cerita), Bantuan (?), Audio */}
-        <button
-          type="button"
-          onClick={() => setShowStoryModal(true)}
-          title="Waca Cengkorongan Cerita"
-          className="absolute left-[83.8%] top-[2.0%] w-[4.0%] h-[7.0%] rounded-full bg-transparent hover:bg-yellow-400/20 cursor-pointer z-30 flex items-center justify-center"
-        >
-          <span className="sr-only">Buku Cerita</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setShowHelpModal(true)}
-          title="Petunjuk Tugas Nulis"
-          className="absolute left-[89.2%] top-[2.0%] w-[4.0%] h-[7.0%] rounded-full bg-transparent hover:bg-yellow-400/20 cursor-pointer z-30 flex items-center justify-center"
-        >
-          <span className="sr-only">Bantuan</span>
-        </button>
-
+        <Link
+          href="/beranda"
+          title="Menu Beranda"
+          className="absolute left-[33.0%] top-[1.5%] w-[6.2%] h-[6.5%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30"
+        />
+        <Link
+          href="/cptp"
+          title="Capaian lan Tujuan Pasinaon (CP/TP)"
+          className="absolute left-[42.8%] top-[1.5%] w-[7.0%] h-[6.5%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30"
+        />
+        <Link
+          href="/profile"
+          title="Profil Murid"
+          className="absolute left-[53.2%] top-[1.5%] w-[11.2%] h-[6.5%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30"
+        />
+        <Link
+          href="/pengembang"
+          title="Profil Pengembang"
+          className="absolute left-[67.8%] top-[1.5%] w-[16.8%] h-[6.5%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30"
+        />
         <button
           type="button"
           onClick={() => setAudioPlaying((p) => !p)}
           title={audioPlaying ? 'Pateni Swara' : 'Uripake Swara'}
-          className="absolute left-[94.5%] top-[2.0%] w-[4.0%] h-[7.0%] rounded-full bg-transparent hover:bg-yellow-400/20 cursor-pointer z-30 flex items-center justify-center"
+          className="absolute left-[93.4%] top-[0.8%] w-[4.4%] h-[7.6%] rounded-full bg-transparent hover:bg-yellow-400/20 cursor-pointer z-30 flex items-center justify-center"
         >
           {audioPlaying && (
             <span className="w-2.5 h-2.5 rounded-full bg-yellow-400 animate-ping opacity-80" />
@@ -204,13 +201,13 @@ export default function Level2NanjakPage() {
             TEXTBOX TRANSPARAN (TUGAS NULIS)
             Ditempatkan persis di atas garis-garis kartu kertas pada gambar
            ======================================================== */}
-        <div className="absolute left-[45.2%] top-[46.0%] w-[51.0%] h-[32.5%] z-20">
+        <div className="absolute left-[43.8%] top-[54.0%] w-[51.2%] h-[28.0%] z-20">
           <textarea
             value={answer}
             readOnly={isLocked}
             onChange={(e) => setAnswer(e.target.value)}
             placeholder="Tulis wangsulanmu ing kéné ..."
-            className={`w-full h-full bg-transparent text-amber-950 font-serif text-xs sm:text-sm md:text-base leading-relaxed sm:leading-[2.6rem] md:leading-[3.0rem] tracking-wide px-3 py-1.5 border-none outline-none focus:outline-none focus:ring-0 resize-none overflow-y-auto placeholder:text-stone-400/70 selection:bg-amber-300/40 ${
+            className={`w-full h-full bg-transparent text-amber-950 font-serif text-xs sm:text-sm md:text-base leading-relaxed sm:leading-[2.3rem] md:leading-[2.6rem] tracking-wide px-3 py-1.5 border-none outline-none focus:outline-none focus:ring-0 resize-none overflow-y-auto placeholder:text-stone-400/70 selection:bg-amber-300/40 ${
               isLocked ? 'cursor-not-allowed opacity-90' : ''
             }`}
             style={{
@@ -227,7 +224,7 @@ export default function Level2NanjakPage() {
           onClick={handleSave}
           disabled={isSaving}
           title={isSaving ? 'Nyimpen...' : 'Simpan Wangsulan Tugas Nulis'}
-          className="absolute left-[60.5%] top-[83.3%] w-[25.4%] h-[10.4%] rounded-full bg-transparent hover:bg-yellow-400/25 hover:ring-2 hover:ring-yellow-300 hover:shadow-[0_0_25px_rgba(250,204,21,0.6)] active:scale-[0.98] transition-all duration-200 cursor-pointer z-30 flex items-center justify-center disabled:opacity-60"
+          className="absolute left-[57.4%] top-[87.0%] w-[24.2%] h-[10.0%] rounded-full bg-transparent hover:bg-yellow-400/25 hover:ring-2 hover:ring-yellow-300 hover:shadow-[0_0_25px_rgba(250,204,21,0.6)] active:scale-[0.98] transition-all duration-200 cursor-pointer z-30 flex items-center justify-center disabled:opacity-60"
         >
           {isSaving && (
             <span className="w-5 h-5 border-2 border-yellow-400 border-t-transparent rounded-full animate-spin" />

@@ -6,7 +6,6 @@ import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { fetchStudentProgress } from '@/lib/studentProgress';
-import SceneLogo, { UnesaLogo } from '@/components/game/SceneLogo';
 
 export default function Level2Adegan2Page() {
   const router = useRouter();
@@ -94,7 +93,7 @@ export default function Level2Adegan2Page() {
         Menjamin 100% akurasi tombol transparan pada layar HP, tablet, maupun PC
       */}
       <div className="relative w-full h-full max-w-[calc(100vh*16/9)] max-h-[calc(100vw*9/16)] aspect-[16/9] overflow-hidden shadow-2xl">
-        {/* Background Artwork Adegan 2 */}
+        {/* Background Artwork Adegan 2 (logo Rara Kuning & UNESA sudah menyatu di artwork) */}
         <Image
           src="/assets/level2/screen_adegan2_intro.jpg"
           alt="Adegan 2: Cengkorongan Crita - Rara Kuning"
@@ -103,8 +102,53 @@ export default function Level2Adegan2Page() {
           sizes="100vw"
           className="object-contain object-center"
         />
-        <SceneLogo variant="topLeft" />
-        <UnesaLogo variant="topRight" />
+
+        {/* Top Navbar Hitboxes (Exact 16:9 Unified Coordinates) */}
+        <Link
+          href="/beranda"
+          title="Rara Kuning – Bali menyang Beranda"
+          className="absolute left-[1.5%] top-[0.5%] w-[28.0%] h-[8.5%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30"
+        />
+        <Link
+          href="/beranda"
+          title="Menu Beranda"
+          className="absolute left-[33.0%] top-[1.5%] w-[6.2%] h-[6.5%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30"
+        />
+        <Link
+          href="/cptp"
+          title="Capaian lan Tujuan Pasinaon (CP/TP)"
+          className="absolute left-[42.8%] top-[1.5%] w-[7.0%] h-[6.5%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30"
+        />
+        <Link
+          href="/profile"
+          title="Profil Murid"
+          className="absolute left-[53.2%] top-[1.5%] w-[11.2%] h-[6.5%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30"
+        />
+        <Link
+          href="/pengembang"
+          title="Profil Pengembang"
+          className="absolute left-[67.8%] top-[1.5%] w-[16.8%] h-[6.5%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30"
+        />
+        <button
+          type="button"
+          onClick={() => setAudioPlaying((p) => !p)}
+          title={audioPlaying ? 'Pateni Swara' : 'Uripake Swara'}
+          className="absolute left-[93.4%] top-[0.8%] w-[4.4%] h-[7.6%] rounded-full bg-transparent hover:bg-yellow-400/20 cursor-pointer z-30 flex items-center justify-center"
+        >
+          {audioPlaying && (
+            <span className="w-2.5 h-2.5 rounded-full bg-yellow-400 animate-ping opacity-75" />
+          )}
+        </button>
+
+        {/* Tombol Peta (Kanan Atas di Artwork) */}
+        <Link
+          href="/peta"
+          title="Bali menyang Peta"
+          aria-label="Peta"
+          className="absolute left-[84.6%] top-[16.8%] w-[11.2%] h-[8.4%] rounded-full bg-transparent hover:bg-yellow-400/20 hover:ring-2 hover:ring-yellow-300/75 active:scale-95 transition-all cursor-pointer z-30"
+        >
+          <span className="sr-only">Peta</span>
+        </Link>
 
         {/* ========================================================
             TOMBOL TRANSPARAN: LAJENGAKE >> (NEXT LEVEL 2)
@@ -116,7 +160,7 @@ export default function Level2Adegan2Page() {
           onMouseLeave={() => setHoveredButton(false)}
           title="Lajengake menyang Adegan 2"
           aria-label="Lajengake"
-          className="absolute left-[35.9%] top-[74.5%] w-[28.2%] h-[13.0%] rounded-full bg-transparent hover:bg-yellow-400/20 hover:ring-2 hover:ring-yellow-300/80 hover:shadow-[0_0_30px_rgba(250,204,21,0.65)] active:scale-95 transition-all duration-200 cursor-pointer z-30 flex items-center justify-center group"
+          className="absolute left-[35.5%] top-[80.0%] w-[28.8%] h-[11.5%] rounded-full bg-transparent hover:bg-yellow-400/20 hover:ring-2 hover:ring-yellow-300/80 hover:shadow-[0_0_30px_rgba(250,204,21,0.65)] active:scale-95 transition-all duration-200 cursor-pointer z-30 flex items-center justify-center group"
         >
           <span className="sr-only">Lajengake</span>
           {hoveredButton && (

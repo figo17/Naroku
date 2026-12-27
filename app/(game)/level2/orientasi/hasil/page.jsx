@@ -5,7 +5,6 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
-import SceneLogo from '@/components/game/SceneLogo';
 
 export default function Level2OrientasiHasilPage() {
   const router = useRouter();
@@ -68,7 +67,7 @@ export default function Level2OrientasiHasilPage() {
         Menjamin koordinat hitbox dan visual 100% presisi di layar mana pun
       */}
       <div className="relative w-full h-full max-w-[calc(100vh*16/9)] max-h-[calc(100vw*9/16)] aspect-[16/9] overflow-hidden shadow-2xl select-none">
-        {/* Background Artwork Asil Perawatan */}
+        {/* Background Artwork Asil Perawatan (logo sudah menyatu di artwork) */}
         <Image
           src="/assets/level2/screen_orientasi_hasil.jpg"
           alt="Level 2: Orientasi - Asil Perawatan Rara Kuning lan Rara Runting"
@@ -77,42 +76,40 @@ export default function Level2OrientasiHasilPage() {
           sizes="100vw"
           className="object-contain object-center"
         />
-        <SceneLogo variant="orientasiHasil" />
 
         {/* ========================================================
-            TOP NAVBAR HITBOXES
+            TOP NAVBAR HITBOXES (Exact 16:9 Unified Coordinates)
            ======================================================== */}
-        {/* Logo / Judul Kiri Atas -> Beranda */}
         <Link
           href="/beranda"
           title="Legenda Rara Kuning - Bali menyang Beranda"
-          className="absolute left-[2.5%] top-[1.5%] w-[18%] h-[8%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30"
+          className="absolute left-[1.5%] top-[0.5%] w-[28.0%] h-[8.5%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30"
         />
-
-        {/* Top Right Icons: Buku (Cerita), Bantuan (?), Audio */}
-        <button
-          type="button"
-          onClick={() => setShowStoryModal(true)}
-          title="Waca Cengkorongan Asil Perawatan"
-          className="absolute left-[83.8%] top-[2.0%] w-[4.0%] h-[7.0%] rounded-full bg-transparent hover:bg-yellow-400/20 cursor-pointer z-30 flex items-center justify-center"
-        >
-          <span className="sr-only">Buku Cerita</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setShowHelpModal(true)}
-          title="Petunjuk Katrangan"
-          className="absolute left-[89.2%] top-[2.0%] w-[4.0%] h-[7.0%] rounded-full bg-transparent hover:bg-yellow-400/20 cursor-pointer z-30 flex items-center justify-center"
-        >
-          <span className="sr-only">Bantuan</span>
-        </button>
-
+        <Link
+          href="/beranda"
+          title="Menu Beranda"
+          className="absolute left-[33.0%] top-[1.5%] w-[6.2%] h-[6.5%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30"
+        />
+        <Link
+          href="/cptp"
+          title="Capaian lan Tujuan Pasinaon (CP/TP)"
+          className="absolute left-[42.8%] top-[1.5%] w-[7.0%] h-[6.5%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30"
+        />
+        <Link
+          href="/profile"
+          title="Profil Murid"
+          className="absolute left-[53.2%] top-[1.5%] w-[11.2%] h-[6.5%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30"
+        />
+        <Link
+          href="/pengembang"
+          title="Profil Pengembang"
+          className="absolute left-[67.8%] top-[1.5%] w-[16.8%] h-[6.5%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30"
+        />
         <button
           type="button"
           onClick={() => setAudioPlaying((p) => !p)}
           title={audioPlaying ? 'Pateni Swara' : 'Uripake Swara'}
-          className="absolute left-[94.5%] top-[2.0%] w-[4.0%] h-[7.0%] rounded-full bg-transparent hover:bg-yellow-400/20 cursor-pointer z-30 flex items-center justify-center"
+          className="absolute left-[93.4%] top-[0.8%] w-[4.4%] h-[7.6%] rounded-full bg-transparent hover:bg-yellow-400/20 cursor-pointer z-30 flex items-center justify-center"
         >
           {audioPlaying && (
             <span className="w-2.5 h-2.5 rounded-full bg-yellow-400 animate-ping opacity-80" />
@@ -126,13 +123,13 @@ export default function Level2OrientasiHasilPage() {
         <div
           onClick={() => setShowStoryModal(true)}
           title="Klik kanggo maca katrangan luwih jero"
-          className="absolute left-[1.3%] top-[11.2%] w-[19.8%] h-[30.5%] rounded-2xl bg-transparent hover:bg-yellow-400/10 cursor-pointer z-20 transition-all"
+          className="absolute left-[1.2%] top-[23.0%] w-[20.8%] h-[31.0%] rounded-2xl bg-transparent hover:bg-yellow-400/10 cursor-pointer z-20 transition-all"
         />
 
         <div
           onClick={() => setShowStoryModal(true)}
           title="Klik kanggo maca katrangan luwih jero"
-          className="absolute left-[1.3%] top-[46.2%] w-[19.8%] h-[21.0%] rounded-2xl bg-transparent hover:bg-yellow-400/10 cursor-pointer z-20 transition-all"
+          className="absolute left-[1.2%] top-[56.8%] w-[20.8%] h-[20.8%] rounded-2xl bg-transparent hover:bg-yellow-400/10 cursor-pointer z-20 transition-all"
         />
 
         {/* ========================================================
@@ -142,7 +139,7 @@ export default function Level2OrientasiHasilPage() {
           type="button"
           onClick={() => router.push('/level2/nanjak')}
           title="Banjur menyang Tugas Nulis (Lv 2 - Nanjak)"
-          className="absolute left-[84.5%] top-[88.0%] w-[14.0%] h-[8.8%] rounded-full bg-transparent hover:bg-yellow-400/25 hover:ring-2 hover:ring-yellow-300 hover:shadow-[0_0_25px_rgba(250,204,21,0.6)] active:scale-[0.97] transition-all duration-200 cursor-pointer z-30 flex items-center justify-center"
+          className="absolute left-[85.6%] top-[89.8%] w-[12.8%] h-[8.4%] rounded-full bg-transparent hover:bg-yellow-400/25 hover:ring-2 hover:ring-yellow-300 hover:shadow-[0_0_25px_rgba(250,204,21,0.6)] active:scale-[0.97] transition-all duration-200 cursor-pointer z-30 flex items-center justify-center"
         >
           <span className="sr-only">Banjur</span>
         </button>

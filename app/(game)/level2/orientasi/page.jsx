@@ -5,7 +5,6 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
-import SceneLogo from '@/components/game/SceneLogo';
 
 export const treatmentItems = [
   {
@@ -15,7 +14,7 @@ export const treatmentItems = [
     targetLabel: 'Putri Rara Kuning',
     reason: 'Kanggo nambani lara gondhok ing gulu.',
     image: '/assets/level2/item-kompres-daun.png',
-    cardCoords: { left: '37.3%', top: '62.5%', width: '8.3%', height: '19.1%' },
+    cardCoords: { left: '37.8%', top: '68.6%', width: '8.3%', height: '18.2%' },
   },
   {
     id: 'adus',
@@ -24,7 +23,7 @@ export const treatmentItems = [
     targetLabel: 'Rara Runting (Dewi Kilisuci)',
     reason: 'Kanggo adus ngresiki lara kuning ing awak.',
     image: '/assets/level2/item-adus-ramuan.png',
-    cardCoords: { left: '46.7%', top: '62.5%', width: '8.3%', height: '19.1%' },
+    cardCoords: { left: '46.8%', top: '68.6%', width: '8.3%', height: '18.2%' },
   },
   {
     id: 'lulur',
@@ -33,7 +32,7 @@ export const treatmentItems = [
     targetLabel: 'Putri Rara Kuning',
     reason: 'Kanggo marasake kulit sisik lan gatel ing awak.',
     image: '/assets/level2/item-lulur-rempah.png',
-    cardCoords: { left: '56.0%', top: '62.5%', width: '8.1%', height: '19.1%' },
+    cardCoords: { left: '55.9%', top: '68.6%', width: '8.2%', height: '18.2%' },
   },
   {
     id: 'jamu',
@@ -42,7 +41,7 @@ export const treatmentItems = [
     targetLabel: 'Rara Runting (Dewi Kilisuci)',
     reason: 'Kanggo diombe ngobati lara kuning saka njero awak.',
     image: '/assets/level2/item-ramuan-jamu.png',
-    cardCoords: { left: '64.9%', top: '62.5%', width: '8.3%', height: '19.1%' },
+    cardCoords: { left: '64.7%', top: '68.6%', width: '8.3%', height: '18.2%' },
   },
 ];
 
@@ -342,7 +341,7 @@ export default function Level2OrientasiPerawatanPage() {
         ref={containerRef}
         className="relative w-full h-full max-w-[calc(100vh*16/9)] max-h-[calc(100vw*9/16)] aspect-[16/9] overflow-hidden shadow-2xl select-none"
       >
-        {/* Artwork Utama Level 2 Orientasi Perawatan */}
+        {/* Artwork Utama Level 2 Orientasi Perawatan (logo sudah menyatu di artwork) */}
         <Image
           src="/assets/level2/screen_orientasi_perawatan.jpg"
           alt="Level 2: Orientasi Perawatan Rara Kuning lan Rara Runting"
@@ -351,36 +350,40 @@ export default function Level2OrientasiPerawatanPage() {
           sizes="100vw"
           className="object-contain object-center"
         />
-        <SceneLogo variant="orientasi" />
 
         {/* ========================================================
-            TOP NAVBAR HITBOXES
+            TOP NAVBAR HITBOXES (Exact 16:9 Unified Coordinates)
            ======================================================== */}
-        {/* Logo -> Beranda */}
         <Link
           href="/beranda"
           title="Legenda Rara Kuning"
-          className="absolute left-[2.5%] top-[1.5%] w-[18%] h-[8%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30"
+          className="absolute left-[1.5%] top-[0.5%] w-[28.0%] h-[8.5%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30"
         />
-
-        {/* Top Right Icons: Buku (Cerita), Bantuan (?), Audio */}
-        <button
-          type="button"
-          onClick={() => setShowStoryModal(true)}
-          title="Waca Katrangan Lara & Obat"
-          className="absolute left-[83.8%] top-[2.0%] w-[4.0%] h-[7.0%] rounded-full bg-transparent hover:bg-yellow-400/20 cursor-pointer z-30"
+        <Link
+          href="/beranda"
+          title="Menu Beranda"
+          className="absolute left-[33.0%] top-[1.5%] w-[6.2%] h-[6.5%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30"
         />
-        <button
-          type="button"
-          onClick={() => setShowHelpModal(true)}
-          title="Petunjuk Dolanan"
-          className="absolute left-[89.2%] top-[2.0%] w-[4.0%] h-[7.0%] rounded-full bg-transparent hover:bg-yellow-400/20 cursor-pointer z-30"
+        <Link
+          href="/cptp"
+          title="Capaian lan Tujuan Pasinaon (CP/TP)"
+          className="absolute left-[42.8%] top-[1.5%] w-[7.0%] h-[6.5%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30"
+        />
+        <Link
+          href="/profile"
+          title="Profil Murid"
+          className="absolute left-[53.2%] top-[1.5%] w-[11.2%] h-[6.5%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30"
+        />
+        <Link
+          href="/pengembang"
+          title="Profil Pengembang"
+          className="absolute left-[67.8%] top-[1.5%] w-[16.8%] h-[6.5%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30"
         />
         <button
           type="button"
           onClick={() => setAudioPlaying((p) => !p)}
           title={audioPlaying ? 'Pateni Swara' : 'Uripake Swara'}
-          className="absolute left-[94.5%] top-[2.0%] w-[4.0%] h-[7.0%] rounded-full bg-transparent hover:bg-yellow-400/20 cursor-pointer z-30 flex items-center justify-center"
+          className="absolute left-[93.4%] top-[0.8%] w-[4.4%] h-[7.6%] rounded-full bg-transparent hover:bg-yellow-400/20 cursor-pointer z-30 flex items-center justify-center"
         >
           {audioPlaying && (
             <span className="w-2 h-2 rounded-full bg-yellow-400 animate-ping" />
@@ -553,7 +556,7 @@ export default function Level2OrientasiPerawatanPage() {
           type="button"
           onClick={handleTindakakePerawatan}
           title="Tindakake Perawatan"
-          className="absolute left-[42.1%] top-[88.0%] w-[24.5%] h-[7.6%] rounded-full bg-transparent hover:bg-yellow-400/15 hover:ring-2 hover:ring-yellow-300/80 hover:shadow-[0_0_25px_rgba(250,204,21,0.5)] active:scale-[0.98] transition-all cursor-pointer z-30 flex items-center justify-center"
+          className="absolute left-[40.8%] top-[89.8%] w-[25.3%] h-[8.4%] rounded-full bg-transparent hover:bg-yellow-400/15 hover:ring-2 hover:ring-yellow-300/80 hover:shadow-[0_0_25px_rgba(250,204,21,0.5)] active:scale-[0.98] transition-all cursor-pointer z-30 flex items-center justify-center"
         >
           <span className="sr-only">Tindakake Perawatan</span>
         </button>
@@ -572,7 +575,7 @@ export default function Level2OrientasiPerawatanPage() {
             }
           }}
           title={isAllReady ? 'Nglajengake menyang Asil Perawatan' : 'Rampungake perawatan dhisik'}
-          className={`absolute left-[84.5%] top-[89.4%] w-[11.7%] h-[7.8%] rounded-full bg-transparent transition-all cursor-pointer z-30 flex items-center justify-center ${
+          className={`absolute left-[85.8%] top-[90.0%] w-[12.6%] h-[8.4%] rounded-full bg-transparent transition-all cursor-pointer z-30 flex items-center justify-center ${
             isAllReady
               ? 'hover:bg-yellow-400/20 hover:ring-2 hover:ring-yellow-300 hover:shadow-[0_0_20px_rgba(250,204,21,0.6)] animate-pulse'
               : 'hover:bg-stone-800/20'
