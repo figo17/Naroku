@@ -8,7 +8,6 @@ import { createClient } from '@/lib/supabase/client';
 import AnalogJoystick from '@/components/game/AnalogJoystick';
 import { recordLevel2Mission, hasCompletedLevel2Mission } from '@/lib/level2Progress';
 import MissionCompletedBanner from '@/components/game/MissionCompletedBanner';
-import SceneLogo, { UnesaLogo } from '@/components/game/SceneLogo';
 import IntroSpeechBubbles from '@/components/game/IntroSpeechBubbles';
 
 /*
@@ -293,9 +292,8 @@ export default function Level2LabirinPage() {
           className="object-cover object-center"
         />
 
-        {/* Navigasi Kiri Atas */}
-        <div className="absolute top-2.5 left-4 z-40 flex items-center gap-2">
-          <SceneLogo variant="inline" />
+        {/* Navigasi Kiri (ing ngisor banner emas) */}
+        <div className="absolute top-[20%] left-4 z-40 flex items-center gap-2">
           <Link
             href="/level2/kembang"
             className="px-3 py-1.5 rounded-full bg-stone-950/85 border border-yellow-500/50 text-yellow-300 text-[10px] sm:text-xs font-bold"
@@ -310,12 +308,11 @@ export default function Level2LabirinPage() {
           </Link>
         </div>
 
-        {/* Status Petunjuk Kanan Atas */}
-        <div className="absolute top-2.5 right-4 z-40 flex items-center gap-2">
+        {/* Status Petunjuk Kanan (ing ngisor banner emas) */}
+        <div className="absolute top-[20%] right-4 z-40 flex items-center gap-2">
           <div className="px-3.5 py-1.5 rounded-full bg-stone-950/90 border border-amber-400/80 text-amber-300 font-bold text-[10px] sm:text-xs shadow-lg">
             🚪 Arahake menyang Gerbang Labirin (Tengen)!
           </div>
-          <UnesaLogo variant="inline" />
         </div>
 
         {/* Indikator Tujuan Gerbang Labirin */}

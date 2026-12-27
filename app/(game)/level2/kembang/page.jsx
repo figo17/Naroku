@@ -9,7 +9,6 @@ import AnalogJoystick from '@/components/game/AnalogJoystick';
 import PixelRoroPair from '@/components/game/PixelRoroPair';
 import { recordLevel2Mission, hasCompletedLevel2Mission } from '@/lib/level2Progress';
 import MissionCompletedBanner from '@/components/game/MissionCompletedBanner';
-import SceneLogo, { UnesaLogo } from '@/components/game/SceneLogo';
 import IntroSpeechBubbles from '@/components/game/IntroSpeechBubbles';
 
 const START_POS = { x: 24.5, y: 88.5 };
@@ -206,7 +205,7 @@ export default function Level2KembangPage() {
 
   return (
     <div className="relative w-screen h-screen bg-[#070d0a] text-stone-100 flex items-center justify-center overflow-hidden select-none font-sans">
-      <div className="relative w-full h-full max-w-[calc(100vh*1024/571)] max-h-[calc(100vw*571/1024)] aspect-[1024/571] overflow-hidden shadow-2xl">
+      <div className="relative w-full h-full max-w-[calc(100vh*16/9)] max-h-[calc(100vw*9/16)] aspect-[16/9] overflow-hidden shadow-2xl">
         <Image
           src="/assets/level2/screen_kembang_kabut.jpg"
           alt="Alas Kabut - Maju Menyang Kembang Pusaka"
@@ -228,9 +227,8 @@ export default function Level2KembangPage() {
           }`}
         />
 
-        {/* Navigasi Pojok Kiri Atas */}
-        <div className="absolute top-2.5 left-4 z-40 flex items-center gap-2">
-          <SceneLogo variant="inline" />
+        {/* Navigasi Pojok Kiri (ing ngisor banner emas) */}
+        <div className="absolute top-[20%] left-4 z-40 flex items-center gap-2">
           <Link
             href="/level2/pring"
             className="px-3 py-1.5 rounded-full bg-stone-950/85 border border-yellow-500/50 text-yellow-300 text-[10px] sm:text-xs font-bold"
@@ -245,14 +243,13 @@ export default function Level2KembangPage() {
           </Link>
         </div>
 
-        {/* Status Pojok Kanan Atas */}
-        <div className="absolute top-2.5 right-4 z-40 flex items-center gap-2">
+        {/* Status Pojok Kanan (ing ngisor banner emas) */}
+        <div className="absolute top-[20%] right-4 z-40 flex items-center gap-2">
           <div className="px-3.5 py-1.5 rounded-full bg-stone-950/90 border border-amber-400/80 text-amber-300 font-bold text-[10px] sm:text-xs">
             {stage === 'walk'
               ? '🌸 Maju nyedhaki Kembang Pusaka!'
               : '✨ Kabut Padhang! Mlaku nengen nganti mentok layar!'}
           </div>
-          <UnesaLogo variant="inline" />
         </div>
 
         {stage === 'walk' ? (

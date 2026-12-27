@@ -9,7 +9,6 @@ import AnalogJoystick from '@/components/game/AnalogJoystick';
 import PixelRoroPair from '@/components/game/PixelRoroPair';
 import { recordLevel2Mission, hasCompletedLevel2Mission } from '@/lib/level2Progress';
 import MissionCompletedBanner from '@/components/game/MissionCompletedBanner';
-import SceneLogo, { UnesaLogo } from '@/components/game/SceneLogo';
 import IntroSpeechBubbles from '@/components/game/IntroSpeechBubbles';
 
 const START_POS = { x: 22, y: 88 };
@@ -269,7 +268,7 @@ export default function Level2PringPage() {
 
   return (
     <div className="relative w-screen h-screen bg-[#04120a] text-stone-100 flex items-center justify-center overflow-hidden select-none font-sans">
-      <div className="relative w-full h-full max-w-[calc(100vh*1024/571)] max-h-[calc(100vw*571/1024)] aspect-[1024/571] overflow-hidden shadow-2xl">
+      <div className="relative w-full h-full max-w-[calc(100vh*16/9)] max-h-[calc(100vw*9/16)] aspect-[16/9] overflow-hidden shadow-2xl">
         <Image
           src="/assets/level2/screen_pring_tanpa_cewe.jpg"
           alt="Jurang Gunung Wilis - Pring"
@@ -298,8 +297,7 @@ export default function Level2PringPage() {
         />
 
         {/* Navigasi */}
-        <div className="absolute top-2.5 left-4 z-40 flex items-center gap-2">
-          <SceneLogo variant="inline" />
+        <div className="absolute top-[20%] left-4 z-40 flex items-center gap-2">
           <Link
             href="/level2/macan"
             className="px-3 py-1.5 rounded-full bg-stone-950/85 border border-yellow-500/50 text-yellow-300 text-[10px] sm:text-xs font-bold"
@@ -315,7 +313,7 @@ export default function Level2PringPage() {
         </div>
 
         {/* Petunjuk */}
-        <div className="absolute top-2.5 right-4 z-40 flex items-center gap-2">
+        <div className="absolute top-[20%] right-4 z-40 flex items-center gap-2">
           <div className="px-3.5 py-1.5 rounded-full bg-stone-950/90 border border-amber-400/80 text-amber-300 font-bold text-[10px] sm:text-xs">
             {stage === 'walk' && '🚶 Cedhaki tumpukan pring kanggo njupuk!'}
             {stage === 'carry' &&
@@ -326,7 +324,6 @@ export default function Level2PringPage() {
               `🪵 Gawa pring menyang bibir tebing (${placed.filter(Boolean).length}/3)`}
             {stage === 'bridge' && '🌉 Nyebrang kreteg nganti mentok seberang tengen!'}
           </div>
-          <UnesaLogo variant="inline" />
         </div>
 
         {/* Walk: Hitbox bantuan klik langsung ing tumpukan pring */}
