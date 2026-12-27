@@ -9,7 +9,6 @@ import AnalogJoystick from '@/components/game/AnalogJoystick';
 import PixelRoroPair from '@/components/game/PixelRoroPair';
 import { recordLevel2Mission, hasCompletedLevel2Mission } from '@/lib/level2Progress';
 import MissionCompletedBanner from '@/components/game/MissionCompletedBanner';
-import SceneLogo, { UnesaLogo } from '@/components/game/SceneLogo';
 import IntroSpeechBubbles from '@/components/game/IntroSpeechBubbles';
 
 const START_POS = { x: 24.5, y: 84.0 };
@@ -236,8 +235,7 @@ export default function Level2GuaOborPage() {
           }`}
         />
 
-        <div className="absolute top-2.5 left-4 z-[35] flex items-center gap-2">
-          <SceneLogo variant="inline" />
+        <div className="absolute top-[20%] left-4 z-[35] flex items-center gap-2">
           <Link
             href="/level2/jurang"
             className="px-3 py-1.5 rounded-full bg-stone-950/85 border border-yellow-500/50 text-yellow-300 text-[10px] sm:text-xs font-bold"
@@ -252,7 +250,7 @@ export default function Level2GuaOborPage() {
           </Link>
         </div>
 
-        <div className="absolute top-2.5 right-4 z-[35] flex items-center gap-2">
+        <div className="absolute top-[20%] right-4 z-[35] flex items-center gap-2">
           <div className="px-3.5 py-1.5 rounded-full bg-stone-950/90 border border-amber-400/80 shadow-xl">
             <span className="text-amber-300 font-bold text-[10px] sm:text-xs whitespace-nowrap">
               {!hasTorch
@@ -260,7 +258,6 @@ export default function Level2GuaOborPage() {
                 : '✨ Mlaku nganti mentok pucuk lorong Guwa!'}
             </span>
           </div>
-          <UnesaLogo variant="inline" />
         </div>
 
         {!hasTorch && (

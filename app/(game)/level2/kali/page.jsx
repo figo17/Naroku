@@ -9,7 +9,6 @@ import AnalogJoystick from '@/components/game/AnalogJoystick';
 import PixelRoroPair from '@/components/game/PixelRoroPair';
 import { recordLevel2Mission, hasCompletedLevel2Mission } from '@/lib/level2Progress';
 import MissionCompletedBanner from '@/components/game/MissionCompletedBanner';
-import SceneLogo, { UnesaLogo } from '@/components/game/SceneLogo';
 import IntroSpeechBubbles from '@/components/game/IntroSpeechBubbles';
 
 const CROSS_SPEED = 16.0; // % per detik (alon lan alus nganti mentok tengen layar)
@@ -174,7 +173,7 @@ export default function Level2KaliJembatanPage() {
     >
       <div
         ref={containerRef}
-        className="relative w-full h-full max-w-[calc(100vh*1024/512)] max-h-[calc(100vw*512/1024)] aspect-[1024/512] overflow-hidden shadow-2xl select-none"
+        className="relative w-full h-full max-w-[calc(100vh*16/9)] max-h-[calc(100vw*9/16)] aspect-[16/9] overflow-hidden shadow-2xl select-none"
       >
         <Image
           src="/assets/level2/screen_kali_jembatan_clean.jpg"
@@ -184,10 +183,9 @@ export default function Level2KaliJembatanPage() {
           sizes="100vw"
           className="object-contain object-center"
         />
-        <UnesaLogo variant="topRight" />
 
         {/* Status Badge Susunan Kayu */}
-        <div className="absolute top-3 left-1/2 -translate-x-1/2 z-[35] flex items-center gap-2 px-4 py-1.5 rounded-full bg-stone-950/90 border border-yellow-400/80 shadow-2xl">
+        <div className="absolute top-[20%] right-4 z-[35] flex items-center gap-2 px-4 py-1.5 rounded-full bg-stone-950/90 border border-yellow-400/80 shadow-2xl">
           <span className="text-yellow-400 font-bold text-xs sm:text-sm">🪵 Jembatan Kayu:</span>
           <div className="flex items-center gap-1.5">
             {[1, 2, 3].map((step) => (
@@ -355,8 +353,7 @@ export default function Level2KaliJembatanPage() {
           }}
         />
 
-        <div className="absolute top-2.5 left-4 z-[35] flex items-center gap-2">
-          <SceneLogo variant="inline" />
+        <div className="absolute top-[20%] left-4 z-[35] flex items-center gap-2">
           <Link
             href="/level2/alas"
             className="px-3 py-1.5 rounded-full bg-stone-950/85 border border-yellow-500/50 text-yellow-300 text-[10px] sm:text-xs font-bold"

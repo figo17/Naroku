@@ -9,7 +9,6 @@ import AnalogJoystick from '@/components/game/AnalogJoystick';
 import PixelRoroPair from '@/components/game/PixelRoroPair';
 import { recordLevel2Mission, hasCompletedLevel2Mission } from '@/lib/level2Progress';
 import MissionCompletedBanner from '@/components/game/MissionCompletedBanner';
-import SceneLogo, { UnesaLogo } from '@/components/game/SceneLogo';
 import IntroSpeechBubbles from '@/components/game/IntroSpeechBubbles';
 
 const START_POS = { x: 24, y: 89 };
@@ -260,7 +259,7 @@ export default function Level2MacanPage() {
         <img src="/assets/level2/macan-walk-sheet.png" alt="" />
       </div>
 
-      <div className="relative w-full h-full max-w-[calc(100vh*1024/571)] max-h-[calc(100vw*571/1024)] aspect-[1024/571] overflow-hidden shadow-2xl">
+      <div className="relative w-full h-full max-w-[calc(100vh*16/9)] max-h-[calc(100vw*9/16)] aspect-[16/9] overflow-hidden shadow-2xl">
         {/* Latar Polos Tanpa Karakter Cewek Bawaan */}
         <Image
           src="/assets/level2/screen_macan_polos.jpg"
@@ -271,8 +270,7 @@ export default function Level2MacanPage() {
           className="object-contain object-center"
         />
 
-        <div className="absolute top-2.5 left-4 z-40 flex items-center gap-2">
-          <SceneLogo variant="inline" />
+        <div className="absolute top-[20%] left-4 z-40 flex items-center gap-2">
           <Link
             href="/level2/gua"
             className="px-3 py-1.5 rounded-full bg-stone-950/85 border border-yellow-500/50 text-yellow-300 text-[10px] sm:text-xs font-bold"
@@ -287,7 +285,7 @@ export default function Level2MacanPage() {
           </Link>
         </div>
 
-        <div className="absolute top-2.5 right-4 z-40 flex items-center gap-2">
+        <div className="absolute top-[20%] right-4 z-40 flex items-center gap-2">
           <div className="px-3.5 py-1.5 rounded-full bg-stone-950/90 border border-amber-400/80 shadow-xl flex items-center gap-2 text-[10px] sm:text-xs font-bold">
             {tiger.visible ? (
               <span className="text-red-300">
@@ -299,7 +297,6 @@ export default function Level2MacanPage() {
               </span>
             )}
           </div>
-          <UnesaLogo variant="inline" />
         </div>
 
         <div className="absolute left-[48%] top-[24%] -translate-x-1/2 -translate-y-1/2 z-[15] pointer-events-none flex flex-col items-center gap-1">

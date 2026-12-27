@@ -9,7 +9,6 @@ import AnalogJoystick from '@/components/game/AnalogJoystick';
 import PixelRoroPair from '@/components/game/PixelRoroPair';
 import { recordLevel2Mission, hasCompletedLevel2Mission } from '@/lib/level2Progress';
 import MissionCompletedBanner from '@/components/game/MissionCompletedBanner';
-import SceneLogo, { UnesaLogo } from '@/components/game/SceneLogo';
 import IntroSpeechBubbles from '@/components/game/IntroSpeechBubbles';
 
 const SPEED_X = 16.5;
@@ -375,7 +374,7 @@ export default function Level2AlasKapakPage() {
         .anim-chop { animation: kapakSwing 0.28s ease-in-out; }
       `}</style>
 
-      <div className="relative w-full h-full max-w-[calc(100vh*1024/512)] max-h-[calc(100vw*512/1024)] aspect-[1024/512] overflow-hidden shadow-2xl">
+      <div className="relative w-full h-full max-w-[calc(100vh*16/9)] max-h-[calc(100vw*9/16)] aspect-[16/9] overflow-hidden shadow-2xl">
         <Image
           src={bgSrc}
           alt="Alas Gunung Wilis"
@@ -384,11 +383,9 @@ export default function Level2AlasKapakPage() {
           sizes="100vw"
           className="object-contain object-center"
         />
-        <UnesaLogo variant="topRight" />
 
-        {/* Navigasi Pojok Kiri Atas */}
-        <div className="absolute top-2.5 left-4 z-[35] flex items-center gap-2">
-          <SceneLogo variant="inline" />
+        {/* Navigasi Pojok Kiri (ing ngisor banner emas) */}
+        <div className="absolute top-[20%] left-4 z-[35] flex items-center gap-2">
           <Link
             href="/level2/mucuk"
             className="px-3 py-1.5 rounded-full bg-stone-950/85 border border-yellow-500/50 text-yellow-300 text-[10px] sm:text-xs font-bold"
@@ -404,7 +401,7 @@ export default function Level2AlasKapakPage() {
         </div>
 
         {/* Badge Petunjuk Kontrol */}
-        <div className="absolute top-3 left-1/2 -translate-x-1/2 z-[35] px-3.5 py-1.5 rounded-full bg-stone-950/90 border border-yellow-400/75 shadow-xl">
+        <div className="absolute top-[20%] right-4 z-[35] px-3.5 py-1.5 rounded-full bg-stone-950/90 border border-yellow-400/75 shadow-xl">
           <span className="text-yellow-300 font-bold text-[10px] sm:text-xs whitespace-nowrap">
             {!hasAxe
               ? '🕹️ Analog / Panah — Mlaku jupuk kapak ing lemah!'
