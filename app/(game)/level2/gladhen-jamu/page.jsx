@@ -5,7 +5,6 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
-import SceneLogo from '@/components/game/SceneLogo';
 
 export default function Level2GladhenJamuPage() {
   const router = useRouter();
@@ -150,38 +149,18 @@ export default function Level2GladhenJamuPage() {
           sizes="100vw"
           className="object-contain object-center"
         />
-        <SceneLogo variant="gladhen" />
 
-        {/* Top Navbar Hitboxes */}
-        <Link
-          href="/beranda"
-          title="Rara Kuning - Bali menyang Beranda"
-          className="absolute left-[1.8%] top-[1.0%] w-[20%] h-[7.2%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30"
-        />
-
-        <button
-          type="button"
-          onClick={() => setShowStoryModal(true)}
-          title="Ringkesan Kegiatan Ngumpulake & Ngolah Jamu"
-          className="absolute left-[83.8%] top-[1.2%] w-[4.0%] h-[6.8%] rounded-full bg-transparent hover:bg-yellow-400/20 cursor-pointer z-30"
-        >
-          <span className="sr-only">Ringkesan</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setShowHelpModal(true)}
-          title="Petunjuk Gladhen Nulis"
-          className="absolute left-[89.1%] top-[1.2%] w-[4.0%] h-[6.8%] rounded-full bg-transparent hover:bg-yellow-400/20 cursor-pointer z-30"
-        >
-          <span className="sr-only">Petunjuk</span>
-        </button>
-
+        {/* Top Navbar Hitboxes (Unified 16:9 Header) */}
+        <Link href="/beranda" title="Rara Kuning - Bali menyang Beranda" className="absolute left-[1.5%] top-[0.5%] w-[28.0%] h-[8.5%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30" />
+        <Link href="/beranda" title="Menu" className="absolute left-[33.0%] top-[1.5%] w-[6.2%] h-[6.5%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30" />
+        <Link href="/cptp" title="CP/TP" className="absolute left-[42.8%] top-[1.5%] w-[7.0%] h-[6.5%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30" />
+        <Link href="/profile" title="Profil Murid" className="absolute left-[53.2%] top-[1.5%] w-[11.2%] h-[6.5%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30" />
+        <Link href="/pengembang" title="Profil Pengembang" className="absolute left-[67.8%] top-[1.5%] w-[16.8%] h-[6.5%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30" />
         <button
           type="button"
           onClick={() => setAudioPlaying((p) => !p)}
           title={audioPlaying ? 'Pateni Swara' : 'Uripake Swara'}
-          className="absolute left-[94.4%] top-[1.2%] w-[4.0%] h-[6.8%] rounded-full bg-transparent hover:bg-yellow-400/20 cursor-pointer z-30 flex items-center justify-center"
+          className="absolute left-[93.4%] top-[0.8%] w-[4.4%] h-[7.6%] rounded-full bg-transparent hover:bg-yellow-400/20 cursor-pointer z-30 flex items-center justify-center"
         >
           {audioPlaying && (
             <span className="w-2.5 h-2.5 rounded-full bg-yellow-400 animate-ping opacity-80" />
@@ -189,10 +168,8 @@ export default function Level2GladhenJamuPage() {
           <span className="sr-only">Audio</span>
         </button>
 
-        {/* ========================================================
-            TEXTBOX TRANSPARAN (PERSIS DI ATAS KOTAK GARIS KERTAS)
-           ======================================================== */}
-        <div className="absolute left-[43.4%] top-[46.6%] w-[45.5%] h-[25.0%] z-20">
+        {/* Textbox Transparan (Persis ing kotak garis kertas) */}
+        <div className="absolute left-[42.5%] top-[54.0%] w-[49.0%] h-[23.8%] z-20">
           <textarea
             value={answer}
             readOnly={isLocked}
@@ -204,15 +181,13 @@ export default function Level2GladhenJamuPage() {
           />
         </div>
 
-        {/* ========================================================
-            TOMBOL TRANSPARAN: SIMPAN (💾 Simpan)
-           ======================================================== */}
+        {/* Tombol Transparan: Simpan */}
         <button
           type="button"
           onClick={handleSave}
           disabled={isSaving}
           title={isSaving ? 'Nyimpen...' : 'Simpan Wangsulan'}
-          className="absolute left-[57.0%] top-[76.5%] w-[18.2%] h-[8.0%] rounded-full bg-transparent hover:bg-emerald-300/20 hover:ring-2 hover:ring-yellow-300 hover:shadow-[0_0_25px_rgba(250,204,21,0.65)] active:scale-[0.98] transition-all duration-200 cursor-pointer z-30 flex items-center justify-center disabled:opacity-60"
+          className="absolute left-[55.0%] top-[80.8%] w-[23.8%] h-[9.6%] rounded-full bg-transparent hover:bg-emerald-300/20 hover:ring-2 hover:ring-yellow-300 hover:shadow-[0_0_25px_rgba(250,204,21,0.65)] active:scale-[0.98] transition-all duration-200 cursor-pointer z-30 flex items-center justify-center disabled:opacity-60"
         >
           {isSaving && (
             <span className="w-5 h-5 border-2 border-yellow-300 border-t-transparent rounded-full animate-spin" />
@@ -221,7 +196,7 @@ export default function Level2GladhenJamuPage() {
         </button>
 
         {/* Navigasi Cilik Bali & Lanjut */}
-        <div className="absolute top-[10.2%] left-3 z-30">
+        <div className="absolute top-[19.5%] left-3 z-30">
           <Link
             href="/level2/ngunjuk"
             className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-stone-950/80 hover:bg-stone-900 border border-yellow-500/50 text-yellow-300 text-[10px] sm:text-xs font-bold backdrop-blur-md shadow-md active:scale-95 transition-all"

@@ -490,21 +490,40 @@ export default function Level2NgolahJamuPage() {
 
             {/* Animated Steam & Fire Glow for Step 4 (Godhog Karo Banyu) */}
             {currentStep === 4 && (
-              <div className="absolute left-[56%] top-[58%] w-[20%] h-[32%] pointer-events-none z-20 flex items-center justify-center">
-                <div className="w-24 h-24 rounded-full bg-orange-500/25 blur-xl animate-pulse translate-y-12" />
+              <div className="absolute left-[54%] top-[54%] w-[22%] h-[32%] pointer-events-none z-20 flex items-center justify-center">
+                <div className="w-24 h-24 rounded-full bg-orange-500/20 blur-xl animate-pulse translate-y-12" />
                 {[0, 1, 2].map((idx) => (
                   <span
                     key={idx}
                     style={{
-                      left: `${36 + idx * 14}%`,
+                      left: `${34 + idx * 14}%`,
                       animation: `steamRise 2.1s ease-out ${idx * 0.65}s infinite`,
                     }}
-                    className="absolute top-[8%] text-2xl sm:text-3xl opacity-70"
+                    className="absolute top-[6%] text-2xl sm:text-3xl opacity-65"
                   >
                     💨
                   </span>
                 ))}
               </div>
+            )}
+
+            {/* Hitbox Tombol Bacut bawaan pada gambar Step 4 */}
+            {currentStep === 4 && (
+              <button
+                type="button"
+                onClick={() => {
+                  recordLevel2Mission(supabase, 'ngolah');
+                  router.push('/level2/ngunjuk');
+                }}
+                title="Bacut menyang Nglunjuk Jamu"
+                className={`absolute left-[78.2%] top-[83.2%] w-[17.5%] h-[9.0%] rounded-full z-35 cursor-pointer transition-all ${
+                  isStepDone
+                    ? 'bg-yellow-300/20 ring-4 ring-yellow-300 animate-pulse'
+                    : 'bg-transparent hover:bg-yellow-300/15'
+                }`}
+              >
+                <span className="sr-only">Bacut</span>
+              </button>
             )}
 
             {/* Main Interactive Action Area (Basin / Board / Mortar / Kendhil) */}
@@ -567,41 +586,46 @@ export default function Level2NgolahJamuPage() {
             )}
 
             {/* Action Buttons (Bottom Right) */}
-            <div className="absolute right-[2.8%] bottom-[3.6%] z-[35] flex items-center gap-2">
+            {currentStep !== 4 ? (
+              <div className="absolute right-[2.8%] bottom-[3.6%] z-[35] flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setCurrentStep(currentStep === 1 ? 0 : currentStep - 1)}
+                  className="px-3 py-1.5 rounded-full bg-stone-950/85 hover:bg-stone-900 border border-yellow-500/60 text-yellow-300 text-[10px] sm:text-xs font-bold shadow-md cursor-pointer"
+                >
+                  ⬅ Bali
+                </button>
+
+                {isStepDone ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCurrentStep(currentStep + 1);
+                      setToast({ type: 'info', text: NGOLAH_STEPS[currentStep].desc });
+                    }}
+                    className="px-4 py-1.5 rounded-full bg-gradient-to-r from-emerald-500 to-lime-500 hover:from-emerald-400 hover:to-lime-400 text-stone-950 font-black text-[10px] sm:text-xs shadow-lg cursor-pointer animate-pulse"
+                  >
+                    {`▶ Lanjut Tahap ${currentStep + 1}`}
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => performStepAction(currentStep, currentStep === 3 ? 20 : 25)}
+                    className="px-4 py-1.5 rounded-full bg-gradient-to-r from-yellow-500 to-amber-500 hover:from-yellow-400 hover:to-amber-400 text-stone-950 font-black text-[10px] sm:text-xs shadow-lg active:scale-95 transition-all cursor-pointer"
+                  >
+                    {activeObj.actionLabel} ({activeProg}%)
+                  </button>
+                )}
+              </div>
+            ) : (
               <button
                 type="button"
-                onClick={() => setCurrentStep(currentStep === 1 ? 0 : currentStep - 1)}
-                className="px-3 py-1.5 rounded-full bg-stone-950/85 hover:bg-stone-900 border border-yellow-500/60 text-yellow-300 text-[10px] sm:text-xs font-bold shadow-md cursor-pointer"
+                onClick={() => setCurrentStep(3)}
+                className="absolute left-[36.5%] bottom-[4.0%] z-[35] px-3 py-1.5 rounded-full bg-stone-950/85 hover:bg-stone-900 border border-yellow-500/60 text-yellow-300 text-[10px] sm:text-xs font-bold shadow-md cursor-pointer"
               >
                 ⬅ Bali
               </button>
-
-              {isStepDone ? (
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (currentStep < 4) {
-                      setCurrentStep(currentStep + 1);
-                      setToast({ type: 'info', text: NGOLAH_STEPS[currentStep].desc });
-                    } else {
-                      recordLevel2Mission(supabase, 'ngolah');
-                      router.push('/level2/ngunjuk');
-                    }
-                  }}
-                  className="px-4 py-1.5 rounded-full bg-gradient-to-r from-emerald-500 to-lime-500 hover:from-emerald-400 hover:to-lime-400 text-stone-950 font-black text-[10px] sm:text-xs shadow-lg cursor-pointer animate-pulse"
-                >
-                  {currentStep < 4 ? `▶ Lanjut Tahap ${currentStep + 1}` : '🍵 Lanjut Ngunjuk →'}
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => performStepAction(currentStep, currentStep === 3 ? 20 : 25)}
-                  className="px-4 py-1.5 rounded-full bg-gradient-to-r from-yellow-500 to-amber-500 hover:from-yellow-400 hover:to-amber-400 text-stone-950 font-black text-[10px] sm:text-xs shadow-lg active:scale-95 transition-all cursor-pointer"
-                >
-                  {activeObj.actionLabel} ({activeProg}%)
-                </button>
-              )}
-            </div>
+            )}
           </>
         )}
       </div>

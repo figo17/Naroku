@@ -7,7 +7,6 @@ import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { recordLevel2Mission, hasCompletedLevel2Mission } from '@/lib/level2Progress';
 import MissionCompletedBanner from '@/components/game/MissionCompletedBanner';
-import SceneLogo from '@/components/game/SceneLogo';
 
 export default function Level2NgunjukJamuPage() {
   const router = useRouter();
@@ -105,40 +104,18 @@ export default function Level2NgunjukJamuPage() {
           sizes="100vw"
           className="object-contain object-center"
         />
-        <SceneLogo variant="ngunjuk" />
 
-        {/* ========================================================
-            TOP NAVBAR HITBOXES
-           ======================================================== */}
-        <Link
-          href="/beranda"
-          title="Rara Kuning - Bali menyang Beranda"
-          className="absolute left-[1.8%] top-[1.0%] w-[20%] h-[7.2%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30"
-        />
-
-        <button
-          type="button"
-          onClick={() => setShowStoryModal(true)}
-          title="Waca Katrangan Asil Perawatan Jamu"
-          className="absolute left-[83.8%] top-[1.2%] w-[4.0%] h-[6.8%] rounded-full bg-transparent hover:bg-yellow-400/20 cursor-pointer z-30"
-        >
-          <span className="sr-only">Katrangan</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setShowHelpModal(true)}
-          title="Pituduh Pasinaon"
-          className="absolute left-[89.1%] top-[1.2%] w-[4.0%] h-[6.8%] rounded-full bg-transparent hover:bg-yellow-400/20 cursor-pointer z-30"
-        >
-          <span className="sr-only">Pituduh</span>
-        </button>
-
+        {/* Top Navbar Hitboxes (Unified 16:9 Header) */}
+        <Link href="/beranda" title="Rara Kuning - Bali menyang Beranda" className="absolute left-[1.5%] top-[0.5%] w-[28.0%] h-[8.5%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30" />
+        <Link href="/beranda" title="Menu" className="absolute left-[33.0%] top-[1.5%] w-[6.2%] h-[6.5%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30" />
+        <Link href="/cptp" title="CP/TP" className="absolute left-[42.8%] top-[1.5%] w-[7.0%] h-[6.5%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30" />
+        <Link href="/profile" title="Profil Murid" className="absolute left-[53.2%] top-[1.5%] w-[11.2%] h-[6.5%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30" />
+        <Link href="/pengembang" title="Profil Pengembang" className="absolute left-[67.8%] top-[1.5%] w-[16.8%] h-[6.5%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30" />
         <button
           type="button"
           onClick={() => setAudioPlaying((p) => !p)}
           title={audioPlaying ? 'Pateni Swara' : 'Uripake Swara'}
-          className="absolute left-[94.4%] top-[1.2%] w-[4.0%] h-[6.8%] rounded-full bg-transparent hover:bg-yellow-400/20 cursor-pointer z-30 flex items-center justify-center"
+          className="absolute left-[93.4%] top-[0.8%] w-[4.4%] h-[7.6%] rounded-full bg-transparent hover:bg-yellow-400/20 cursor-pointer z-30 flex items-center justify-center"
         >
           {audioPlaying && (
             <span className="w-2.5 h-2.5 rounded-full bg-yellow-400 animate-ping opacity-80" />
@@ -150,31 +127,28 @@ export default function Level2NgunjukJamuPage() {
         <div
           onClick={() => setShowStoryModal(true)}
           title="Klik kanggo maca dhawuhe Resi Darmo"
-          className="absolute left-[25.0%] top-[10.8%] w-[31.8%] h-[25.5%] rounded-3xl bg-transparent hover:bg-yellow-400/10 cursor-pointer z-20 transition-all"
+          className="absolute left-[24.2%] top-[21.0%] w-[32.0%] h-[25.5%] rounded-3xl bg-transparent hover:bg-yellow-400/10 cursor-pointer z-20 transition-all"
         />
 
         <div
           onClick={() => setShowStoryModal(true)}
           title="Klik kanggo maca Asil Perawatan"
-          className="absolute left-[70.8%] top-[14.2%] w-[28.2%] h-[64.5%] rounded-3xl bg-transparent hover:bg-yellow-400/5 cursor-pointer z-20 transition-all"
+          className="absolute left-[70.0%] top-[26.0%] w-[27.5%] h-[56.0%] rounded-3xl bg-transparent hover:bg-yellow-400/5 cursor-pointer z-20 transition-all"
         />
 
-        {/* ========================================================
-            TOMBOL TRANSPARAN PRESISI ING NDUWUR TOMBOL "▶ BANJUR"
-            (x: 796..986, y: 488..530 pada 1024x576)
-           ======================================================== */}
+        {/* Tombol Transparan: ▶ Bacut */}
         <button
           type="button"
           onClick={handleBanjur}
-          title="Banjur menyang adegan sabanjure"
-          aria-label="Banjur"
-          className="absolute left-[77.2%] top-[84.0%] w-[19.6%] h-[8.8%] rounded-full bg-transparent hover:bg-yellow-300/20 hover:ring-2 hover:ring-yellow-300 hover:shadow-[0_0_28px_rgba(250,204,21,0.75)] active:scale-[0.98] transition-all duration-200 cursor-pointer z-35 flex items-center justify-center"
+          title="Bacut menyang adegan sabanjure"
+          aria-label="Bacut"
+          className="absolute left-[75.0%] top-[85.8%] w-[19.8%] h-[9.2%] rounded-full bg-transparent hover:bg-yellow-300/20 hover:ring-2 hover:ring-yellow-300 hover:shadow-[0_0_28px_rgba(250,204,21,0.75)] active:scale-[0.98] transition-all duration-200 cursor-pointer z-35 flex items-center justify-center"
         >
-          <span className="sr-only">Banjur</span>
+          <span className="sr-only">Bacut</span>
         </button>
 
-        {/* Tombol Bali Cilik ing Pojok Kiwa Ndhuwur Ngisor Navbar */}
-        <div className="absolute top-[10.2%] left-3 z-30">
+        {/* Tombol Bali Cilik */}
+        <div className="absolute top-[19.5%] left-3 z-30">
           <Link
             href="/level2/ngolah"
             className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-stone-950/80 hover:bg-stone-900 border border-yellow-500/50 text-yellow-300 text-[10px] sm:text-xs font-bold backdrop-blur-md shadow-md active:scale-95 transition-all"

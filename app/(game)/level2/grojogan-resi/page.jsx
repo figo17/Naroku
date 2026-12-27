@@ -6,7 +6,6 @@ import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import AnalogJoystick from '@/components/game/AnalogJoystick';
-import SceneLogo, { UnesaLogo } from '@/components/game/SceneLogo';
 
 export default function Level2GrojoganResiPage() {
   const router = useRouter();
@@ -66,55 +65,43 @@ export default function Level2GrojoganResiPage() {
           className="object-contain object-center"
         />
 
-        {/* Navigasi Pojok Kiwa Ndhuwur */}
-        <div className="absolute top-2.5 left-4 z-40 flex items-center gap-2">
-          <SceneLogo variant="inline" />
+        {/* Top Navbar Hitboxes (Unified 16:9 Header) */}
+        <Link href="/beranda" title="Rara Kuning - Bali menyang Beranda" className="absolute left-[1.5%] top-[0.5%] w-[28.0%] h-[8.5%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30" />
+        <Link href="/beranda" title="Menu" className="absolute left-[33.0%] top-[1.5%] w-[6.2%] h-[6.5%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30" />
+        <Link href="/cptp" title="CP/TP" className="absolute left-[42.8%] top-[1.5%] w-[7.0%] h-[6.5%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30" />
+        <Link href="/profile" title="Profil Murid" className="absolute left-[53.2%] top-[1.5%] w-[11.2%] h-[6.5%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30" />
+        <Link href="/pengembang" title="Profil Pengembang" className="absolute left-[67.8%] top-[1.5%] w-[16.8%] h-[6.5%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30" />
+
+        {/* Navigasi Cilik */}
+        <div className="absolute top-[19.5%] left-3 z-40 flex items-center gap-2">
           <Link
             href="/level2/grojogan"
-            className="px-3 py-1.5 rounded-full bg-stone-950/85 hover:bg-stone-900 border border-yellow-500/50 text-yellow-300 text-[10px] sm:text-xs font-bold shadow-md"
+            className="px-3 py-1 rounded-full bg-stone-950/85 hover:bg-stone-900 border border-yellow-500/50 text-yellow-300 text-[10px] sm:text-xs font-bold shadow-md"
           >
             ⬅ Adus ing Air Terjun
           </Link>
-          <Link
-            href="/peta"
-            className="px-3 py-1.5 rounded-full bg-stone-950/85 hover:bg-stone-900 border border-yellow-500/50 text-yellow-300 text-[10px] sm:text-xs font-bold shadow-md"
-          >
-            🗺️ Peta
-          </Link>
-        </div>
-
-        {/* Tombol Waca Pacelathon Pojok Tengen Ndhuwur */}
-        <div className="absolute top-2.5 right-4 z-40 flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setShowDialogModal(true)}
-            className="px-3.5 py-1.5 rounded-full bg-stone-950/85 hover:bg-stone-900 border border-amber-400/70 text-amber-200 font-bold text-[10px] sm:text-xs shadow-lg cursor-pointer"
-          >
-            📜 Waca Pacelathon
-          </button>
-          <UnesaLogo variant="inline" />
         </div>
 
         {/* Hitbox 3 Balon Pacelathon */}
         <div
           onClick={() => setShowDialogModal(true)}
           title="Klik kanggo maca ature Putri Roro Kuning"
-          className="absolute left-[7.5%] top-[14.5%] w-[28.0%] h-[28.0%] rounded-3xl bg-transparent hover:bg-yellow-400/10 cursor-pointer z-20 transition-all"
+          className="absolute left-[6.5%] top-[23.5%] w-[24.5%] h-[24.0%] rounded-3xl bg-transparent hover:bg-yellow-400/10 cursor-pointer z-20 transition-all"
         />
         <div
           onClick={() => setShowDialogModal(true)}
           title="Klik kanggo maca ature Dewi Kilisuci"
-          className="absolute left-[38.5%] top-[21.5%] w-[19.8%] h-[21.5%] rounded-3xl bg-transparent hover:bg-emerald-400/10 cursor-pointer z-20 transition-all"
+          className="absolute left-[39.0%] top-[27.0%] w-[21.0%] h-[19.5%] rounded-3xl bg-transparent hover:bg-emerald-400/10 cursor-pointer z-20 transition-all"
         />
         <div
           onClick={() => setShowDialogModal(true)}
           title="Klik kanggo maca dhawuhe Resi Darmo"
-          className="absolute left-[63.0%] top-[15.0%] w-[31.8%] h-[28.0%] rounded-3xl bg-transparent hover:bg-amber-400/10 cursor-pointer z-20 transition-all"
+          className="absolute left-[65.5%] top-[23.5%] w-[29.5%] h-[23.5%] rounded-3xl bg-transparent hover:bg-amber-400/10 cursor-pointer z-20 transition-all"
         />
 
         {/* Kontroler Analog 360° */}
         <AnalogJoystick
-          className="absolute left-[1.2%] bottom-[2.5%] w-[11.5%] h-[18.0%] min-w-[68px] min-h-[68px] z-35"
+          className="absolute left-[2.6%] bottom-[5.8%] w-[11.2%] h-[19.8%] min-w-[68px] min-h-[68px] z-35"
           onChange={({ x, active }) => {
             if (!active) return;
             if (x > 0.72) goPungkasan();
@@ -125,14 +112,15 @@ export default function Level2GrojoganResiPage() {
           }}
         />
 
-        {/* Tombol Banjur menyang Adegan (46) Lv 2 - Pungkasan */}
+        {/* Tombol Transparan: ▶ Bacut */}
         <button
           type="button"
           onClick={goPungkasan}
-          className="absolute right-5 bottom-4 z-40 px-5 py-2.5 rounded-full bg-gradient-to-r from-yellow-500 to-amber-500 hover:from-yellow-400 hover:to-amber-400 border-2 border-yellow-200 text-stone-950 font-black text-xs sm:text-sm shadow-[0_0_25px_rgba(250,204,21,0.65)] active:scale-95 transition-all cursor-pointer animate-pulse flex items-center gap-2"
+          title="Bacut menyang Pungkasan Level 2"
+          aria-label="Bacut"
+          className="absolute left-[77.8%] top-[85.0%] w-[18.4%] h-[9.4%] rounded-full bg-transparent hover:bg-yellow-300/20 hover:ring-2 hover:ring-yellow-300 hover:shadow-[0_0_28px_rgba(250,204,21,0.75)] active:scale-[0.98] transition-all duration-200 cursor-pointer z-40"
         >
-          <span>Banjur</span>
-          <span>▶</span>
+          <span className="sr-only">Bacut</span>
         </button>
       </div>
 

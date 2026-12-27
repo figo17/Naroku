@@ -7,7 +7,6 @@ import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { recordLevel2Mission, hasCompletedLevel2Mission } from '@/lib/level2Progress';
 import MissionCompletedBanner from '@/components/game/MissionCompletedBanner';
-import SceneLogo from '@/components/game/SceneLogo';
 
 export default function Level2AdusAirTerjunPage() {
   const router = useRouter();
@@ -122,85 +121,29 @@ export default function Level2AdusAirTerjunPage() {
 
   return (
     <div className="relative w-screen h-screen bg-[#061712] text-stone-100 flex flex-col items-center justify-center overflow-hidden select-none font-sans">
-      {/* Preload Spritesheet 5-Frame Putri Dolanan Banyu */}
-      <div className="hidden" aria-hidden="true">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/assets/level2/grojogan-water-sheet.png" alt="" />
-      </div>
-
-      {/* Container Utama 16:9 (1024 x 576) */}
+      {/* Container Utama 16:9 (1280 x 720) */}
       <div className="relative w-full h-full max-w-[calc(100vh*16/9)] max-h-[calc(100vw*9/16)] aspect-[16/9] overflow-hidden shadow-2xl select-none">
-        {/* LAYER 1: Background Bersih Grojogan Tanpa Putri */}
         <Image
           src="/assets/level2/screen_grojogan_clean.jpg"
           alt="Lv 2 – Adus ing Grojogan Rara Kuning"
           fill
           priority
           sizes="100vw"
-          className="object-contain object-center z-0"
-        />
-        <SceneLogo variant="grojogan" />
-
-        {/* LAYER 2: Animasi Sprite 5-Frame Rara Kuning & Rara Runting Main Air */}
-        <div
           onClick={handleTriggerSplash}
-          title="Klik kanggo nyipratake banyu suci grojogan!"
-          aria-label="Rara Kuning lan Rara Runting dolanan banyu ing grojogan"
-          className="absolute z-10 cursor-pointer"
-          style={{
-            left: '20.0%',
-            top: '38.5%',
-            width: '57.0%',
-            height: '57.8%',
-            backgroundImage: "url('/assets/level2/grojogan-water-sheet.png')",
-            backgroundSize: '500% 100%',
-            backgroundPosition: `${waterFramePct}% 0%`,
-            backgroundRepeat: 'no-repeat',
-          }}
+          className="object-contain object-center cursor-pointer z-0"
         />
 
-        {/* LAYER 3: Masking Watu Ngarep, Kembang Jepun & Tombol Banjur */}
-        <Image
-          src="/assets/level2/screen_grojogan_fg.png"
-          alt=""
-          fill
-          priority
-          sizes="100vw"
-          className="object-contain object-center pointer-events-none z-15"
-        />
-
-        {/* ========================================================
-            TOP NAVBAR HITBOXES
-           ======================================================== */}
-        <Link
-          href="/beranda"
-          title="Rara Kuning - Bali menyang Beranda"
-          className="absolute left-[1.8%] top-[1.0%] w-[20%] h-[7.2%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30"
-        />
-
-        <button
-          type="button"
-          onClick={() => setShowStoryModal(true)}
-          title="Waca Katrangan Crita Air Terjun Rara Kuning"
-          className="absolute left-[83.8%] top-[1.2%] w-[4.0%] h-[6.8%] rounded-full bg-transparent hover:bg-yellow-400/20 cursor-pointer z-30"
-        >
-          <span className="sr-only">Katrangan Crita</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setShowHelpModal(true)}
-          title="Pituduh Pasinaon"
-          className="absolute left-[89.1%] top-[1.2%] w-[4.0%] h-[6.8%] rounded-full bg-transparent hover:bg-yellow-400/20 cursor-pointer z-30"
-        >
-          <span className="sr-only">Pituduh</span>
-        </button>
-
+        {/* Top Navbar Hitboxes (Unified 16:9 Header) */}
+        <Link href="/beranda" title="Rara Kuning - Bali menyang Beranda" className="absolute left-[1.5%] top-[0.5%] w-[28.0%] h-[8.5%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30" />
+        <Link href="/beranda" title="Menu" className="absolute left-[33.0%] top-[1.5%] w-[6.2%] h-[6.5%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30" />
+        <Link href="/cptp" title="CP/TP" className="absolute left-[42.8%] top-[1.5%] w-[7.0%] h-[6.5%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30" />
+        <Link href="/profile" title="Profil Murid" className="absolute left-[53.2%] top-[1.5%] w-[11.2%] h-[6.5%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30" />
+        <Link href="/pengembang" title="Profil Pengembang" className="absolute left-[67.8%] top-[1.5%] w-[16.8%] h-[6.5%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30" />
         <button
           type="button"
           onClick={() => setAudioPlaying((p) => !p)}
           title={audioPlaying ? 'Pateni Swara' : 'Uripake Swara'}
-          className="absolute left-[94.4%] top-[1.2%] w-[4.0%] h-[6.8%] rounded-full bg-transparent hover:bg-yellow-400/20 cursor-pointer z-30 flex items-center justify-center"
+          className="absolute left-[93.4%] top-[0.8%] w-[4.4%] h-[7.6%] rounded-full bg-transparent hover:bg-yellow-400/20 cursor-pointer z-30 flex items-center justify-center"
         >
           {audioPlaying && (
             <span className="w-2.5 h-2.5 rounded-full bg-yellow-400 animate-ping opacity-80" />
@@ -212,24 +155,22 @@ export default function Level2AdusAirTerjunPage() {
         <div
           onClick={() => setShowStoryModal(true)}
           title="Klik kanggo maca Katrangan Crita Air Terjun Rara Kuning"
-          className="absolute left-[2.5%] top-[13.5%] w-[29.2%] h-[42.8%] rounded-3xl bg-transparent hover:bg-yellow-400/5 cursor-pointer z-20 transition-all"
+          className="absolute left-[2.2%] top-[23.5%] w-[30.5%] h-[41.0%] rounded-3xl bg-transparent hover:bg-yellow-400/5 cursor-pointer z-20 transition-all"
         />
 
-        {/* ========================================================
-            TOMBOL TRANSPARAN PRESISI ING NDUWUR TOMBOL "▶ BANJUR"
-           ======================================================== */}
+        {/* Tombol Transparan: ▶ Bacut */}
         <button
           type="button"
           onClick={handleBanjur}
-          title="Banjur menyang adegan sabanjure"
-          aria-label="Banjur"
-          className="absolute left-[79.1%] top-[86.9%] w-[18.0%] h-[8.3%] rounded-full bg-transparent hover:bg-yellow-300/20 hover:ring-2 hover:ring-yellow-300 hover:shadow-[0_0_28px_rgba(250,204,21,0.75)] active:scale-[0.98] transition-all duration-200 cursor-pointer z-35 flex items-center justify-center"
+          title="Bacut menyang adegan sabanjure"
+          aria-label="Bacut"
+          className="absolute left-[77.5%] top-[86.8%] w-[18.4%] h-[9.0%] rounded-full bg-transparent hover:bg-yellow-300/20 hover:ring-2 hover:ring-yellow-300 hover:shadow-[0_0_28px_rgba(250,204,21,0.75)] active:scale-[0.98] transition-all duration-200 cursor-pointer z-35 flex items-center justify-center"
         >
-          <span className="sr-only">Banjur</span>
+          <span className="sr-only">Bacut</span>
         </button>
 
         {/* Navigasi Cilik Bali menyang Gladhen Nulis Jamu */}
-        <div className="absolute top-[9.4%] right-3 z-30">
+        <div className="absolute top-[19.5%] right-3 z-30">
           <Link
             href="/level2/gladhen-jamu"
             className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-stone-950/80 hover:bg-stone-900 border border-yellow-500/50 text-yellow-300 text-[10px] sm:text-xs font-bold backdrop-blur-md shadow-md active:scale-95 transition-all"
