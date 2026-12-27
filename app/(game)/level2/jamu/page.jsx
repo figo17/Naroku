@@ -9,7 +9,6 @@ import AnalogJoystick from '@/components/game/AnalogJoystick';
 import PixelRoroPair from '@/components/game/PixelRoroPair';
 import { recordLevel2Mission, hasCompletedLevel2Mission } from '@/lib/level2Progress';
 import MissionCompletedBanner from '@/components/game/MissionCompletedBanner';
-import SceneLogo from '@/components/game/SceneLogo';
 
 /*
   MISI RESI DARMO (Lv 2 - Mudhun / Ngumpulake Jamu):
@@ -21,7 +20,7 @@ import SceneLogo from '@/components/game/SceneLogo';
   Migunakake Sprite 2D Pixel Art (PixelRoroPair) + Kontroler Analog 360° (lan klik langsung).
 */
 
-const START_POS = { x: 38.5, y: 93.5 };
+const START_POS = { x: 35.5, y: 69.5 };
 const TARGET_PER_HERB = 3;
 
 const HERB_PLANTS = [
@@ -30,49 +29,48 @@ const HERB_PLANTS = [
     name: 'Godhong Tapak Liman',
     shortName: 'Tapak Liman',
     khasiat: 'Ngudhunake benter lan ngempiske abuh gondhok.',
-    // Bush hitbox on 16:9 canvas + foot target where 2D sprite stands
-    hitbox: { left: '36.5%', top: '18.5%', width: '14.0%', height: '19.5%' },
-    badgePos: { left: '43.5%', top: '18.0%' },
-    walkX: 43.5,
-    walkY: 39.5,
-    pillTop: '25.1%',
-    cardRowTop: '22.5%',
+    hitbox: { left: '37.0%', top: '28.5%', width: '14.5%', height: '21.0%' },
+    badgePos: { left: '44.2%', top: '28.5%' },
+    walkX: 45.5,
+    walkY: 50.5,
+    pillTop: '34.5%',
+    cardRowTop: '32.0%',
   },
   {
     id: 'sirih',
     name: 'Godhong Sirih',
     shortName: 'Sirih',
     khasiat: 'Ngresiki kuman ing kulit lan ngurangi gatel-gatel.',
-    hitbox: { left: '53.5%', top: '35.0%', width: '13.5%', height: '21.0%' },
-    badgePos: { left: '60.2%', top: '34.5%' },
-    walkX: 54.8,
-    walkY: 55.5,
-    pillTop: '36.7%',
-    cardRowTop: '34.2%',
+    hitbox: { left: '53.5%', top: '44.5%', width: '14.5%', height: '22.5%' },
+    badgePos: { left: '60.8%', top: '44.0%' },
+    walkX: 53.2,
+    walkY: 63.5,
+    pillTop: '45.5%',
+    cardRowTop: '43.0%',
   },
   {
     id: 'sambiloto',
     name: 'Godhong Sambiloto',
     shortName: 'Sambiloto',
     khasiat: 'Jamu pait kang mandi kanggo marasake lelara kuning.',
-    hitbox: { left: '17.2%', top: '64.5%', width: '14.2%', height: '19.5%' },
-    badgePos: { left: '24.3%', top: '64.0%' },
-    walkX: 31.5,
-    walkY: 81.5,
-    pillTop: '48.2%',
-    cardRowTop: '45.8%',
+    hitbox: { left: '17.0%', top: '69.0%', width: '15.0%', height: '21.0%' },
+    badgePos: { left: '24.5%', top: '69.0%' },
+    walkX: 33.5,
+    walkY: 83.5,
+    pillTop: '55.5%',
+    cardRowTop: '53.2%',
   },
   {
     id: 'mindi',
     name: 'Godhong Mindi',
     shortName: 'Mindi',
     khasiat: 'Marasake lelara kulit sisik lan ngresiki racun awak.',
-    hitbox: { left: '46.8%', top: '64.0%', width: '13.0%', height: '19.5%' },
-    badgePos: { left: '53.3%', top: '63.5%' },
-    walkX: 47.2,
-    walkY: 81.5,
-    pillTop: '59.6%',
-    cardRowTop: '57.2%',
+    hitbox: { left: '46.5%', top: '69.5%', width: '13.5%', height: '19.5%' },
+    badgePos: { left: '53.2%', top: '69.0%' },
+    walkX: 46.5,
+    walkY: 82.5,
+    pillTop: '65.5%',
+    cardRowTop: '63.5%',
   },
 ];
 
@@ -88,7 +86,7 @@ export default function Level2NgumpulakeJamuPage() {
   const supabase = createClient();
 
   const analogRef = useRef({ x: 0, y: 0, active: false });
-  const autoTargetRef = useRef(null); // { id, x, y } when player clicks a bush to walk & pick
+  const autoTargetRef = useRef(null);
   const walkStopTimerRef = useRef(null);
   const audioCtxRef = useRef(null);
   const lastPickTimeRef = useRef({ tapak_liman: 0, sirih: 0, sambiloto: 0, mindi: 0 });
@@ -106,11 +104,9 @@ export default function Level2NgumpulakeJamuPage() {
 
   const [counts, setCounts] = useState(INITIAL_COUNTS);
   const countsRef = useRef(INITIAL_COUNTS);
-  const [floatingPops, setFloatingPops] = useState([]); // [{ key, x, y, text }]
+  const [floatingPops, setFloatingPops] = useState([]);
   const [toast, setToast] = useState(null);
 
-  const [showStoryModal, setShowStoryModal] = useState(false);
-  const [showHelpModal, setShowHelpModal] = useState(false);
   const [showSuccessModal, setShowSuccessModal] = useState(false);
   const [missionCompleted, setMissionCompleted] = useState(false);
   const [isReplaying, setIsReplaying] = useState(false);
@@ -241,7 +237,7 @@ export default function Level2NgumpulakeJamuPage() {
         playVictorySound();
         setToast({
           type: 'success',
-          text: '🌿 Jangkep 12 godhong jamu! Mlaku nganti mentok pucuk dalan ndhuwur kanggo bali ngolah jamu!',
+          text: '🌿 Jangkep 12 godhong jamu! Klik tombol "Bacut" kanggo ngolah jamu!',
         });
       } else if (nextVal === TARGET_PER_HERB) {
         setToast({
@@ -267,38 +263,24 @@ export default function Level2NgumpulakeJamuPage() {
       walkStopTimerRef.current = setTimeout(() => setIsWalking(false), 180);
 
       const prev = charPosRef.current;
-      const minY = readyToExitRef.current ? 28 : 36;
       const nx = Math.max(19, Math.min(67, prev.x + dx));
-      const ny = Math.max(minY, Math.min(95, prev.y + dy));
+      const ny = Math.max(40, Math.min(92, prev.y + dy));
       const next = { x: nx, y: ny };
       charPosRef.current = next;
       setCharPos(next);
 
-      if (readyToExitRef.current && ny <= 30.5 && !completedRef.current) {
-        completedRef.current = true;
-        analogRef.current = { x: 0, y: 0, active: false };
-        autoTargetRef.current = null;
-        setIsWalking(false);
-        playVictorySound();
-        recordLevel2Mission(supabase, 'jamu');
-        router.push('/level2/ngolah');
-        return;
-      }
-
-      // Proximity harvest when 2D sprite walks near any glowing herb plant
       if (!fromAuto) {
         for (const plant of HERB_PLANTS) {
           const dist = Math.hypot(nx - plant.walkX, ny - plant.walkY);
-          if (dist <= 8.8 && (countsRef.current[plant.id] || 0) < TARGET_PER_HERB) {
+          if (dist <= 9.2 && (countsRef.current[plant.id] || 0) < TARGET_PER_HERB) {
             harvestHerb(plant, false);
           }
         }
       }
     },
-    [harvestHerb, playVictorySound, router, supabase]
+    [harvestHerb]
   );
 
-  // Main 60fps loop for 360° Analog + Keyboard + Click-to-Walk (kecepatan jalan diperlambat alus)
   useEffect(() => {
     const keys = new Set();
     const map = {
@@ -316,7 +298,7 @@ export default function Level2NgumpulakeJamuPage() {
     let lastTime = performance.now();
     const SPEED_X = 16.5;
     const SPEED_Y = 13.0;
-    const AUTO_SPEED = 17.5;
+    const AUTO_SPEED = 18.0;
 
     const loop = (now) => {
       const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
@@ -338,13 +320,13 @@ export default function Level2NgumpulakeJamuPage() {
         } else if (autoTargetRef.current) {
           const target = autoTargetRef.current;
           const cur = charPosRef.current;
-          const tx = target.exit ? 53.5 : target.plant.walkX;
-          const ty = target.exit ? 29.0 : target.plant.walkY;
+          const tx = target.plant.walkX;
+          const ty = target.plant.walkY;
           const vx = tx - cur.x;
           const vy = ty - cur.y;
           const dist = Math.hypot(vx, vy);
 
-          if (!target.exit && dist <= 2.2) {
+          if (dist <= 2.4) {
             harvestHerb(target.plant, true);
             autoTargetRef.current = null;
             setIsWalking(false);
@@ -362,10 +344,9 @@ export default function Level2NgumpulakeJamuPage() {
         e.preventDefault();
         keys.add(e.code);
       } else if (e.code === 'Space' || e.code === 'Enter') {
-        // Space/Enter picks nearby herb immediately
         const cur = charPosRef.current;
         for (const plant of HERB_PLANTS) {
-          if (Math.hypot(cur.x - plant.walkX, cur.y - plant.walkY) <= 11) {
+          if (Math.hypot(cur.x - plant.walkX, cur.y - plant.walkY) <= 12) {
             e.preventDefault();
             harvestHerb(plant, true);
             break;
@@ -393,14 +374,31 @@ export default function Level2NgumpulakeJamuPage() {
     const dist = Math.hypot(cur.x - plant.walkX, cur.y - plant.walkY);
 
     if (dist <= 11.5) {
-      // Already close -> pick +1 leaf right away!
       if (plant.walkX < cur.x - 1) setFacingLeft(true);
       else if (plant.walkX > cur.x + 1) setFacingLeft(false);
       harvestHerb(plant, true);
     } else {
-      // Walk 2D sprite smoothly to that plant, then pick +1 leaf!
       autoTargetRef.current = { plant };
     }
+  };
+
+  const handleBacut = () => {
+    const total = Object.values(countsRef.current).reduce((a, b) => a + b, 0);
+    const targetTotal = HERB_PLANTS.length * TARGET_PER_HERB;
+    if (total < targetTotal) {
+      const missing = HERB_PLANTS.filter((p) => (countsRef.current[p.id] || 0) < TARGET_PER_HERB)
+        .map((p) => `${p.shortName} (${countsRef.current[p.id] || 0}/3)`)
+        .join(', ');
+      setToast({
+        type: 'info',
+        text: `🌿 Godhong durung jangkep (${total}/${targetTotal})! Isih kurang: ${missing}`,
+      });
+      return;
+    }
+    completedRef.current = true;
+    playVictorySound();
+    recordLevel2Mission(supabase, 'jamu');
+    router.push('/level2/ngolah');
   };
 
   const handleReset = () => {
@@ -432,13 +430,12 @@ export default function Level2NgumpulakeJamuPage() {
   }
 
   const totalCollected = Object.values(counts).reduce((a, b) => a + b, 0);
-  const totalTarget = HERB_PLANTS.length * TARGET_PER_HERB; // 12
-  // Perspective scale along forest path (y: 36..95)
-  const depthScale = Math.max(0.5, Math.min(1.0, 0.5 + ((charPos.y - 28) / 67) * 0.5));
+  const totalTarget = HERB_PLANTS.length * TARGET_PER_HERB;
+  const depthScale = Math.max(0.58, Math.min(1.0, 0.58 + ((charPos.y - 40) / 52) * 0.42));
 
   return (
     <div className="relative w-screen h-screen bg-[#06150b] text-stone-100 flex items-center justify-center overflow-hidden select-none font-sans">
-      {/* Container 16:9 (1024 x 576) */}
+      {/* Container 16:9 (1280 x 720) */}
       <div className="relative w-full h-full max-w-[calc(100vh*16/9)] max-h-[calc(100vw*9/16)] aspect-[16/9] overflow-hidden shadow-2xl select-none">
         <Image
           src="/assets/level2/screen_jamu_mudhun.jpg"
@@ -448,55 +445,40 @@ export default function Level2NgumpulakeJamuPage() {
           sizes="100vw"
           className="object-contain object-center"
         />
-        <SceneLogo variant="jamu" />
-
-        {readyToExit && (
-          <button
-            type="button"
-            onClick={() => {
-              autoTargetRef.current = { exit: true };
-            }}
-            className="absolute left-[53.5%] top-[27%] -translate-x-1/2 -translate-y-1/2 z-[32] flex flex-col items-center gap-1 cursor-pointer"
-          >
-            <div className="px-3 py-1 rounded-full bg-emerald-950/95 border-2 border-yellow-300 text-yellow-200 text-[9px] sm:text-[11px] font-black shadow-xl animate-bounce whitespace-nowrap">
-              🏯 Pucuk Dalan — Bali Ngolah Jamu ⬆
-            </div>
-            <div className="w-16 h-7 rounded-full border-2 border-dashed border-emerald-300 bg-emerald-400/20 animate-pulse" />
-          </button>
-        )}
 
         {/* ========================================================
-            TOP NAVBAR HITBOXES
+            TOP NAVBAR HITBOXES (UNIFIED 16:9 HEADER)
            ======================================================== */}
         <Link
           href="/beranda"
           title="Rara Kuning - Bali menyang Beranda"
-          className="absolute left-[1.8%] top-[1.0%] w-[20%] h-[7.2%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30"
+          className="absolute left-[1.5%] top-[0.5%] w-[28.0%] h-[8.5%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30"
         />
-
-        <button
-          type="button"
-          onClick={() => setShowStoryModal(true)}
-          title="Kawruh 4 Gegodhongan Jamu"
-          className="absolute left-[83.8%] top-[1.2%] w-[4.0%] h-[6.8%] rounded-full bg-transparent hover:bg-yellow-400/20 cursor-pointer z-30"
-        >
-          <span className="sr-only">Kawruh Jamu</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setShowHelpModal(true)}
-          title="Pituduh Dolanan"
-          className="absolute left-[89.1%] top-[1.2%] w-[4.0%] h-[6.8%] rounded-full bg-transparent hover:bg-yellow-400/20 cursor-pointer z-30"
-        >
-          <span className="sr-only">Pituduh</span>
-        </button>
-
+        <Link
+          href="/beranda"
+          title="Menu"
+          className="absolute left-[33.0%] top-[1.5%] w-[6.2%] h-[6.5%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30"
+        />
+        <Link
+          href="/cptp"
+          title="CP/TP"
+          className="absolute left-[42.8%] top-[1.5%] w-[7.0%] h-[6.5%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30"
+        />
+        <Link
+          href="/profile"
+          title="Profil Murid"
+          className="absolute left-[53.2%] top-[1.5%] w-[11.2%] h-[6.5%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30"
+        />
+        <Link
+          href="/pengembang"
+          title="Profil Pengembang"
+          className="absolute left-[67.8%] top-[1.5%] w-[16.8%] h-[6.5%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30"
+        />
         <button
           type="button"
           onClick={() => setAudioPlaying((p) => !p)}
           title={audioPlaying ? 'Pateni Swara' : 'Uripake Swara'}
-          className="absolute left-[94.4%] top-[1.2%] w-[4.0%] h-[6.8%] rounded-full bg-transparent hover:bg-yellow-400/20 cursor-pointer z-30 flex items-center justify-center"
+          className="absolute left-[93.4%] top-[0.8%] w-[4.4%] h-[7.6%] rounded-full bg-transparent hover:bg-yellow-400/20 cursor-pointer z-30 flex items-center justify-center"
         >
           {audioPlaying && (
             <span className="w-2.5 h-2.5 rounded-full bg-yellow-400 animate-ping opacity-80" />
@@ -504,8 +486,8 @@ export default function Level2NgumpulakeJamuPage() {
           <span className="sr-only">Audio</span>
         </button>
 
-        {/* Status Progres Total ing Ngisor Banner Tengah */}
-        <div className="absolute left-[45.5%] top-[9.6%] -translate-x-1/2 z-30 px-3 py-1 rounded-full bg-stone-950/85 border border-yellow-400/75 text-yellow-200 text-[10px] sm:text-xs font-bold shadow-lg flex items-center gap-1.5 whitespace-nowrap">
+        {/* Status Progres Total */}
+        <div className="absolute left-[45.5%] top-[19.8%] -translate-x-1/2 z-30 px-3 py-1 rounded-full bg-stone-950/85 border border-yellow-400/75 text-yellow-200 text-[10px] sm:text-xs font-bold shadow-lg flex items-center gap-1.5 whitespace-nowrap">
           <span>🍃</span>
           <span>
             Jamu Kakumpul: <strong className="text-yellow-300">{totalCollected}/{totalTarget}</strong>
@@ -521,7 +503,6 @@ export default function Level2NgumpulakeJamuPage() {
 
           return (
             <React.Fragment key={plant.id}>
-              {/* Floating Counter Badge ing Ndhuwur Tanaman */}
               <div
                 style={{ left: plant.badgePos.left, top: plant.badgePos.top }}
                 className={`absolute -translate-x-1/2 -translate-y-full z-25 pointer-events-none px-2 py-0.5 rounded-full border text-[9px] sm:text-[11px] font-extrabold shadow-md whitespace-nowrap transition-all ${
@@ -535,7 +516,6 @@ export default function Level2NgumpulakeJamuPage() {
                 {isDone ? `✓ ${plant.shortName} (3/3)` : `🌿 ${plant.shortName} ${count}/${TARGET_PER_HERB}`}
               </div>
 
-              {/* Hitbox Tanaman kanggo Klik / Tutul */}
               <button
                 type="button"
                 onClick={() => handlePlantClick(plant)}
@@ -566,21 +546,19 @@ export default function Level2NgumpulakeJamuPage() {
 
           return (
             <React.Fragment key={`panel-${plant.id}`}>
-              {/* Klik baris kartu ing Dhaptar Godhong uga ngarahake putri menyang tanamane */}
               <button
                 type="button"
                 onClick={() => handlePlantClick(plant)}
                 style={{ top: plant.cardRowTop }}
                 title={`${plant.name} (${count}/${TARGET_PER_HERB}) — ${plant.khasiat}`}
-                className="absolute left-[74.0%] w-[23.2%] h-[10.0%] rounded-xl bg-transparent hover:bg-amber-400/10 cursor-pointer z-25 transition-all"
+                className="absolute left-[73.5%] w-[23.0%] h-[9.5%] rounded-xl bg-transparent hover:bg-amber-400/10 cursor-pointer z-25 transition-all"
               >
                 <span className="sr-only">{plant.name}</span>
               </button>
 
-              {/* Live Pill Counter (0/3 .. 3/3) persis ing slot pil coklat */}
               <div
                 style={{ top: plant.pillTop }}
-                className={`absolute left-[91.3%] w-[5.5%] h-[4.4%] rounded-full z-30 pointer-events-none flex items-center justify-center font-sans font-extrabold text-[9px] sm:text-[11px] md:text-xs tracking-tight shadow-inner transition-colors ${
+                className={`absolute left-[90.3%] w-[5.5%] h-[4.6%] rounded-full z-30 pointer-events-none flex items-center justify-center font-sans font-extrabold text-[9px] sm:text-[11px] md:text-xs tracking-tight shadow-inner transition-colors ${
                   isDone
                     ? 'bg-emerald-800 border border-emerald-300 text-emerald-100 shadow-[0_0_10px_rgba(52,211,153,0.65)]'
                     : count > 0
@@ -593,6 +571,20 @@ export default function Level2NgumpulakeJamuPage() {
             </React.Fragment>
           );
         })}
+
+        {/* Tombol Bacut (tengen ngisor ing panel Dhaptar Godhong) */}
+        <button
+          type="button"
+          onClick={handleBacut}
+          title={readyToExit ? 'Bacut Ngolah Jamu' : `Kumpulake godhong dhisik (${totalCollected}/${totalTarget})`}
+          className={`absolute left-[75.0%] top-[74.5%] w-[20.6%] h-[9.8%] rounded-full z-30 cursor-pointer transition-all ${
+            readyToExit
+              ? 'bg-yellow-300/20 ring-4 ring-yellow-300 shadow-[0_0_24px_rgba(250,204,21,0.8)] animate-pulse'
+              : 'bg-transparent hover:bg-yellow-300/15'
+          }`}
+        >
+          <span className="sr-only">Bacut Ngolah Jamu</span>
+        </button>
 
         {/* Floating +1 Pop-up Effects */}
         {floatingPops.map((pop) => (
@@ -620,7 +612,7 @@ export default function Level2NgumpulakeJamuPage() {
           <PixelRoroPair
             isWalking={isWalking}
             facingLeft={facingLeft}
-            heightCss="clamp(64px, 17.5vh, 124px)"
+            heightCss="clamp(60px, 16.5vh, 118px)"
           />
         </div>
 
@@ -629,6 +621,7 @@ export default function Level2NgumpulakeJamuPage() {
            ======================================================== */}
         <AnalogJoystick
           disabled={showSuccessModal}
+          className="absolute left-[1.6%] bottom-[4.6%] w-[14.2%] h-[25.0%] min-w-[78px] min-h-[78px] z-40"
           onChange={(v) => {
             analogRef.current = v;
           }}
@@ -642,15 +635,6 @@ export default function Level2NgumpulakeJamuPage() {
           >
             ⬅ Tantangan Resi Darmo
           </Link>
-          {totalCollected >= totalTarget && (
-            <button
-              type="button"
-              onClick={() => setShowSuccessModal(true)}
-              className="px-3.5 py-1.5 rounded-full bg-gradient-to-r from-yellow-500 to-amber-500 text-stone-950 text-[10px] sm:text-xs font-black shadow-lg cursor-pointer animate-pulse"
-            >
-              ✓ Lanjut →
-            </button>
-          )}
         </div>
       </div>
 
@@ -710,57 +694,6 @@ export default function Level2NgumpulakeJamuPage() {
         </div>
       )}
 
-      {/* Modal Kawruh Gegodhongan */}
-      {showStoryModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-950/85 backdrop-blur-md font-sans">
-          <div className="relative max-w-lg w-full bg-stone-900 border-2 border-yellow-500/80 rounded-2xl p-6 shadow-2xl text-stone-100 space-y-4">
-            <h3 className="text-xl font-serif font-black text-yellow-400 flex items-center gap-2">
-              <span>📖</span> Kawruh 4 Gegodhongan Jamu Resi Darmo
-            </h3>
-            <div className="space-y-2.5 text-xs sm:text-sm text-stone-300 font-serif">
-              {HERB_PLANTS.map((p) => (
-                <p key={p.id}>
-                  • <strong className="text-emerald-300">{p.name} (3 lembar):</strong> {p.khasiat}
-                </p>
-              ))}
-            </div>
-            <div className="flex justify-end">
-              <button
-                type="button"
-                onClick={() => setShowStoryModal(false)}
-                className="px-5 py-2 rounded-xl bg-yellow-500 hover:bg-yellow-400 text-stone-950 font-bold text-xs shadow-md cursor-pointer"
-              >
-                Tutup
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Modal Pituduh Dolanan */}
-      {showHelpModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-950/85 backdrop-blur-md font-sans">
-          <div className="relative max-w-md w-full bg-stone-900 border-2 border-yellow-500/80 rounded-2xl p-6 shadow-2xl text-stone-100 space-y-3">
-            <h3 className="text-lg font-serif font-black text-yellow-400 flex items-center gap-2">
-              <span>❓</span> Pituduh Ngumpulake Jamu
-            </h3>
-            <p className="text-xs sm:text-sm text-stone-300 leading-relaxed font-serif">
-              1. Gerakake putri nganggo <strong>Analog 360°</strong> ing pojok kiwa ngisor (utawa tombol Panah / WASD) nyedhaki tanduran jamu sing sumunar.<br />
-              2. Sampeyan uga bisa langsung <strong>nutul (klik)</strong> tanduran jamu supaya putri mlaku methik godhonge.<br />
-              3. Kumpulna <strong>3 lembar (3/3)</strong> kanggo saben jinis: <em>Tapak Liman, Sirih, Sambiloto, lan Mindi</em>!
-            </p>
-            <div className="flex justify-end pt-1">
-              <button
-                type="button"
-                onClick={() => setShowHelpModal(false)}
-                className="px-4 py-2 rounded-xl bg-yellow-500 hover:bg-yellow-400 text-stone-950 font-black text-xs shadow-md cursor-pointer"
-              >
-                Ngerti
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
       <MissionCompletedBanner
         isCompleted={missionCompleted}
         isReplaying={isReplaying}
