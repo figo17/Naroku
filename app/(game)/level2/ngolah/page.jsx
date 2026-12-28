@@ -24,8 +24,8 @@ const NGOLAH_STEPS = [
     step: 2,
     title: 'Iris Cilik-cilik',
     short: 'Iris cilik-cilik',
-    actionLabel: '🔪 Iris Godhong',
-    desc: 'Tutul talenan & peso kanggo ngiris gegodhongan dadi cilik-cilik nganti 100%!',
+    actionLabel: '🔪 Iris nganggo Analog / Klik',
+    desc: 'Puter Analog (utawa tutul talenan) kanggo ngiris gegodhongan dadi cilik-cilik nganti 100%!',
     image: '/assets/level2/screen_ngolah_step2.jpg',
     rowTop: '45.5%',
     rowHeight: '13.5%',
@@ -94,6 +94,9 @@ export default function Level2NgolahJamuPage() {
   const cuciAccumRef = useRef(0);
   const prevCuciFrameRef = useRef(0);
   const cuciProgressRef = useRef(0);
+  const irisAccumRef = useRef(0);
+  const prevIrisFrameRef = useRef(0);
+  const irisProgressRef = useRef(0);
   const ulekAccumRef = useRef(0);
   const prevFrameRef = useRef(0);
   const ulekProgressRef = useRef(0);
@@ -105,6 +108,7 @@ export default function Level2NgolahJamuPage() {
   // 0 = Intro (Resi Darmo), 1..4 = Step aktif
   const [currentStep, setCurrentStep] = useState(0);
   const [cuciFrame, setCuciFrame] = useState(0); // 0..4 dikontrol langsung saka Analog
+  const [irisFrame, setIrisFrame] = useState(0); // 0..4 dikontrol Analog / klik talenan
   const [resiFrame, setResiFrame] = useState(0); // 0..5 dikontrol langsung saka Analog
   const [completedSteps, setCompletedSteps] = useState([]); // [1, 2, 3, 4]
   const [progress, setProgress] = useState({ 1: 0, 2: 0, 3: 0, 4: 0 });
@@ -244,6 +248,7 @@ export default function Level2NgolahJamuPage() {
         if (cur >= 100) return prev;
         const nextVal = Math.min(100, cur + amount);
         if (stepNum === 1) cuciProgressRef.current = nextVal;
+        if (stepNum === 2) irisProgressRef.current = nextVal;
         if (stepNum === 3) ulekProgressRef.current = nextVal;
         if (nextVal >= 100) {
           setTimeout(() => completeCurrentStep(stepNum), 80);
@@ -254,9 +259,9 @@ export default function Level2NgolahJamuPage() {
     [completeCurrentStep, playFxSound, spawnParticles]
   );
 
-  // Kontrol Analog 360° & WASD/Arrows kanggo Step 1 (Nresiki Godhong) & Step 3 (Ulek Nganti Halus)
+  // Kontrol Analog 360° & WASD/Arrows kanggo Step 1 (Nyuci), Step 2 (Iris), & Step 3 (Ngulek)
   useEffect(() => {
-    if (loading || (currentStep !== 1 && currentStep !== 3)) return;
+    if (loading || (currentStep !== 1 && currentStep !== 2 && currentStep !== 3)) return;
     const activeKeys = new Set();
     const keyVec = {
       ArrowUp: [0, -1],
@@ -306,6 +311,16 @@ export default function Level2NgolahJamuPage() {
           }
           if (cuciProgressRef.current < 100) {
             performStepAction(1, inc);
+          }
+        } else if (currentStep === 2) {
+          irisAccumRef.current += frameInc * 1.1;
+          const nextFrame = Math.floor(irisAccumRef.current) % 5;
+          if (nextFrame !== prevIrisFrameRef.current) {
+            prevIrisFrameRef.current = nextFrame;
+            setIrisFrame(nextFrame);
+          }
+          if (irisProgressRef.current < 100) {
+            performStepAction(2, inc);
           }
         } else {
           ulekAccumRef.current += frameInc;
@@ -381,10 +396,12 @@ export default function Level2NgolahJamuPage() {
         }
       `}</style>
 
-      {/* Preload Spritesheet Cuci Godhong & Resi Darmo Ngulek */}
+      {/* Preload Spritesheet Cuci, Iris Pisau & Resi Darmo Ngulek */}
       <div className="hidden" aria-hidden="true">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/assets/level2/cuci-godhong-sheet.png" alt="" />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/assets/level2/iris-pisau-sheet.png" alt="" />
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/assets/level2/resi-ngolah-sheet.png" alt="" />
       </div>
@@ -617,6 +634,25 @@ export default function Level2NgolahJamuPage() {
               />
             )}
 
+            {/* Sprite Animasi 5-Frame Pisau Ngiris Godhong (Tahap 2) */}
+            {currentStep === 2 && (
+              <div
+                aria-label="Pisau Ngiris Godhong Jamu"
+                className="absolute pointer-events-none z-20 transition-all duration-150"
+                style={{
+                  left: `${49 + (irisFrame % 4) * 5.2}%`,
+                  top: '72.0%',
+                  width: '24.5%',
+                  height: '13.8%',
+                  backgroundImage: "url('/assets/level2/iris-pisau-sheet.png')",
+                  backgroundSize: '500% 100%',
+                  backgroundPosition: `${(irisFrame / 4) * 100}% 0%`,
+                  backgroundRepeat: 'no-repeat',
+                  filter: 'drop-shadow(0 6px 10px rgba(0,0,0,0.4))',
+                }}
+              />
+            )}
+
             {/* Main Interactive Action Area (Basin / Board / Mortar / Kendhil) */}
             <button
               type="button"
@@ -625,6 +661,10 @@ export default function Level2NgolahJamuPage() {
                   if (currentStep === 1) {
                     cuciAccumRef.current += 1;
                     setCuciFrame(Math.floor(cuciAccumRef.current) % 5);
+                  }
+                  if (currentStep === 2) {
+                    irisAccumRef.current += 1;
+                    setIrisFrame(Math.floor(irisAccumRef.current) % 5);
                   }
                   if (currentStep === 3) {
                     ulekAccumRef.current += 1;
@@ -676,11 +716,11 @@ export default function Level2NgolahJamuPage() {
               </span>
             </div>
 
-            {/* Analog Joystick KHUSUS Tahap 1 (Nyuci) & Tahap 3 (Ngulek) */}
-            {(currentStep === 1 || currentStep === 3) && !isStepDone && (
+            {/* Analog Joystick KHUSUS Tahap 1 (Nyuci), Tahap 2 (Iris), & Tahap 3 (Ngulek) */}
+            {(currentStep === 1 || currentStep === 2 || currentStep === 3) && !isStepDone && (
               <AnalogJoystick
                 className={`absolute ${
-                  currentStep === 1 ? 'left-[36.8%] bottom-[4.5%]' : 'left-[59.9%] bottom-[2.6%]'
+                  currentStep === 3 ? 'left-[59.9%] bottom-[2.6%]' : 'left-[36.8%] bottom-[4.5%]'
                 } w-[10.4%] h-[18.2%] min-w-[70px] min-h-[70px] z-[35] ring-2 ring-yellow-400/80 shadow-[0_0_20px_rgba(250,204,21,0.55)]`}
                 onChange={(v) => {
                   analogRef.current = v;
