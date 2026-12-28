@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
@@ -11,30 +11,80 @@ import { recordLevel2Mission, hasCompletedLevel2Mission } from '@/lib/level2Prog
 import MissionCompletedBanner from '@/components/game/MissionCompletedBanner';
 import IntroSpeechBubbles from '@/components/game/IntroSpeechBubbles';
 
-const CROSS_SPEED = 16.0; // % per detik (alon lan alus nganti mentok tengen layar)
+const START_POS = { x: 24, y: 60 };
+const WALK_SPEED_X = 18.0; // % / detik
+const WALK_SPEED_Y = 22.0; // % / detik
+const CROSS_SPEED = 16.0;  // % / detik (alon nyebrang nganti mentok tengen)
+
+// 3 batang kayu interaktif: log1 & log3 di tepi kiri, log2 di seberang kanan (kebuka setelah 2 kayu dirakit!)
+const LOGS = [
+  {
+    id: 'log1',
+    label: 'Kayu 1',
+    side: 'left',
+    left: '33.0%',
+    top: '29.2%',
+    width: '14.5%',
+    height: '12.0%',
+    rotate: 11,
+    walkX: 40.2,
+    walkY: 42.0,
+  },
+  {
+    id: 'log3',
+    label: 'Kayu 2',
+    side: 'left',
+    left: '39.0%',
+    top: '78.2%',
+    width: '14.8%',
+    height: '14.2%',
+    rotate: 14,
+    walkX: 46.2,
+    walkY: 82.0,
+  },
+  {
+    id: 'log2',
+    label: 'Kayu Seberang',
+    side: 'right',
+    left: '65.5%',
+    top: '44.5%',
+    width: '18.5%',
+    height: '13.5%',
+    rotate: 8,
+    walkX: 75.5,
+    walkY: 56.5,
+  },
+];
+
+// Titik tepi sungai tempat menempel kayu
+const RIVER_DROP = { x: 47.5, y: 56.0 };
 
 function bridgePathY(x) {
-  if (x <= 40) return 63 - ((x - 22) / 18) * 5;
-  if (x <= 72) return 58 - Math.sin(((x - 40) / 32) * Math.PI) * 3.5;
-  return 58 + ((x - 72) / 26) * 4;
+  if (x <= 50) return 56;
+  if (x <= 72) return 56 - Math.sin(((x - 50) / 22) * Math.PI) * 3.0;
+  return 56 + ((x - 72) / 26) * 2.5;
 }
 
 export default function Level2KaliJembatanPage() {
   const router = useRouter();
   const supabase = createClient();
-  const containerRef = useRef(null);
   const doneRef = useRef(false);
-  const posXRef = useRef(22);
+  const analogRef = useRef({ x: 0, y: 0, active: false });
+  const keysRef = useRef(new Set());
+  const walkStopRef = useRef(null);
+  const autoTargetRef = useRef(null);
+
+  const posRef = useRef({ ...START_POS });
+  const carriedRef = useRef(null);
+  const placedRef = useRef([]);
 
   const [loading, setLoading] = useState(true);
-  const [isHoldingLog, setIsHoldingLog] = useState(false);
-  const [selectedLogId, setSelectedLogId] = useState(null);
-  const [pointerPos, setPointerPos] = useState({ xPercent: 50, yPercent: 50 });
-  const [isHoveringRiver, setIsHoveringRiver] = useState(false);
+  const [charPos, setCharPos] = useState(START_POS);
+  const [facingLeft, setFacingLeft] = useState(false);
+  const [isWalking, setIsWalking] = useState(false);
 
-  const [placedLogs, setPlacedLogs] = useState([]);
-  const [bridgeBuilt, setBridgeBuilt] = useState(false);
-  const [charPos, setCharPos] = useState({ x: 22, y: 63 });
+  const [carriedLog, setCarriedLog] = useState(null); // logId | null
+  const [placedLogs, setPlacedLogs] = useState([]);   // [logId, ...]
   const [isCrossing, setIsCrossing] = useState(false);
   const [introDismissed, setIntroDismissed] = useState(false);
   const [toast, setToast] = useState(null);
@@ -57,11 +107,62 @@ export default function Level2KaliJembatanPage() {
 
   useEffect(() => {
     if (!toast) return;
-    const t = setTimeout(() => setToast(null), 2600);
+    const t = setTimeout(() => setToast(null), 2800);
     return () => clearTimeout(t);
   }, [toast]);
 
-  // Mlaku alon nyebrang jembatan kayu nganti mentok tepi tengen layar (x >= 97.5%)
+  const pickupLog = useCallback((log) => {
+    if (carriedRef.current || placedRef.current.includes(log.id) || doneRef.current) return;
+    if (log.side === 'right' && placedRef.current.length < 2) {
+      setToast({
+        type: 'info',
+        text: '⚠️ Rakit dhisik 2 batang kayu ing kali supaya bisa nyebrang njupuk kayu seberang!',
+      });
+      return;
+    }
+    setIntroDismissed(true);
+    carriedRef.current = log.id;
+    setCarriedLog(log.id);
+    setToast({
+      type: 'success',
+      text: `🪵 ${log.label} dijupuk! Gawa menyang ngarep kali kanggo masang jembatan.`,
+    });
+  }, []);
+
+  const placeCarriedLog = useCallback(() => {
+    const id = carriedRef.current;
+    if (!id || placedRef.current.includes(id) || doneRef.current) return;
+
+    carriedRef.current = null;
+    setCarriedLog(null);
+
+    const next = [...placedRef.current, id];
+    placedRef.current = next;
+    setPlacedLogs(next);
+
+    if (next.length === 1) {
+      setToast({
+        type: 'success',
+        text: '🪵 Kayu 1/3 terpasang! Jupuk 1 kayu maneh ing sisih kiwa.',
+      });
+    } else if (next.length === 2) {
+      setToast({
+        type: 'success',
+        text: '🌉 Kayu 2/3 terpasang! Saiki bisa nyebrang njupuk kayu ing seberang kali!',
+      });
+    } else {
+      doneRef.current = true;
+      autoTargetRef.current = null;
+      recordLevel2Mission(supabase, 'kali');
+      setToast({
+        type: 'success',
+        text: '🌉 Jembatan kayu dadi 3/3! Nyebrang nganti mentok seberang kali...',
+      });
+      setIsCrossing(true);
+    }
+  }, [supabase]);
+
+  // Auto-cross jembatan setelah 3/3 kayu terpasang
   useEffect(() => {
     if (!isCrossing) return;
     let rafId = null;
@@ -71,12 +172,16 @@ export default function Level2KaliJembatanPage() {
       const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
       lastTime = now;
 
-      const nx = Math.min(98, posXRef.current + CROSS_SPEED * dt);
-      posXRef.current = nx;
-      setCharPos({ x: nx, y: bridgePathY(nx) });
+      const nx = Math.min(98, posRef.current.x + CROSS_SPEED * dt);
+      const next = { x: nx, y: bridgePathY(nx) };
+      posRef.current = next;
+      setFacingLeft(false);
+      setIsWalking(true);
+      setCharPos(next);
 
       if (nx >= 97.5) {
         setIsCrossing(false);
+        setIsWalking(false);
         router.push('/level2/jurang');
         return;
       }
@@ -89,70 +194,109 @@ export default function Level2KaliJembatanPage() {
     };
   }, [isCrossing, router]);
 
-  const updatePointer = (clientX, clientY) => {
-    if (!containerRef.current) return false;
-    const rect = containerRef.current.getBoundingClientRect();
-    const xPercent = ((clientX - rect.left) / rect.width) * 100;
-    const yPercent = ((clientY - rect.top) / rect.height) * 100;
-    setPointerPos({ xPercent, yPercent });
+  // Loop jalan bebas 360° (Analog + WASD/Arrows + klik target kayu/sungai)
+  useEffect(() => {
+    if (loading) return;
+    let rafId = null;
+    let lastTime = performance.now();
 
-    const inRiverZone = xPercent >= 40 && xPercent <= 74 && yPercent >= 33 && yPercent <= 77;
-    setIsHoveringRiver(inRiverZone);
-    return inRiverZone;
-  };
+    const loop = (now) => {
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+      lastTime = now;
 
-  const handleLogPickup = (logId, clientX, clientY) => {
-    if (placedLogs.includes(logId) || bridgeBuilt) return;
-    setSelectedLogId(logId);
-    setIsHoldingLog(true);
-    updatePointer(clientX, clientY);
-  };
+      if (!doneRef.current) {
+        let ix = analogRef.current.active ? analogRef.current.x : 0;
+        let iy = analogRef.current.active ? analogRef.current.y : 0;
+        const keys = keysRef.current;
+        if (keys.has('ArrowLeft') || keys.has('KeyA')) ix -= 1;
+        if (keys.has('ArrowRight') || keys.has('KeyD')) ix += 1;
+        if (keys.has('ArrowUp') || keys.has('KeyW')) iy -= 1;
+        if (keys.has('ArrowDown') || keys.has('KeyS')) iy += 1;
 
-  const handlePointerMove = (e) => {
-    if (isHoldingLog) updatePointer(e.clientX, e.clientY);
-  };
+        let dx = 0;
+        let dy = 0;
+        const mag = Math.hypot(ix, iy);
+        if (mag > 0.08) {
+          autoTargetRef.current = null;
+          setIntroDismissed(true);
+          const norm = mag > 1 ? 1 / mag : 1;
+          dx = ix * norm * WALK_SPEED_X * dt;
+          dy = iy * norm * WALK_SPEED_Y * dt;
+        } else if (autoTargetRef.current) {
+          const t = autoTargetRef.current;
+          const vx = t.x - posRef.current.x;
+          const vy = t.y - posRef.current.y;
+          const d = Math.hypot(vx, vy);
+          if (d <= 2.4) {
+            autoTargetRef.current = null;
+            if (t.type === 'log') pickupLog(t.log);
+            else if (t.type === 'river') placeCarriedLog();
+          } else {
+            dx = (vx / d) * WALK_SPEED_X * 1.1 * dt;
+            dy = (vy / d) * WALK_SPEED_Y * 1.1 * dt;
+          }
+        }
 
-  const handleTouchMove = (e) => {
-    if (isHoldingLog && e.touches[0]) updatePointer(e.touches[0].clientX, e.touches[0].clientY);
-  };
+        if (Math.abs(dx) > 0.01 || Math.abs(dy) > 0.01) {
+          if (dx < -0.02) setFacingLeft(true);
+          else if (dx > 0.02) setFacingLeft(false);
 
-  const placeLogOnBridge = (logId) => {
-    if (placedLogs.includes(logId) || doneRef.current) return;
+          setIsWalking(true);
+          if (walkStopRef.current) clearTimeout(walkStopRef.current);
+          walkStopRef.current = setTimeout(() => setIsWalking(false), 160);
 
-    const nextPlaced = [...placedLogs, logId];
-    setPlacedLogs(nextPlaced);
-    setIsHoldingLog(false);
-    setIsHoveringRiver(false);
-    setSelectedLogId(null);
+          const cur = posRef.current;
+          const maxBridgeX = placedRef.current.length >= 2 ? 82 : 51;
+          const nx = Math.max(12, Math.min(maxBridgeX, cur.x + dx));
+          const ny = Math.max(30, Math.min(90, cur.y + dy));
+          const next = { x: nx, y: ny };
+          posRef.current = next;
+          setCharPos(next);
 
-    if (nextPlaced.length < 3) {
-      setToast({
-        type: 'success',
-        text: `🪵 Kayu ${nextPlaced.length}/3 terpasang! Susun ${3 - nextPlaced.length} kayu maneh!`,
-      });
-    } else {
-      doneRef.current = true;
-      setBridgeBuilt(true);
-      recordLevel2Mission(supabase, 'kali');
-      setToast({
-        type: 'success',
-        text: '🌉 Jembatan dadi! Nyebrang nganti mentok seberang kali...',
-      });
-      setIsCrossing(true);
-    }
-  };
+          // Proximity auto-pickup kayu
+          if (!carriedRef.current) {
+            for (const lg of LOGS) {
+              if (placedRef.current.includes(lg.id)) continue;
+              if (lg.side === 'right' && placedRef.current.length < 2) continue;
+              if (Math.hypot(nx - lg.walkX, ny - lg.walkY) < 8.5) {
+                pickupLog(lg);
+                break;
+              }
+            }
+          } else {
+            // Proximity auto-place di depan sungai (sisi kiri atau tepi jembatan kanan)
+            const nearLeftBank = Math.hypot(nx - RIVER_DROP.x, ny - RIVER_DROP.y) < 9.5;
+            const nearRightBridge =
+              placedRef.current.length >= 2 && Math.hypot(nx - 68.0, ny - 55.5) < 9.0;
+            if (nearLeftBank || nearRightBridge) {
+              placeCarriedLog();
+            }
+          }
+        }
+      }
 
-  const handlePointerUp = () => {
-    if (!isHoldingLog) return;
-    if (isHoveringRiver && selectedLogId) {
-      placeLogOnBridge(selectedLogId);
-    } else {
-      setIsHoldingLog(false);
-      setIsHoveringRiver(false);
-      setSelectedLogId(null);
-      setToast({ type: 'info', text: 'Seret batang kayu menyang banyu kali supaya dadi jembatan!' });
-    }
-  };
+      rafId = requestAnimationFrame(loop);
+    };
+
+    const down = (e) => {
+      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyW', 'KeyA', 'KeyS', 'KeyD'].includes(e.code)) {
+        e.preventDefault();
+        keysRef.current.add(e.code);
+      }
+    };
+    const up = (e) => keysRef.current.delete(e.code);
+
+    window.addEventListener('keydown', down);
+    window.addEventListener('keyup', up);
+    rafId = requestAnimationFrame(loop);
+
+    return () => {
+      window.removeEventListener('keydown', down);
+      window.removeEventListener('keyup', up);
+      cancelAnimationFrame(rafId);
+      if (walkStopRef.current) clearTimeout(walkStopRef.current);
+    };
+  }, [loading, pickupLog, placeCarriedLog]);
 
   if (loading) {
     return (
@@ -164,25 +308,24 @@ export default function Level2KaliJembatanPage() {
   }
 
   return (
-    <div
-      className="relative w-screen h-screen bg-[#020705] text-stone-100 flex flex-col items-center justify-center overflow-hidden select-none font-sans"
-      onPointerMove={handlePointerMove}
-      onPointerUp={handlePointerUp}
-      onTouchMove={handleTouchMove}
-      onTouchEnd={handlePointerUp}
-    >
-      <div
-        ref={containerRef}
-        className="relative w-full h-full max-w-[calc(100vh*16/9)] max-h-[calc(100vw*9/16)] aspect-[16/9] overflow-hidden shadow-2xl select-none"
-      >
+    <div className="relative w-screen h-screen bg-[#020705] text-stone-100 flex flex-col items-center justify-center overflow-hidden select-none font-sans">
+      <div className="relative w-full h-full max-w-[calc(100vh*16/9)] max-h-[calc(100vw*9/16)] aspect-[16/9] overflow-hidden shadow-2xl select-none">
+        {/* Background kali bersih tanpa 3 batang kayu statis */}
         <Image
-          src="/assets/level2/screen_kali_jembatan_clean.jpg"
+          src="/assets/level2/screen_kali_kosong.jpg"
           alt="Alas Gunung Wilis - Kali Banter"
           fill
           priority
           sizes="100vw"
           className="object-contain object-center"
         />
+
+        {/* Top Navbar Hitboxes (Unified 16:9 Header) */}
+        <Link href="/beranda" title="Rara Kuning - Beranda" className="absolute left-[1.5%] top-[0.5%] w-[28.0%] h-[8.5%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30" />
+        <Link href="/beranda" title="Menu" className="absolute left-[33.0%] top-[1.5%] w-[6.2%] h-[6.5%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30" />
+        <Link href="/cptp" title="CP/TP" className="absolute left-[42.8%] top-[1.5%] w-[7.0%] h-[6.5%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30" />
+        <Link href="/profile" title="Profil Murid" className="absolute left-[53.2%] top-[1.5%] w-[11.2%] h-[6.5%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30" />
+        <Link href="/pengembang" title="Profil Pengembang" className="absolute left-[67.8%] top-[1.5%] w-[16.8%] h-[6.5%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30" />
 
         {/* Status Badge Susunan Kayu */}
         <div className="absolute top-[20%] right-4 z-[35] flex items-center gap-2 px-4 py-1.5 rounded-full bg-stone-950/90 border border-yellow-400/80 shadow-2xl">
@@ -203,59 +346,121 @@ export default function Level2KaliJembatanPage() {
           </div>
         </div>
 
-        {/* River Crossing Drop Zone */}
-        <div
+        {/* River Crossing Drop Zone (bisa diklik saat membawa kayu supaya karakter langsung menghampiri & memasang) */}
+        <button
+          type="button"
           onClick={() => {
-            if (isHoldingLog && selectedLogId) placeLogOnBridge(selectedLogId);
+            if (!carriedLog) return;
+            setIntroDismissed(true);
+            autoTargetRef.current = {
+              type: 'river',
+              x: placedLogs.length >= 2 && posRef.current.x > 60 ? 68.0 : RIVER_DROP.x,
+              y: RIVER_DROP.y,
+            };
           }}
-          className={`absolute left-[40.0%] top-[33.0%] w-[34.0%] h-[44.0%] rounded-3xl z-20 cursor-pointer transition-all flex flex-col items-center justify-center ${
-            isHoveringRiver
-              ? 'ring-4 ring-yellow-400 bg-yellow-400/25 scale-105'
-              : isHoldingLog
-              ? 'ring-2 ring-emerald-400/80 bg-cyan-500/20 animate-pulse'
-              : ''
+          title="Pasang kayu ing kali"
+          className={`absolute left-[46.0%] top-[44.0%] w-[26.0%] h-[24.0%] rounded-3xl z-20 cursor-pointer transition-all flex items-center justify-center ${
+            carriedLog
+              ? 'ring-2 ring-yellow-300/90 bg-cyan-400/20 animate-pulse'
+              : 'bg-transparent pointer-events-none'
           }`}
         >
-          {isHoldingLog && (
-            <div className="px-3.5 py-1.5 rounded-full bg-stone-950/90 border border-yellow-400 text-yellow-300 text-[11px] sm:text-xs font-bold shadow-2xl animate-bounce whitespace-nowrap">
-              🌊 Selehake kayu {placedLogs.length + 1} ing kéné!
-            </div>
+          {carriedLog && (
+            <span className="px-3 py-1 rounded-full bg-stone-950/90 border border-yellow-400 text-yellow-200 text-[10px] sm:text-xs font-bold shadow-xl">
+              🌊 Tempel kayu ({placedLogs.length + 1}/3)
+            </span>
           )}
-        </div>
+        </button>
 
-        {/* Jembatan 3 Kayu */}
+        {/* Jembatan 1..3 Kayu yang sudah terpasang */}
         {placedLogs.length > 0 && (
-          <div className="absolute left-[42.5%] top-[39.0%] w-[31.0%] h-[26.0%] z-[25] pointer-events-none">
+          <div className="absolute left-[48.0%] top-[44.5%] w-[26.5%] h-[22.0%] z-[24] pointer-events-none">
             {placedLogs.length >= 1 && (
               <div
-                className="absolute left-[0%] top-[0%] w-[94%] h-[60%]"
-                style={{ transform: 'rotate(-11deg)', filter: 'drop-shadow(0 10px 14px rgba(0,0,0,0.85))' }}
+                className="absolute left-[0%] top-[0%] w-[94%] h-[58%]"
+                style={{ transform: 'rotate(-8deg)', filter: 'drop-shadow(0 8px 12px rgba(0,0,0,0.85))' }}
               >
-                <Image src="/assets/level2/item-kayu-jembatan.png" alt="Kayu 1" fill priority sizes="300px" className="object-contain" />
+                <Image src="/assets/level2/item-kayu-jembatan.png" alt="Kayu 1" fill priority sizes="260px" className="object-contain" />
               </div>
             )}
             {placedLogs.length >= 2 && (
               <div
-                className="absolute left-[2%] top-[20%] w-[96%] h-[62%]"
-                style={{ transform: 'rotate(-10deg)', filter: 'drop-shadow(0 12px 16px rgba(0,0,0,0.85))' }}
+                className="absolute left-[2%] top-[22%] w-[96%] h-[60%]"
+                style={{ transform: 'rotate(-7deg)', filter: 'drop-shadow(0 10px 14px rgba(0,0,0,0.85))' }}
               >
-                <Image src="/assets/level2/item-kayu-jembatan.png" alt="Kayu 2" fill priority sizes="300px" className="object-contain" />
+                <Image src="/assets/level2/item-kayu-jembatan.png" alt="Kayu 2" fill priority sizes="260px" className="object-contain" />
               </div>
             )}
             {placedLogs.length >= 3 && (
               <div
-                className="absolute left-[4%] top-[40%] w-[98%] h-[64%]"
-                style={{ transform: 'rotate(-9deg)', filter: 'drop-shadow(0 15px 20px rgba(0,0,0,0.9))' }}
+                className="absolute left-[4%] top-[44%] w-[98%] h-[62%]"
+                style={{ transform: 'rotate(-6deg)', filter: 'drop-shadow(0 12px 18px rgba(0,0,0,0.9))' }}
               >
-                <Image src="/assets/level2/item-kayu-jembatan.png" alt="Kayu 3" fill priority sizes="320px" className="object-contain" />
+                <Image src="/assets/level2/item-kayu-jembatan.png" alt="Kayu 3" fill priority sizes="280px" className="object-contain" />
               </div>
             )}
           </div>
         )}
 
-        {/* BUBBLE PACELATHON AWAL SCENE (SADURUNGE MAJU) */}
+        {/* 3 Batang Kayu Dinamis (LANGSUNG HILANG dari tanah saat diambil atau terpasang!) */}
+        {LOGS.map((lg) => {
+          const isGone = carriedLog === lg.id || placedLogs.includes(lg.id);
+          if (isGone) return null;
+          const isLockedRight = lg.side === 'right' && placedLogs.length < 2;
+
+          return (
+            <button
+              key={lg.id}
+              type="button"
+              onClick={() => {
+                setIntroDismissed(true);
+                if (isLockedRight) {
+                  setToast({
+                    type: 'info',
+                    text: '⚠️ Rakit dhisik 2 batang kayu ing kali supaya bisa nyebrang njupuk kayu seberang!',
+                  });
+                  return;
+                }
+                if (carriedLog) {
+                  setToast({
+                    type: 'info',
+                    text: '🌊 Gawa kayu sing lagi kokcekeli menyang ngarep kali dhisik!',
+                  });
+                  return;
+                }
+                autoTargetRef.current = { type: 'log', log: lg, x: lg.walkX, y: lg.walkY };
+              }}
+              style={{
+                left: lg.left,
+                top: lg.top,
+                width: lg.width,
+                height: lg.height,
+                transform: `rotate(${lg.rotate}deg)`,
+              }}
+              title={isLockedRight ? 'Rakit 2 kayu dhisik kanggo nyebrang' : `Hampiri & jupuk ${lg.label}`}
+              className={`absolute z-25 cursor-pointer transition-transform ${
+                isLockedRight ? 'opacity-85 hover:scale-105' : 'hover:scale-105 animate-pulse'
+              }`}
+            >
+              <Image
+                src="/assets/level2/item-kayu-jembatan.png"
+                alt={lg.label}
+                fill
+                sizes="220px"
+                className="object-contain drop-shadow-[0_6px_12px_rgba(0,0,0,0.85)]"
+              />
+              {isLockedRight && (
+                <span className="absolute -top-2 right-1 px-2 py-0.5 rounded-full bg-stone-950/90 border border-amber-400 text-amber-200 text-[9px] font-bold">
+                  🔒 2/3
+                </span>
+              )}
+            </button>
+          );
+        })}
+
+        {/* BUBBLE PACELATHON AWAL SCENE */}
         <IntroSpeechBubbles
-          visible={!introDismissed && !isCrossing && placedLogs.length === 0 && !bridgeBuilt}
+          visible={!introDismissed && !isCrossing && placedLogs.length === 0 && !carriedLog}
           onDismiss={() => setIntroDismissed(true)}
           left="1.5%"
           bottom="64%"
@@ -270,7 +475,7 @@ export default function Level2KaliJembatanPage() {
           }}
         />
 
-        {/* SPRITE 2D PIXEL ART MLAKU ALON NGANTI MENTOK TEPI TENGEN */}
+        {/* SPRITE 2D PIXEL ART (Kayu menempel di tangan Rara Kuning saat dibawa!) */}
         <div
           className="absolute z-30 pointer-events-none"
           style={{
@@ -279,77 +484,26 @@ export default function Level2KaliJembatanPage() {
             transform: 'translate(-50%, -100%)',
           }}
         >
-          <PixelRoroPair isWalking={isCrossing} heightCss="clamp(68px, 19vh, 134px)" />
+          <PixelRoroPair
+            isWalking={isWalking}
+            facingLeft={facingLeft}
+            heightCss="clamp(64px, 18vh, 126px)"
+            kuningHandItem={carriedLog ? '/assets/level2/item-kayu-jembatan.png' : null}
+            kuningHandItemStyle={{
+              left: '58%',
+              bottom: '34%',
+              width: '78%',
+              height: '44%',
+              transform: facingLeft ? 'scaleX(-1) rotate(-8deg)' : 'rotate(-8deg)',
+              transformOrigin: 'center center',
+            }}
+          />
         </div>
 
-        {/* 3 Logs & Buttons */}
-        {[
-          { id: 'log1', box: 'left-[33.5%] top-[13.0%] w-[13.0%] h-[9.0%]', btn: 'left-[47.0%] top-[15.5%] w-[11.5%] h-[6.8%]' },
-          { id: 'log2', box: 'left-[66.0%] top-[29.5%] w-[17.5%] h-[12.0%]', btn: 'left-[84.0%] top-[32.5%] w-[11.5%] h-[6.8%]' },
-          { id: 'log3', box: 'left-[38.5%] top-[75.0%] w-[14.5%] h-[14.0%]', btn: 'left-[53.5%] top-[80.5%] w-[11.5%] h-[6.8%]' },
-        ].map((lg) => {
-          const used = placedLogs.includes(lg.id);
-          return (
-            <React.Fragment key={lg.id}>
-              <div
-                onPointerDown={(e) => {
-                  e.preventDefault();
-                  handleLogPickup(lg.id, e.clientX, e.clientY);
-                }}
-                onTouchStart={(e) => {
-                  if (e.touches[0]) handleLogPickup(lg.id, e.touches[0].clientX, e.touches[0].clientY);
-                }}
-                className={`absolute ${lg.box} rounded-xl z-20 cursor-grab transition-all ${
-                  used ? 'opacity-25 pointer-events-none' : 'hover:ring-2 hover:ring-yellow-400/80 hover:bg-yellow-400/15'
-                }`}
-              />
-              <button
-                type="button"
-                disabled={used || bridgeBuilt}
-                onPointerDown={(e) => {
-                  e.preventDefault();
-                  handleLogPickup(lg.id, e.clientX, e.clientY);
-                }}
-                onTouchStart={(e) => {
-                  if (e.touches[0]) handleLogPickup(lg.id, e.touches[0].clientX, e.touches[0].clientY);
-                }}
-                className={`absolute ${lg.btn} rounded-full bg-transparent transition-all z-20 flex items-center justify-center ${
-                  used ? 'opacity-25 pointer-events-none' : 'hover:bg-yellow-400/25 hover:ring-2 hover:ring-yellow-300 cursor-pointer'
-                }`}
-              >
-                {used && (
-                  <span className="px-2 py-0.5 rounded-full bg-emerald-900/90 border border-emerald-400 text-emerald-200 text-[9px] font-bold">
-                    ✓
-                  </span>
-                )}
-              </button>
-            </React.Fragment>
-          );
-        })}
-
-        {isHoldingLog && (
-          <div
-            style={{
-              position: 'absolute',
-              left: `${pointerPos.xPercent}%`,
-              top: `${pointerPos.yPercent}%`,
-              transform: 'translate(-50%, -50%) rotate(-10deg)',
-              zIndex: 50,
-              pointerEvents: 'none',
-            }}
-            className="flex flex-col items-center select-none"
-          >
-            <div className="relative w-36 h-20 sm:w-48 sm:h-28 drop-shadow-[0_20px_30px_rgba(0,0,0,0.95)]">
-              <Image src="/assets/level2/item-kayu-jembatan.png" alt="Kayu" fill priority sizes="200px" className="object-contain" />
-            </div>
-          </div>
-        )}
-
+        {/* Analog Kontroler 360° */}
         <AnalogJoystick
-          onChange={({ x, active }) => {
-            if (active && x < -0.8 && !bridgeBuilt && placedLogs.length === 0) {
-              router.push('/level2/alas');
-            }
+          onChange={(v) => {
+            analogRef.current = v;
           }}
         />
 
