@@ -619,7 +619,7 @@ export default function Level2NgolahJamuPage() {
             {currentStep === 1 && (
               <div
                 aria-label="Nresiki Godhong Jamu"
-                className="absolute pointer-events-none z-20"
+                className="absolute pointer-events-none z-30"
                 style={{
                   left: '51.5%',
                   top: '57.5%',
@@ -638,17 +638,17 @@ export default function Level2NgolahJamuPage() {
             {currentStep === 2 && (
               <div
                 aria-label="Pisau Ngiris Godhong Jamu"
-                className="absolute pointer-events-none z-20 transition-all duration-150"
+                className="absolute pointer-events-none z-30"
                 style={{
-                  left: `${49 + (irisFrame % 4) * 5.2}%`,
-                  top: '72.0%',
-                  width: '24.5%',
-                  height: '13.8%',
+                  left: `${50 + (irisFrame % 4) * 4.5}%`,
+                  top: '66.0%',
+                  width: '28.0%',
+                  height: '18.5%',
                   backgroundImage: "url('/assets/level2/iris-pisau-sheet.png')",
                   backgroundSize: '500% 100%',
                   backgroundPosition: `${(irisFrame / 4) * 100}% 0%`,
                   backgroundRepeat: 'no-repeat',
-                  filter: 'drop-shadow(0 6px 10px rgba(0,0,0,0.4))',
+                  filter: 'drop-shadow(0 6px 12px rgba(0,0,0,0.5))',
                 }}
               />
             )}
