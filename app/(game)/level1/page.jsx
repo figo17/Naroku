@@ -991,43 +991,6 @@ export default function Level1OrientasiTokohPage() {
       )}
 
       {/* ========================================================
-          MODAL: LEVEL 2 KABUKAK (LEVEL 2 UNLOCKED)
-         ======================================================== */}
-      {showUnlockLevel2Modal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-950/85 backdrop-blur-md animate-fade-in font-sans">
-          <div className="relative max-w-md w-full bg-stone-900 border-2 border-emerald-500/80 rounded-2xl p-6 shadow-2xl text-center text-stone-100">
-            <div className="w-16 h-16 rounded-full bg-emerald-950/80 border-2 border-emerald-500/80 text-emerald-400 text-3xl flex items-center justify-center mx-auto mb-4 shadow-lg animate-bounce">
-              🎉
-            </div>
-
-            <h3 className="text-xl font-serif font-black text-yellow-400">
-              Sampurna! Level 2 Wis Kabukak!
-            </h3>
-
-            <p className="mt-3 text-xs sm:text-sm text-stone-300 leading-relaxed">
-              Kabeh wangsulan 4 tokoh ing Level 1 kasil disimpen lan lengkap. Panjenengan wis siap nglajengake lelampahan menyang <strong>Adegan 2: Cengkorongan Crita</strong>!
-            </p>
-
-            <div className="mt-6 flex flex-col sm:flex-row gap-2.5 justify-center">
-              <Link
-                href="/level2"
-                className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-yellow-500 hover:from-emerald-400 hover:to-yellow-400 text-stone-950 font-black text-xs sm:text-sm shadow-lg active:scale-95 transition-all flex items-center justify-center gap-1.5"
-              >
-                <span>➜</span> Lanjut menyang Adegan 2
-              </Link>
-              <button
-                type="button"
-                onClick={() => setShowUnlockLevel2Modal(false)}
-                className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-stone-800 hover:bg-stone-700 border border-stone-600 text-stone-300 font-bold text-xs sm:text-sm transition-all"
-              >
-                Tetep ing Kene
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* ========================================================
           MODAL: PITUDUH CARA NGERJAKAKE (HELP)
          ======================================================== */}
       {showHelpModal && (
