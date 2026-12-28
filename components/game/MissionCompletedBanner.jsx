@@ -18,7 +18,7 @@ export default function MissionCompletedBanner({
   if (!isCompleted || isReplaying) return null;
 
   return (
-    <div className="fixed bottom-3 right-3 sm:bottom-4 sm:right-4 z-[60] flex flex-wrap items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-950/95 border-2 border-emerald-400/85 text-emerald-100 shadow-2xl backdrop-blur-md select-none">
+    <div className="fixed bottom-1.5 left-1/2 -translate-x-1/2 z-[60] flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-950/95 border border-emerald-400/85 text-emerald-100 shadow-2xl backdrop-blur-md select-none max-w-[92vw]">
       <span className="text-[10px] sm:text-xs font-extrabold flex items-center gap-1 whitespace-nowrap">
         <span>🔒</span>
         <span>Misi Rampung</span>
