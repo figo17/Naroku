@@ -49,12 +49,12 @@ export default function StudentProfilePage() {
             .eq('id', prof.class_id)
             .maybeSingle();
           if (cls) {
-            setKelas(cls.nama_kelas || 'Kelas 12');
+            setKelas(cls.nama_kelas || '12');
           } else {
-            setKelas('Kelas 12');
+            setKelas('12');
           }
         } else {
-          setKelas('Kelas 12');
+          setKelas('12');
         }
       } catch (err) {
         console.error('Error loading profile:', err);
