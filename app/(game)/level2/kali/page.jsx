@@ -488,14 +488,24 @@ export default function Level2KaliJembatanPage() {
             isWalking={isWalking}
             facingLeft={facingLeft}
             heightCss="clamp(64px, 18vh, 126px)"
-            kuningHandItem={carriedLog ? '/assets/level2/item-kayu-jembatan.png' : null}
+            kuningHandItem={
+              carriedLog ? (
+                <Image
+                  src="/assets/level2/item-kayu-jembatan.png"
+                  alt="Kayu Jembatan"
+                  fill
+                  sizes="160px"
+                  className="object-contain drop-shadow-[0_6px_12px_rgba(0,0,0,0.85)]"
+                />
+              ) : null
+            }
             kuningHandItemStyle={{
-              left: '58%',
-              bottom: '34%',
-              width: '78%',
-              height: '44%',
-              transform: facingLeft ? 'scaleX(-1) rotate(-8deg)' : 'rotate(-8deg)',
-              transformOrigin: 'center center',
+              left: '62%',
+              top: '56%',
+              width: '138%',
+              aspectRatio: '640 / 309',
+              transform: 'translate(-20%, -50%) rotate(-10deg)',
+              zIndex: 5,
             }}
           />
         </div>
