@@ -167,27 +167,6 @@ export default function StudentHomePage() {
         </div>
       </main>
 
-      {/* Compact Bottom Shortcuts + Footer */}
-      <footer className="relative z-20 w-full px-4 py-1.5 bg-[#021009]/90 border-t border-emerald-950 flex flex-wrap items-center justify-between gap-2 text-[11px]">
-        <div className="flex flex-wrap items-center justify-center gap-3 font-semibold text-emerald-200/90 mx-auto sm:mx-0">
-          <Link href="/profile" className="hover:text-yellow-400 flex items-center gap-1 transition-colors">
-            <span>👤</span> Profil Murid
-          </Link>
-          <span className="text-emerald-700">•</span>
-          <Link href="/cptp" className="hover:text-yellow-400 flex items-center gap-1 transition-colors">
-            <span>📖</span> Capaian Pasinaon (CP/TP)
-          </Link>
-          <span className="text-emerald-700">•</span>
-          <Link href="/pengembang" className="hover:text-yellow-400 flex items-center gap-1 transition-colors">
-            <span>👩‍💻</span> Profil Pengembang
-          </Link>
-        </div>
-
-        <span className="hidden md:inline text-emerald-400/70">
-          Naroku Adventure • Media Pasinaon Basa Jawa Legenda Grojogan Rara Kuning
-        </span>
-      </footer>
-
       <LockedSceneAlert alert={lockAlert} onClose={clearLockAlert} />
     </div>
   );
