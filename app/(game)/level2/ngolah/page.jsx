@@ -14,8 +14,8 @@ const NGOLAH_STEPS = [
     step: 1,
     title: 'Nresiki Godhong',
     short: 'Resiki godhong-godhongé',
-    actionLabel: '💧 Kumbah Godhong',
-    desc: 'Tutul / gosok banyu ing tampah kanggo ngresiki gegodhongan jamu nganti 100%!',
+    actionLabel: '🕹️ Kumbah nganggo Analog',
+    desc: 'Puter Analog (utawa tutul tampah) kanggo ngresiki gegodhongan jamu nganti 100%!',
     image: '/assets/level2/screen_ngolah_step1.jpg',
     rowTop: '30.5%',
     rowHeight: '14.5%',
@@ -91,6 +91,9 @@ export default function Level2NgolahJamuPage() {
   const lastSoundRef = useRef(0);
   const analogRef = useRef({ x: 0, y: 0, active: false });
   const prevInputRef = useRef({ x: 0, y: 0 });
+  const cuciAccumRef = useRef(0);
+  const prevCuciFrameRef = useRef(0);
+  const cuciProgressRef = useRef(0);
   const ulekAccumRef = useRef(0);
   const prevFrameRef = useRef(0);
   const ulekProgressRef = useRef(0);
@@ -101,6 +104,7 @@ export default function Level2NgolahJamuPage() {
 
   // 0 = Intro (Resi Darmo), 1..4 = Step aktif
   const [currentStep, setCurrentStep] = useState(0);
+  const [cuciFrame, setCuciFrame] = useState(0); // 0..4 dikontrol langsung saka Analog
   const [resiFrame, setResiFrame] = useState(0); // 0..5 dikontrol langsung saka Analog
   const [completedSteps, setCompletedSteps] = useState([]); // [1, 2, 3, 4]
   const [progress, setProgress] = useState({ 1: 0, 2: 0, 3: 0, 4: 0 });
@@ -239,6 +243,7 @@ export default function Level2NgolahJamuPage() {
         const cur = prev[stepNum] || 0;
         if (cur >= 100) return prev;
         const nextVal = Math.min(100, cur + amount);
+        if (stepNum === 1) cuciProgressRef.current = nextVal;
         if (stepNum === 3) ulekProgressRef.current = nextVal;
         if (nextVal >= 100) {
           setTimeout(() => completeCurrentStep(stepNum), 80);
@@ -249,9 +254,9 @@ export default function Level2NgolahJamuPage() {
     [completeCurrentStep, playFxSound, spawnParticles]
   );
 
-  // Kontrol Analog 360° & WASD/Arrows kanggo Step 3 (Ulek Nganti Halus)
+  // Kontrol Analog 360° & WASD/Arrows kanggo Step 1 (Nresiki Godhong) & Step 3 (Ulek Nganti Halus)
   useEffect(() => {
-    if (loading || currentStep !== 3) return;
+    if (loading || (currentStep !== 1 && currentStep !== 3)) return;
     const activeKeys = new Set();
     const keyVec = {
       ArrowUp: [0, -1],
@@ -290,15 +295,28 @@ export default function Level2NgolahJamuPage() {
       const moving = analogRef.current.active || activeKeys.size > 0;
       if (moving && (mag > 0.14 || deltaMove > 0.02)) {
         const frameInc = Math.min(0.55, deltaMove * 1.15 + (mag > 0.16 ? mag * 5.2 * dtSec : 0));
-        ulekAccumRef.current += frameInc;
-        const nextFrame = Math.floor(ulekAccumRef.current) % 6;
-        if (nextFrame !== prevFrameRef.current) {
-          prevFrameRef.current = nextFrame;
-          setResiFrame(nextFrame);
-        }
         const inc = Math.min(4.0, (deltaMove * 10 + mag * 14 * dtSec) * 1.6);
-        if (ulekProgressRef.current < 100) {
-          performStepAction(3, inc);
+
+        if (currentStep === 1) {
+          cuciAccumRef.current += frameInc;
+          const nextFrame = Math.floor(cuciAccumRef.current) % 5;
+          if (nextFrame !== prevCuciFrameRef.current) {
+            prevCuciFrameRef.current = nextFrame;
+            setCuciFrame(nextFrame);
+          }
+          if (cuciProgressRef.current < 100) {
+            performStepAction(1, inc);
+          }
+        } else {
+          ulekAccumRef.current += frameInc;
+          const nextFrame = Math.floor(ulekAccumRef.current) % 6;
+          if (nextFrame !== prevFrameRef.current) {
+            prevFrameRef.current = nextFrame;
+            setResiFrame(nextFrame);
+          }
+          if (ulekProgressRef.current < 100) {
+            performStepAction(3, inc);
+          }
         }
       }
       rafId = requestAnimationFrame(loop);
@@ -363,8 +381,10 @@ export default function Level2NgolahJamuPage() {
         }
       `}</style>
 
-      {/* Preload Spritesheet 6-Frame Resi Darmo Ngulek */}
+      {/* Preload Spritesheet Cuci Godhong & Resi Darmo Ngulek */}
       <div className="hidden" aria-hidden="true">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/assets/level2/cuci-godhong-sheet.png" alt="" />
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/assets/level2/resi-ngolah-sheet.png" alt="" />
       </div>
@@ -578,11 +598,34 @@ export default function Level2NgolahJamuPage() {
               </button>
             )}
 
+            {/* Sprite Animasi 5-Frame Tangan Nyuci Godhong (Tahap 1) */}
+            {currentStep === 1 && (
+              <div
+                aria-label="Nresiki Godhong Jamu"
+                className="absolute pointer-events-none z-20"
+                style={{
+                  left: '51.5%',
+                  top: '57.5%',
+                  width: '28.5%',
+                  height: '30.5%',
+                  backgroundImage: "url('/assets/level2/cuci-godhong-sheet.png')",
+                  backgroundSize: '500% 100%',
+                  backgroundPosition: `${(cuciFrame / 4) * 100}% 0%`,
+                  backgroundRepeat: 'no-repeat',
+                  filter: 'drop-shadow(0 6px 12px rgba(0,0,0,0.45))',
+                }}
+              />
+            )}
+
             {/* Main Interactive Action Area (Basin / Board / Mortar / Kendhil) */}
             <button
               type="button"
               onClick={() => {
                 if (!isStepDone) {
+                  if (currentStep === 1) {
+                    cuciAccumRef.current += 1;
+                    setCuciFrame(Math.floor(cuciAccumRef.current) % 5);
+                  }
                   if (currentStep === 3) {
                     ulekAccumRef.current += 1;
                     setResiFrame(Math.floor(ulekAccumRef.current) % 6);
@@ -633,10 +676,12 @@ export default function Level2NgolahJamuPage() {
               </span>
             </div>
 
-            {/* Analog Joystick KHUSUS Tahap 3 (cedhak tungku, adoh saka tombol lanjut) */}
-            {currentStep === 3 && !isStepDone && (
+            {/* Analog Joystick KHUSUS Tahap 1 (Nyuci) & Tahap 3 (Ngulek) */}
+            {(currentStep === 1 || currentStep === 3) && !isStepDone && (
               <AnalogJoystick
-                className="absolute left-[59.9%] bottom-[2.6%] w-[10.4%] h-[18.2%] min-w-[70px] min-h-[70px] z-[35] ring-2 ring-yellow-400/80 shadow-[0_0_20px_rgba(250,204,21,0.55)]"
+                className={`absolute ${
+                  currentStep === 1 ? 'left-[36.8%] bottom-[4.5%]' : 'left-[59.9%] bottom-[2.6%]'
+                } w-[10.4%] h-[18.2%] min-w-[70px] min-h-[70px] z-[35] ring-2 ring-yellow-400/80 shadow-[0_0_20px_rgba(250,204,21,0.55)]`}
                 onChange={(v) => {
                   analogRef.current = v;
                 }}
