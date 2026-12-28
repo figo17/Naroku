@@ -91,6 +91,8 @@ export default function Level2NgolahJamuPage() {
   const lastSoundRef = useRef(0);
   const analogRef = useRef({ x: 0, y: 0, active: false });
   const prevInputRef = useRef({ x: 0, y: 0 });
+  const ulekAccumRef = useRef(0);
+  const prevFrameRef = useRef(0);
   const ulekProgressRef = useRef(0);
   const completedRef = useRef(false);
 
@@ -99,6 +101,7 @@ export default function Level2NgolahJamuPage() {
 
   // 0 = Intro (Resi Darmo), 1..4 = Step aktif
   const [currentStep, setCurrentStep] = useState(0);
+  const [resiFrame, setResiFrame] = useState(0); // 0..5 dikontrol langsung saka Analog
   const [completedSteps, setCompletedSteps] = useState([]); // [1, 2, 3, 4]
   const [progress, setProgress] = useState({ 1: 0, 2: 0, 3: 0, 4: 0 });
   const [actionBurst, setActionBurst] = useState(false);
@@ -286,6 +289,13 @@ export default function Level2NgolahJamuPage() {
 
       const moving = analogRef.current.active || activeKeys.size > 0;
       if (moving && (mag > 0.14 || deltaMove > 0.02)) {
+        const frameInc = Math.min(0.55, deltaMove * 1.15 + (mag > 0.16 ? mag * 5.2 * dtSec : 0));
+        ulekAccumRef.current += frameInc;
+        const nextFrame = Math.floor(ulekAccumRef.current) % 6;
+        if (nextFrame !== prevFrameRef.current) {
+          prevFrameRef.current = nextFrame;
+          setResiFrame(nextFrame);
+        }
         const inc = Math.min(4.0, (deltaMove * 10 + mag * 14 * dtSec) * 1.6);
         if (ulekProgressRef.current < 100) {
           performStepAction(3, inc);
@@ -353,18 +363,60 @@ export default function Level2NgolahJamuPage() {
         }
       `}</style>
 
+      {/* Preload Spritesheet 6-Frame Resi Darmo Ngulek */}
+      <div className="hidden" aria-hidden="true">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/assets/level2/resi-ngolah-sheet.png" alt="" />
+      </div>
+
       {/* Container 16:9 (1280 x 720) */}
       <div className="relative w-full h-full max-w-[calc(100vh*16/9)] max-h-[calc(100vw*9/16)] aspect-[16/9] overflow-hidden shadow-2xl select-none">
-        <Image
-          src={currentStep === 0 ? '/assets/level2/screen_ngolah_intro.jpg' : activeObj.image}
-          alt={currentStep === 0 ? 'Lv 2 – Ngolah Jamu Intro' : `Lv 2 – ${activeObj.title}`}
-          fill
-          priority
-          sizes="100vw"
-          className={`object-contain object-center transition-transform duration-150 ${
-            actionBurst ? 'scale-[1.008]' : 'scale-100'
-          }`}
-        />
+        {currentStep === 3 ? (
+          <>
+            <Image
+              src="/assets/level2/screen_ngolah_clean.jpg"
+              alt="Lv 2 – Resi Darmo Ngulek Jamu"
+              fill
+              priority
+              sizes="100vw"
+              className="object-contain object-center z-0"
+            />
+            {/* Sprite Animasi 6-Frame Resi Darmo Ngulek Jamu (Dikontrol Analog) */}
+            <div
+              aria-label="Resi Darmo Ngulek Gegodhongan Jamu"
+              className="absolute pointer-events-none z-10"
+              style={{
+                left: '32.3%',
+                top: '22.6%',
+                width: '27.0%',
+                height: '61.3%',
+                backgroundImage: "url('/assets/level2/resi-ngolah-sheet.png')",
+                backgroundSize: '600% 100%',
+                backgroundPosition: `${(resiFrame / 5) * 100}% 0%`,
+                backgroundRepeat: 'no-repeat',
+              }}
+            />
+            <Image
+              src="/assets/level2/screen_ngolah_fg.png"
+              alt=""
+              fill
+              priority
+              sizes="100vw"
+              className="object-contain object-center pointer-events-none z-[15]"
+            />
+          </>
+        ) : (
+          <Image
+            src={currentStep === 0 ? '/assets/level2/screen_ngolah_intro.jpg' : activeObj.image}
+            alt={currentStep === 0 ? 'Lv 2 – Ngolah Jamu Intro' : `Lv 2 – ${activeObj.title}`}
+            fill
+            priority
+            sizes="100vw"
+            className={`object-contain object-center transition-transform duration-150 ${
+              actionBurst ? 'scale-[1.008]' : 'scale-100'
+            }`}
+          />
+        )}
 
         {/* ========================================================
             TOP NAVBAR HITBOXES (UNIFIED 16:9 HEADER)
@@ -530,7 +582,13 @@ export default function Level2NgolahJamuPage() {
             <button
               type="button"
               onClick={() => {
-                if (!isStepDone) performStepAction(currentStep, currentStep === 3 ? 20 : 25);
+                if (!isStepDone) {
+                  if (currentStep === 3) {
+                    ulekAccumRef.current += 1;
+                    setResiFrame(Math.floor(ulekAccumRef.current) % 6);
+                  }
+                  performStepAction(currentStep, currentStep === 3 ? 20 : 25);
+                }
               }}
               title={activeObj.actionLabel}
               className={`absolute left-[36.5%] top-[56.5%] w-[57.5%] h-[34.0%] rounded-2xl z-25 cursor-pointer transition-all ${
@@ -575,10 +633,10 @@ export default function Level2NgolahJamuPage() {
               </span>
             </div>
 
-            {/* Analog Joystick KHUSUS Tahap 3 (Ulek Nganti Halus) */}
+            {/* Analog Joystick KHUSUS Tahap 3 (cedhak tungku, adoh saka tombol lanjut) */}
             {currentStep === 3 && !isStepDone && (
               <AnalogJoystick
-                className="absolute left-[36.8%] bottom-[4.5%] w-[11.2%] h-[19.8%] min-w-[72px] min-h-[72px] z-[35] ring-2 ring-yellow-400/80 shadow-[0_0_20px_rgba(250,204,21,0.55)]"
+                className="absolute left-[59.9%] bottom-[2.6%] w-[10.4%] h-[18.2%] min-w-[70px] min-h-[70px] z-[35] ring-2 ring-yellow-400/80 shadow-[0_0_20px_rgba(250,204,21,0.55)]"
                 onChange={(v) => {
                   analogRef.current = v;
                 }}
