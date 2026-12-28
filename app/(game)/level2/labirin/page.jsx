@@ -25,10 +25,10 @@ const SPEED_Y = 16.5; // % / detik (proporsional rasio 16:9)
 function isWalkablePct(px, py) {
   const offsets = [
     [0, 0],
-    [-0.9, -0.6],
-    [0.9, -0.6],
-    [-0.9, 0.5],
-    [0.9, 0.5],
+    [-0.5, -0.35],
+    [0.5, -0.35],
+    [-0.5, 0.35],
+    [0.5, 0.35],
   ];
   for (const [ox, oy] of offsets) {
     const gx = Math.floor(((px + ox) / 100) * MASK_W);

@@ -1,21 +1,22 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import Link from 'next/link';
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
-import Link from 'next/link';
-import SceneLogo, { UnesaLogo } from '@/components/game/SceneLogo';
 
 /**
- * Student Profile Page
- * Displays student info, class details, quest stage, and quiz history.
+ * Halaman Profil Murid (16:9)
+ * Menampilkan background baru dengan 3 textbox transparan (Nama, NIM/NIS, Kelas)
+ * yang terhubung ke data asli murid dari Supabase.
  */
 export default function StudentProfilePage() {
   const router = useRouter();
-  const [profile, setProfile] = useState(null);
-  const [className, setClassName] = useState('Durung nggabung');
-  const [gameProgress, setGameProgress] = useState(null);
-  const [quizResults, setQuizResults] = useState([]);
+  const [nama, setNama] = useState('');
+  const [nim, setNim] = useState('');
+  const [kelas, setKelas] = useState('');
+  const [audioPlaying, setAudioPlaying] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
@@ -32,52 +33,29 @@ export default function StudentProfilePage() {
           return;
         }
 
-        // 1. Profile
         const { data: prof } = await supabase
           .from('profiles')
-          .select('*')
+          .select('nama_lengkap, nomor_induk, class_id')
           .eq('id', user.id)
-          .single();
+          .maybeSingle();
 
-        setProfile(prof);
+        setNama(prof?.nama_lengkap || user.email?.split('@')[0] || 'Murid');
+        setNim(prof?.nomor_induk || '-');
 
-        // 2. Class
         if (prof?.class_id) {
           const { data: cls } = await supabase
             .from('classes')
             .select('nama_kelas, class_code')
             .eq('id', prof.class_id)
-            .single();
-          if (cls) setClassName(`${cls.nama_kelas} (${cls.class_code})`);
+            .maybeSingle();
+          if (cls) {
+            setKelas(cls.nama_kelas || '-');
+          } else {
+            setKelas('Durung nggabung');
+          }
+        } else {
+          setKelas('Durung nggabung');
         }
-
-        // 3. Game progress
-        const { data: progress } = await supabase
-          .from('game_progress')
-          .select('*')
-          .eq('user_id', user.id)
-          .maybeSingle();
-
-        setGameProgress(progress);
-
-        // 4. Quiz results
-        const { data: results } = await supabase
-          .from('quiz_results')
-          .select(`
-            id,
-            jawaban_dipilih,
-            is_correct,
-            skor,
-            answered_at,
-            quizzes (
-              pertanyaan,
-              quest_stage
-            )
-          `)
-          .eq('user_id', user.id)
-          .order('answered_at', { ascending: false });
-
-        setQuizResults(results || []);
       } catch (err) {
         console.error('Error loading profile:', err);
       } finally {
@@ -90,177 +68,76 @@ export default function StudentProfilePage() {
 
   if (isLoading) {
     return (
-      <div className="w-full h-full flex items-center justify-center bg-stone-950 text-amber-200">
-        Memuat profil murid...
+      <div className="w-screen h-screen bg-[#02120a] flex flex-col items-center justify-center text-yellow-400 gap-3 font-sans select-none">
+        <div className="w-10 h-10 border-4 border-yellow-500 border-t-transparent rounded-full animate-spin" />
+        <p className="text-sm text-amber-200">Mbukak Profil Murid...</p>
       </div>
     );
   }
 
-  const questNames = {
-    1: 'Babak 1: Lelarane Putri',
-    2: 'Babak 2: Ngulandara menyang Gunung Wilis',
-    3: 'Babak 3: Pamulihan Grojogan',
-  };
-
-  const totalScore = quizResults.reduce((acc, curr) => acc + (curr.skor || 0), 0);
-
   return (
-    <div className="w-full h-full overflow-y-auto p-4 sm:p-8 bg-gradient-to-b from-stone-950 via-stone-900 to-stone-950 text-stone-100">
-      <div className="max-w-4xl mx-auto flex flex-col gap-6">
-        {/* Navigation Bar */}
-        <div className="flex items-center justify-between border-b border-amber-800/40 pb-4">
-          <div className="flex items-center gap-3">
-            <SceneLogo variant="inline" />
-            <Link
-            href="/peta"
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-900/60 hover:bg-amber-800 text-amber-200 text-xs font-bold border border-amber-600/40 transition-all"
-          >
-            ← Bali menyang Game
-          </Link>
-          </div>
+    <div className="relative w-screen h-screen bg-[#02120a] text-stone-100 flex items-center justify-center overflow-hidden select-none font-sans">
+      <div
+        className="relative w-full h-full max-w-[calc(100vh*16/9)] max-h-[calc(100vw*9/16)] aspect-[16/9] overflow-hidden shadow-2xl"
+        style={{ containerType: 'size' }}
+      >
+        <Image
+          src="/assets/screen_profil_murid.jpg"
+          alt="Profil Murid"
+          fill
+          priority
+          sizes="100vw"
+          className="object-contain object-center"
+        />
 
-          <h1 className="text-xl sm:text-2xl font-bold font-serif text-amber-200">
-            Profil & Prestasi Murid
-          </h1>
+        {/* Top Navbar Hitboxes (Unified 16:9 Header) */}
+        <Link href="/beranda" title="Rara Kuning - Beranda" className="absolute left-[1.5%] top-[0.5%] w-[28.0%] h-[8.5%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30" />
+        <Link href="/beranda" title="Menu" className="absolute left-[33.0%] top-[1.5%] w-[6.2%] h-[6.5%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30" />
+        <Link href="/cptp" title="CP/TP" className="absolute left-[42.8%] top-[1.5%] w-[7.0%] h-[6.5%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30" />
+        <Link href="/profile" title="Profil Murid" className="absolute left-[53.2%] top-[1.5%] w-[11.2%] h-[6.5%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30" />
+        <Link href="/pengembang" title="Profil Pengembang" className="absolute left-[67.8%] top-[1.5%] w-[16.8%] h-[6.5%] rounded-md bg-transparent hover:bg-yellow-400/15 cursor-pointer z-30" />
+        <button
+          type="button"
+          onClick={() => setAudioPlaying((p) => !p)}
+          title={audioPlaying ? 'Pateni Swara' : 'Uripake Swara'}
+          className="absolute left-[93.4%] top-[0.8%] w-[4.4%] h-[7.6%] rounded-full bg-transparent hover:bg-yellow-400/20 cursor-pointer z-30 flex items-center justify-center"
+        >
+          {audioPlaying && <span className="w-2.5 h-2.5 rounded-full bg-yellow-400 animate-ping" />}
+        </button>
 
-          <div className="flex items-center gap-3">
-            <Link
-              href="/beranda"
-              className="text-xs text-stone-400 hover:text-amber-200 transition-colors"
-            >
-              Menu Utama
-            </Link>
-            <UnesaLogo variant="inline" />
-          </div>
-        </div>
+        {/* 3 Textbox Transparan: Nama, NIM, Kelas */}
+        <input
+          type="text"
+          readOnly
+          value={nama}
+          aria-label="Nama Murid"
+          className="absolute left-[46.2%] top-[41.2%] w-[29.2%] h-[6.6%] bg-transparent text-[#241404] font-serif font-bold px-2 border-none outline-none focus:outline-none focus:ring-0 select-text z-20"
+          style={{ fontSize: '3.0cqh' }}
+        />
+        <input
+          type="text"
+          readOnly
+          value={nim}
+          aria-label="NIM atau NIS"
+          className="absolute left-[46.2%] top-[52.0%] w-[29.2%] h-[6.6%] bg-transparent text-[#241404] font-serif font-bold px-2 border-none outline-none focus:outline-none focus:ring-0 select-text z-20"
+          style={{ fontSize: '3.0cqh' }}
+        />
+        <input
+          type="text"
+          readOnly
+          value={kelas}
+          aria-label="Kelas"
+          className="absolute left-[46.2%] top-[63.0%] w-[29.2%] h-[6.6%] bg-transparent text-[#241404] font-serif font-bold px-2 border-none outline-none focus:outline-none focus:ring-0 select-text z-20"
+          style={{ fontSize: '3.0cqh' }}
+        />
 
-        {/* Profile Card & Stats Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {/* Main ID Card */}
-          <div className="bg-stone-900/90 border-2 border-amber-700 rounded-2xl p-5 flex flex-col items-center text-center gap-3 shadow-xl">
-            <div className="w-20 h-20 rounded-full border-4 border-yellow-500 bg-gradient-to-tr from-amber-700 to-yellow-500 flex items-center justify-center text-4xl shadow-md">
-              👸
-            </div>
-            <div>
-              <h2 className="text-lg font-bold text-amber-100">{profile?.nama_lengkap || 'Murid'}</h2>
-              <p className="text-xs text-amber-400/80 font-mono">NIS: {profile?.nomor_induk || '-'}</p>
-            </div>
-            <div className="w-full bg-amber-950/60 border border-amber-800/60 rounded-xl p-2.5 flex flex-col gap-1 text-xs">
-              <span className="text-stone-400">Status Akun:</span>
-              <span className="font-bold text-amber-200">Murid Aktif</span>
-            </div>
-          </div>
-
-          {/* Quest Progress Card */}
-          <div className="bg-stone-900/90 border-2 border-amber-700 rounded-2xl p-5 flex flex-col justify-between shadow-xl">
-            <div className="flex flex-col gap-3">
-              <div className="flex items-center gap-2">
-                <span className="text-xl">🗺️</span>
-                <h3 className="font-serif font-bold text-base text-amber-200">
-                  Lelampahan Petualangan
-                </h3>
-              </div>
-              <div className="p-3 bg-amber-950/40 rounded-xl border border-amber-800/40 flex flex-col gap-1">
-                <span className="text-xs text-stone-400">Babak Saiki:</span>
-                <span className="text-sm font-bold text-yellow-300">
-                  {questNames[gameProgress?.quest_stage || 1]}
-                </span>
-              </div>
-              <div className="p-3 bg-amber-950/40 rounded-xl border border-amber-800/40 flex flex-col gap-1">
-                <span className="text-xs text-stone-400">Status Tamat:</span>
-                <span
-                  className={`text-xs font-bold px-2 py-0.5 rounded-full w-fit ${
-                    gameProgress?.is_completed
-                      ? 'bg-emerald-900 text-emerald-300 border border-emerald-600'
-                      : 'bg-amber-900 text-amber-300 border border-amber-600'
-                  }`}
-                >
-                  {gameProgress?.is_completed ? 'Sampun Tamat (Grojogan)' : 'Isih Lumaku'}
-                </span>
-              </div>
-            </div>
-          </div>
-
-          {/* Score Summary Card */}
-          <div className="bg-stone-900/90 border-2 border-amber-700 rounded-2xl p-5 flex flex-col justify-between shadow-xl">
-            <div className="flex flex-col gap-3">
-              <div className="flex items-center gap-2">
-                <span className="text-xl">🏆</span>
-                <h3 className="font-serif font-bold text-base text-amber-200">
-                  Total Nilai Garapan
-                </h3>
-              </div>
-              <div className="text-center py-3 bg-amber-950/40 rounded-xl border border-amber-800/40">
-                <span className="text-4xl font-mono font-black text-yellow-400">
-                  {totalScore}
-                </span>
-                <p className="text-xs text-stone-400 mt-1">Poin Kaasilan</p>
-              </div>
-              <div className="text-xs text-stone-400 text-center">
-                Wis ngrampungake {quizResults.length} pitakon evaluasi
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Quiz History Table */}
-        <div className="bg-stone-900/90 border-2 border-amber-800 rounded-2xl p-5 shadow-xl flex flex-col gap-4">
-          <div className="flex items-center gap-2 border-b border-amber-800/30 pb-3">
-            <span className="text-xl">📜</span>
-            <h3 className="font-serif font-bold text-lg text-amber-200">
-              Cathetan Riwayat Nilai Garapan
-            </h3>
-          </div>
-
-          {quizResults.length === 0 ? (
-            <div className="text-center py-8 text-stone-400 font-serif italic text-sm">
-              Durung ana garapan evaluasi sing dikerjakake ing jroning game.
-            </div>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs font-serif">
-                <thead>
-                  <tr className="border-b border-amber-800/40 text-amber-400 uppercase text-[10px]">
-                    <th className="py-2 px-3">Pitakon</th>
-                    <th className="py-2 px-3">Babak</th>
-                    <th className="py-2 px-3">Jawaban</th>
-                    <th className="py-2 px-3">Status</th>
-                    <th className="py-2 px-3">Skor</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-amber-900/30">
-                  {quizResults.map((res) => (
-                    <tr key={res.id} className="hover:bg-amber-950/30">
-                      <td className="py-3 px-3 text-stone-200 max-w-xs truncate">
-                        {res.quizzes?.pertanyaan || 'Pitakon'}
-                      </td>
-                      <td className="py-3 px-3 text-amber-300 font-mono">
-                        Babak {res.quizzes?.quest_stage || '-'}
-                      </td>
-                      <td className="py-3 px-3 uppercase font-mono font-bold text-stone-300">
-                        {res.jawaban_dipilih}
-                      </td>
-                      <td className="py-3 px-3">
-                        <span
-                          className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                            res.is_correct
-                              ? 'bg-emerald-950 text-emerald-300 border border-emerald-600'
-                              : 'bg-rose-950 text-rose-300 border border-rose-600'
-                          }`}
-                        >
-                          {res.is_correct ? 'Bener' : 'Salah'}
-                        </span>
-                      </td>
-                      <td className="py-3 px-3 font-mono font-bold text-yellow-400">
-                        +{res.skor}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </div>
+        {/* Tombol Bali Cilik */}
+        <Link
+          href="/peta"
+          className="absolute right-[3.0%] bottom-[3.6%] z-30 px-4 py-1.5 rounded-full bg-stone-950/85 hover:bg-stone-900 border border-yellow-500/60 text-yellow-300 text-xs font-bold shadow-lg"
+        >
+          ⬅ Bali menyang Peta
+        </Link>
       </div>
     </div>
   );
