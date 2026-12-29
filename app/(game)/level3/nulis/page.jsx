@@ -267,11 +267,11 @@ export default function Level3NulisPage() {
           </Link>
           <Link
             href="/level3/piyeulan"
-            title="Bukak Evaluasi Piyeulan Level 3"
+            title="Bukak Evaluasi Piwulang Level 3"
             className="px-3 py-1.5 rounded-full bg-emerald-800/95 hover:bg-emerald-700 border border-emerald-300 text-emerald-50 text-[10px] sm:text-xs font-black shadow-md active:scale-95 transition-all flex items-center gap-1"
           >
             <span>📜</span>
-            <span>Piyeulan</span>
+            <span>Piwulang</span>
           </Link>
         </div>
 
@@ -380,7 +380,7 @@ export default function Level3NulisPage() {
                     🏆 Galeri Apresiasi Siswa →
                   </Link>
                   <Link href="/level3/piyeulan" className="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white font-black text-xs text-center shadow-lg">
-                    📜 Lanjut Piyeulan →
+                    📜 Lanjut Piwulang →
                   </Link>
                 </div>
               </>
