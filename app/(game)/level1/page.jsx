@@ -51,7 +51,6 @@ export default function Level1OrientasiTokohPage() {
   });
   const [feedbackMsg, setFeedbackMsg] = useState(null);
   const [isSavingChecklist, setIsSavingChecklist] = useState(false);
-  const [showTransitionToEssayModal, setShowTransitionToEssayModal] = useState(false);
 
   // ==========================================================
   // STATE TANTANGAN 2: TANTANGAN NULIS (URAIAN 4 TOKOH)
@@ -349,14 +348,6 @@ export default function Level1OrientasiTokohPage() {
       setFeedbackMsg(`👍 Apik! Ana ${correctCount} pilihan sing bener.`);
     } else {
       setFeedbackMsg('❌ Durung bener. Gatekna maneh katrangan busana ing sisih kiwa!');
-    }
-
-    // Cek apakah semua 4 tokoh sudah dicek jawabannya
-    const allCount = Object.values(newSubmitted).filter(Boolean).length;
-    if (allCount === charactersLevel1.length) {
-      setTimeout(() => {
-        setShowTransitionToEssayModal(true);
-      }, 1200);
     }
 
     const uid = currentUser?.id || studentProfile?.id;
@@ -950,45 +941,6 @@ export default function Level1OrientasiTokohPage() {
         )}
 
       </div>
-
-      {/* ========================================================
-          MODAL TRANSISI: SEMUA CIRI TELAH DICENTANG!
-          MENGAJAK SISWA LANJUT KE TANTANGAN NULIS
-         ======================================================== */}
-      {showTransitionToEssayModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-950/85 backdrop-blur-md animate-fade-in font-sans">
-          <div className="max-w-md w-full bg-stone-900 border-2 border-yellow-500/80 rounded-2xl p-6 shadow-2xl text-center text-stone-100 space-y-4">
-            <div className="w-16 h-16 rounded-full bg-yellow-500/20 border-2 border-yellow-400 text-yellow-300 text-3xl flex items-center justify-center mx-auto shadow-lg animate-bounce">
-              🎉
-            </div>
-            <h3 className="text-xl font-serif font-black text-yellow-400">
-              Ciri-ciri 4 Tokoh Wis Dicenthang!
-            </h3>
-            <p className="text-xs sm:text-sm text-stone-300 leading-relaxed font-serif">
-              Sampeyan wis kasil ngenali busana lan ciri-ciri Putri Rara Kuning, Rara Runting, Resi Darmo, lan Patih Lembu Amiseno. Ayo saiki lanjut menyang <strong>Tantangan Nulis</strong> kanggo njlentrehake watak lan paragane!
-            </p>
-            <div className="pt-2 flex flex-col sm:flex-row gap-2.5 justify-center">
-              <button
-                type="button"
-                onClick={() => {
-                  setShowTransitionToEssayModal(false);
-                  setActiveView('uraian');
-                }}
-                className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-gradient-to-r from-yellow-500 to-amber-500 hover:from-yellow-400 hover:to-amber-400 text-stone-950 font-black text-xs sm:text-sm shadow-lg active:scale-95 transition-all flex items-center justify-center gap-1.5"
-              >
-                <span>📝</span> Lanjut menyang Tantangan Nulis ➜
-              </button>
-              <button
-                type="button"
-                onClick={() => setShowTransitionToEssayModal(false)}
-                className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-stone-800 hover:bg-stone-700 border border-stone-600 text-stone-300 font-bold text-xs transition active:scale-95"
-              >
-                Tetep ing Centhang Ciri
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* ========================================================
           MODAL: PITUDUH CARA NGERJAKAKE (HELP)
