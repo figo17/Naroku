@@ -328,26 +328,31 @@ export default function Level1OrientasiTokohPage() {
     }
 
     let correctCount = 0;
+    let wrongCount = 0;
     selected.forEach((idx) => {
       if (currentChar.correctIndices.includes(idx)) {
         correctCount += 1;
+      } else {
+        wrongCount += 1;
       }
     });
 
-    const isPassed = correctCount >= 2;
     const targetCount = Math.min(3, currentChar.correctIndices.length);
+    const isPassed = correctCount >= 2 && wrongCount === 0;
 
     setScores((prev) => ({ ...prev, [charId]: correctCount }));
     const newSubmitted = { ...submittedState, [charId]: true };
     setSubmittedState(newSubmitted);
     setLockedChecklist((prev) => ({ ...prev, [charId]: true }));
 
-    if (correctCount === targetCount) {
+    if (wrongCount === 0 && correctCount === targetCount) {
       setFeedbackMsg(`🎉 Sampurna! Kabeh ${correctCount} pilihanmu bener!`);
+    } else if (correctCount > 0 && wrongCount > 0) {
+      setFeedbackMsg(`⚠️ ${correctCount} bener, ${wrongCount} salah. Gatekna maneh katrangan busana ing sisih kiwa!`);
     } else if (correctCount > 0) {
-      setFeedbackMsg(`👍 Apik! Ana ${correctCount} pilihan sing bener.`);
+      setFeedbackMsg(`👍 Apik! ${correctCount}/${targetCount} bener. Tambahi pilihan sing cocog!`);
     } else {
-      setFeedbackMsg('❌ Durung bener. Gatekna maneh katrangan busana ing sisih kiwa!');
+      setFeedbackMsg(`❌ Durung bener (${wrongCount} salah). Gatekna maneh katrangan busana ing sisih kiwa!`);
     }
 
     const uid = currentUser?.id || studentProfile?.id;

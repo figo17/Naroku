@@ -53,12 +53,14 @@ export const charactersLevel1 = [
       'Nggelung gelung kembang melati.',
       'Putri Patih Lembu Amiseno.',
     ],
-    // Indeks jawaban benar (0-based): 0, 1, 2 (serta 4 juga valid sebagai putri Patih Lembu Amiseno)
-    correctIndices: [0, 1, 2, 4],
+    // Indeks jawaban benar (0-based): semua 5 opsi sesuai ciri & busana Rara Runting
+    correctIndices: [0, 1, 2, 3, 4],
     correctAnswers: [
       'Nganggo kebaya ijo.',
       'Adhite Rara Kuning.',
       'Nandhang lara kuning.',
+      'Nggelung gelung kembang melati.',
+      'Putri Patih Lembu Amiseno.',
     ],
     boxCenterX: 71.55,
     boxCentersY: [44.00, 49.24, 54.51, 59.72, 64.93],
@@ -77,18 +79,19 @@ export const charactersLevel1 = [
       { label: 'Nggawa tongkat kayu.' },
     ],
     options: [
-      'Nganggo jubah coklat lan krem.',
+      'Nganggo jubah coklat putih.',
       'Rambut gondhel lan jenggot putih.',
-      'Duwe ilmu obat-obatan.',
+      'Duwé ilmu obat-obatan.',
       'Raja ing Karajan Daha.',
       'Nggawa tongkat kayu.',
     ],
     // Indeks jawaban benar (0-based): 0, 1, 2, 4 (opsi 3 adalah SALAH karena Raja Daha adalah Patih Lembu Amiseno)
     correctIndices: [0, 1, 2, 4],
     correctAnswers: [
-      'Nganggo jubah coklat lan krem.',
+      'Nganggo jubah coklat putih.',
       'Rambut gondhel lan jenggot putih.',
-      'Duwe ilmu obat-obatan.',
+      'Duwé ilmu obat-obatan.',
+      'Nggawa tongkat kayu.',
     ],
     boxCenterX: 71.60,
     boxCentersY: [43.61, 48.75, 53.75, 58.89, 63.89],
@@ -107,16 +110,17 @@ export const charactersLevel1 = [
       { label: 'Nduweni kumis lan jenggot yamg rapi.' },
     ],
     options: [
-      'Bapake Rara Kuning lan Rara Runting.',
-      'Nganggo jubah warna cokelat lan putih',
+      'Bapaké Rara Kuning lan Rara Runting.',
+      'Nganggo jubah warna abang marun.',
       'Nggawa tongkat kayu.',
       'Raja utawa patih ing Karajaan Daha.',
       'Rambut gondhel lan jenggot putih.',
     ],
-    // Opsi 0 dan 3 benar. Jika murid memilih opsi 0 & 3, atau ciri yang sesuai, diberikan skor
-    correctIndices: [0, 3],
+    // Indeks jawaban benar (0-based): 0, 1, 3 (opsi 2 & 4 adalah ciri Resi Darmo)
+    correctIndices: [0, 1, 3],
     correctAnswers: [
-      'Bapake Rara Kuning lan Rara Runting.',
+      'Bapaké Rara Kuning lan Rara Runting.',
+      'Nganggo jubah warna abang marun.',
       'Raja utawa patih ing Karajaan Daha.',
     ],
     boxCenterX: 71.55,
