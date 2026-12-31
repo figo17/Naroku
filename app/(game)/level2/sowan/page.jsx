@@ -160,8 +160,31 @@ export default function Level2SowanResiPage() {
           </>
         ) : (
           <>
-            {/* Navigasi Pojok Kiri Step 2 */}
-            <div className="absolute top-4 left-4 z-40 flex items-center gap-2">
+            {/* Top Header Hitboxes Step 2 */}
+            <Link
+              href="/beranda"
+              title="Rara Kuning – Bali menyang Beranda"
+              className="absolute left-[1.5%] top-[0.5%] w-[28.0%] h-[9.0%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30"
+            />
+            <button
+              type="button"
+              onClick={() => setShowDialogModal(true)}
+              title="Waca Pacelathon"
+              className="absolute left-[84.0%] top-[0.8%] w-[4.4%] h-[8.2%] rounded-full bg-transparent hover:bg-yellow-400/20 cursor-pointer z-30"
+            >
+              <span className="sr-only">Waca Pacelathon</span>
+            </button>
+            <button
+              type="button"
+              aria-label="Toggle Audio"
+              title="Pateni Swara"
+              className="absolute left-[93.4%] top-[0.8%] w-[4.4%] h-[8.2%] rounded-full bg-transparent hover:bg-yellow-400/20 cursor-pointer z-30"
+            >
+              <span className="sr-only">Swara</span>
+            </button>
+
+            {/* Navigasi Pojok Kiri Step 2 (ing ngisor banner header) */}
+            <div className="absolute top-[13%] left-4 z-40 flex items-center gap-2">
               <button
                 type="button"
                 onClick={goPrevScene}
