@@ -46,6 +46,8 @@ export default function Level2MacanPage() {
   const analogRef = useRef({ x: 0, y: 0, active: false });
   const walkStopTimerRef = useRef(null);
   const audioCtxRef = useRef(null);
+  const tigerAudioRef = useRef(null);
+  const prevTigerVisibleRef = useRef(false);
   const startTimeRef = useRef(0);
   const hitCooldownRef = useRef(0);
   const doneRef = useRef(false);
@@ -93,9 +95,40 @@ export default function Level2MacanPage() {
     return () => clearTimeout(t);
   }, [toast]);
 
+  const playTigerRoar = useCallback(() => {
+    if (typeof window === 'undefined') return;
+    try {
+      if (localStorage.getItem('naroku_bgm_muted') === 'true') return;
+      if (!tigerAudioRef.current) {
+        const audio = new Audio('/assets/audio/sfx-macan.mp3');
+        audio.volume = 0.65;
+        tigerAudioRef.current = audio;
+      }
+      const audio = tigerAudioRef.current;
+      audio.currentTime = 0;
+      const p = audio.play();
+      if (p && typeof p.catch === 'function') p.catch(() => {});
+    } catch {
+      // Ignore audio restriction
+    }
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (tigerAudioRef.current) {
+        tigerAudioRef.current.pause();
+        tigerAudioRef.current.currentTime = 0;
+      }
+    };
+  }, []);
+
   const playSound = useCallback((type) => {
     if (typeof window === 'undefined') return;
     try {
+      if (type === 'roar') {
+        playTigerRoar();
+        return;
+      }
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (!audioCtxRef.current && AudioCtx) audioCtxRef.current = new AudioCtx();
       const ctx = audioCtxRef.current;
@@ -103,19 +136,7 @@ export default function Level2MacanPage() {
       if (ctx.state === 'suspended') ctx.resume();
 
       const now = ctx.currentTime;
-      if (type === 'roar') {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(150, now);
-        osc.frequency.exponentialRampToValueAtTime(55, now + 0.35);
-        gain.gain.setValueAtTime(0.3, now);
-        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.38);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(now);
-        osc.stop(now + 0.4);
-      } else if (type === 'victory') {
+      if (type === 'victory') {
         [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
@@ -171,6 +192,10 @@ export default function Level2MacanPage() {
     const tick = (now) => {
       if (!doneRef.current) {
         const st = getTigerState(now - startTimeRef.current);
+        if (st.visible && !prevTigerVisibleRef.current) {
+          playTigerRoar();
+        }
+        prevTigerVisibleRef.current = st.visible;
         setTiger(st);
 
         const p = charPosRef.current;
@@ -191,7 +216,7 @@ export default function Level2MacanPage() {
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [loading, playSound]);
+  }, [loading, playSound, playTigerRoar]);
 
   useEffect(() => {
     const keys = new Set();
