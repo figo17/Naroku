@@ -9,6 +9,9 @@ const AUDIO_BUTTON_SELECTOR =
 
 const DEFAULT_BGM = '/assets/audio/bgm-naroku.mp3';
 const FOREST_BGM = '/assets/audio/bgm-hutan.mp3';
+const CAVE_BGM = '/assets/audio/bgm-gua.mp3';
+
+const CAVE_ROUTES = new Set(['/level2/gua']);
 
 const FOREST_ROUTES = new Set([
   '/level2/alas',
@@ -28,9 +31,10 @@ export default function GlobalBgm() {
   const mutedRef = useRef(false);
 
   const normalizedPath = pathname ? pathname.replace(/\/$/, '') || '/' : '/';
+  const isCave = CAVE_ROUTES.has(normalizedPath);
   const isForest = FOREST_ROUTES.has(normalizedPath);
-  const targetSrc = isForest ? FOREST_BGM : DEFAULT_BGM;
-  const targetVolume = isForest ? 0.45 : 0.35;
+  const targetSrc = isCave ? CAVE_BGM : isForest ? FOREST_BGM : DEFAULT_BGM;
+  const targetVolume = isCave ? 0.5 : isForest ? 0.45 : 0.35;
 
   useEffect(() => {
     const audio = audioRef.current;
