@@ -140,7 +140,10 @@ export default function Level2GladhenJamuPage() {
   return (
     <div className="relative w-screen h-screen bg-[#120b05] text-stone-100 flex flex-col items-center justify-center overflow-hidden select-none font-sans">
       {/* Container 16:9 (1024 x 576) */}
-      <div className="relative w-full h-full max-w-[calc(100vh*16/9)] max-h-[calc(100vw*9/16)] aspect-[16/9] overflow-hidden shadow-2xl select-none">
+      <div
+        className="relative w-full h-full max-w-[calc(100vh*16/9)] max-h-[calc(100vw*9/16)] aspect-[16/9] overflow-hidden shadow-2xl select-none"
+        style={{ containerType: 'size' }}
+      >
         <Image
           src="/assets/level2/screen_gladhen_mudhun.jpg"
           alt="Gladhen Nulis Level 2 - Ngumpulake Godhong Jamu"
@@ -169,13 +172,19 @@ export default function Level2GladhenJamuPage() {
         </button>
 
         {/* Textbox Transparan (Persis ing kotak garis kertas) */}
-        <div className="absolute left-[42.5%] top-[54.0%] w-[49.0%] h-[23.8%] z-20">
+        <div className="absolute left-[43.0%] top-[54.0%] w-[48.0%] h-[23.8%] z-20">
           <textarea
             value={answer}
             readOnly={isLocked}
+            spellCheck={false}
             onChange={(e) => setAnswer(e.target.value)}
             placeholder="Tulis wangsulanmu ing kene ..."
-            className={`w-full h-full bg-transparent text-amber-950 font-serif text-xs sm:text-sm md:text-base leading-[1.65rem] sm:leading-[2.1rem] md:leading-[2.45rem] tracking-wide px-3 py-1.5 border-none outline-none focus:outline-none focus:ring-0 resize-none overflow-y-auto placeholder:text-stone-400/85 placeholder:italic selection:bg-amber-300/40 ${
+            style={{
+              fontSize: '2.15cqh',
+              lineHeight: '5.02cqh',
+              paddingTop: '0.8cqh',
+            }}
+            className={`w-full h-full bg-transparent text-amber-950 font-serif tracking-normal px-2.5 pb-1 border-none outline-none focus:outline-none focus:ring-0 resize-none overflow-y-auto placeholder:text-stone-400/85 placeholder:italic selection:bg-amber-300/40 ${
               isLocked ? 'cursor-not-allowed opacity-90' : ''
             }`}
           />
