@@ -1,20 +1,41 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { usePathname } from 'next/navigation';
 
 const STORAGE_KEY = 'naroku_bgm_muted';
 const AUDIO_BUTTON_SELECTOR =
   'button[title*="Swara"], button[title*="Suwara"], button[aria-label="Toggle Audio"]';
 
+const DEFAULT_BGM = '/assets/audio/bgm-naroku.mp3';
+const FOREST_BGM = '/assets/audio/bgm-hutan.mp3';
+
+const FOREST_ROUTES = new Set([
+  '/level2/alas',
+  '/level2/macan',
+  '/level2/kali',
+  '/level2/kembang',
+  '/level2/labirin',
+  '/level2/pring',
+  '/level2/jurang',
+  '/level2/jamu',
+  '/level2/padhepokan',
+]);
+
 export default function GlobalBgm() {
+  const pathname = usePathname();
   const audioRef = useRef(null);
   const mutedRef = useRef(false);
+
+  const normalizedPath = pathname ? pathname.replace(/\/$/, '') || '/' : '/';
+  const isForest = FOREST_ROUTES.has(normalizedPath);
+  const targetSrc = isForest ? FOREST_BGM : DEFAULT_BGM;
+  const targetVolume = isForest ? 0.45 : 0.35;
 
   useEffect(() => {
     const audio = audioRef.current;
     if (!audio) return;
 
-    audio.volume = 0.35;
     audio.loop = true;
 
     try {
@@ -86,10 +107,32 @@ export default function GlobalBgm() {
     };
   }, []);
 
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+
+    audio.volume = targetVolume;
+
+    const currentSrc = audio.getAttribute('src');
+    if (currentSrc !== targetSrc) {
+      audio.setAttribute('src', targetSrc);
+      audio.load();
+    }
+
+    if (!mutedRef.current) {
+      const playPromise = audio.play();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(() => {
+          // Autoplay diblokir browser; bakal murup pas klik/tombol pisanan.
+        });
+      }
+    }
+  }, [targetSrc, targetVolume]);
+
   return (
     <audio
       ref={audioRef}
-      src="/assets/audio/bgm-naroku.mp3"
+      src={targetSrc}
       loop
       preload="auto"
       aria-hidden="true"
