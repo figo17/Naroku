@@ -13,6 +13,7 @@ export default function Level2SowanResiPage() {
   const navLockRef = useRef(false);
 
   const [loading, setLoading] = useState(true);
+  const [step, setStep] = useState(1);
   const [showDialogModal, setShowDialogModal] = useState(false);
 
   useEffect(() => {
@@ -26,10 +27,24 @@ export default function Level2SowanResiPage() {
   }, [router, supabase]);
 
   const goNextScene = useCallback(() => {
+    if (step === 1) {
+      setStep(2);
+      return;
+    }
     if (navLockRef.current) return;
     navLockRef.current = true;
     router.push('/level2/mudhun');
-  }, [router]);
+  }, [router, step]);
+
+  const goPrevScene = useCallback(() => {
+    if (step === 2) {
+      setStep(1);
+      return;
+    }
+    if (navLockRef.current) return;
+    navLockRef.current = true;
+    router.push('/level2/padhepokan');
+  }, [router, step]);
 
   useEffect(() => {
     const onKeyDown = (e) => {
@@ -54,88 +69,132 @@ export default function Level2SowanResiPage() {
 
   return (
     <div className="relative w-screen h-screen bg-[#120b05] text-stone-100 flex items-center justify-center overflow-hidden select-none font-sans">
+      {/* Preload Step 2: Pacelathon Putri karo Resi Darmo */}
+      <div className="hidden" aria-hidden="true">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/assets/level2/screen_padhepokan_sowan_ngobrol.jpg" alt="" />
+      </div>
+
       {/* Container 16:9 (1024 x 576) */}
       <div className="relative w-full h-full max-w-[calc(100vh*16/9)] max-h-[calc(100vw*9/16)] aspect-[16/9] overflow-hidden shadow-2xl">
         <Image
-          src="/assets/level2/screen_padhepokan_sowan.jpg"
-          alt="Sowan Resi Darmo ing Njero Padhepokan Gunung Wilis"
+          src={
+            step === 1
+              ? '/assets/level2/screen_padhepokan_sowan.jpg'
+              : '/assets/level2/screen_padhepokan_sowan_ngobrol.jpg'
+          }
+          alt={
+            step === 1
+              ? 'Sowan Resi Darmo ing Ngarep Lawang Padhepokan Gunung Wilis'
+              : 'Pacelathon Putri Rara Kuning lan Rara Runting karo Resi Darmo ing Padhepokan'
+          }
           fill
           priority
           sizes="100vw"
           className="object-contain object-center"
         />
 
-        {/* Top Navbar Hitboxes (Exact 16:9 Unified Coordinates) */}
-        <Link
-          href="/beranda"
-          title="Rara Kuning – Bali menyang Beranda"
-          className="absolute left-[1.5%] top-[0.5%] w-[28.0%] h-[8.5%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30"
-        />
-        <Link
-          href="/beranda"
-          title="Menu Beranda"
-          className="absolute left-[33.0%] top-[1.5%] w-[6.2%] h-[6.5%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30"
-        />
-        <Link
-          href="/cptp"
-          title="Capaian lan Tujuan Pasinaon (CP/TP)"
-          className="absolute left-[42.8%] top-[1.5%] w-[7.0%] h-[6.5%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30"
-        />
-        <Link
-          href="/profile"
-          title="Profil Murid"
-          className="absolute left-[53.2%] top-[1.5%] w-[11.2%] h-[6.5%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30"
-        />
-        <Link
-          href="/pengembang"
-          title="Profil Pengembang"
-          className="absolute left-[67.8%] top-[1.5%] w-[16.8%] h-[6.5%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30"
-        />
-        <button
-          type="button"
-          onClick={() => setShowDialogModal(true)}
-          title="Waca Pacelathon"
-          className="absolute left-[93.4%] top-[0.8%] w-[4.4%] h-[7.6%] rounded-full bg-transparent hover:bg-yellow-400/20 cursor-pointer z-30"
-        >
-          <span className="sr-only">Waca Pacelathon</span>
-        </button>
+        {step === 1 ? (
+          <>
+            {/* Top Navbar Hitboxes (Exact 16:9 Unified Coordinates) */}
+            <Link
+              href="/beranda"
+              title="Rara Kuning – Bali menyang Beranda"
+              className="absolute left-[1.5%] top-[0.5%] w-[28.0%] h-[8.5%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30"
+            />
+            <Link
+              href="/beranda"
+              title="Menu Beranda"
+              className="absolute left-[33.0%] top-[1.5%] w-[6.2%] h-[6.5%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30"
+            />
+            <Link
+              href="/cptp"
+              title="Capaian lan Tujuan Pasinaon (CP/TP)"
+              className="absolute left-[42.8%] top-[1.5%] w-[7.0%] h-[6.5%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30"
+            />
+            <Link
+              href="/profile"
+              title="Profil Murid"
+              className="absolute left-[53.2%] top-[1.5%] w-[11.2%] h-[6.5%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30"
+            />
+            <Link
+              href="/pengembang"
+              title="Profil Pengembang"
+              className="absolute left-[67.8%] top-[1.5%] w-[16.8%] h-[6.5%] rounded-md bg-transparent hover:bg-yellow-400/10 cursor-pointer z-30"
+            />
+            <button
+              type="button"
+              onClick={() => setShowDialogModal(true)}
+              title="Waca Pacelathon"
+              className="absolute left-[93.4%] top-[0.8%] w-[4.4%] h-[7.6%] rounded-full bg-transparent hover:bg-yellow-400/20 cursor-pointer z-30"
+            >
+              <span className="sr-only">Waca Pacelathon</span>
+            </button>
 
-        {/* Navigasi Pojok Kiri (ing ngisor banner emas) */}
-        <div className="absolute top-[20%] left-4 z-40 flex items-center gap-2">
-          <Link
-            href="/level2/padhepokan"
-            className="px-3 py-1.5 rounded-full bg-stone-950/85 hover:bg-stone-900 border border-yellow-500/50 text-yellow-300 text-[10px] sm:text-xs font-bold shadow-md"
-          >
-            ⬅ Ngarep Padhepokan
-          </Link>
-          <Link
-            href="/peta"
-            className="px-3 py-1.5 rounded-full bg-stone-950/85 hover:bg-stone-900 border border-yellow-500/50 text-yellow-300 text-[10px] sm:text-xs font-bold shadow-md"
-          >
-            🗺️ Peta
-          </Link>
-        </div>
+            {/* Navigasi Pojok Kiri (ing ngisor banner emas) */}
+            <div className="absolute top-[20%] left-4 z-40 flex items-center gap-2">
+              <Link
+                href="/level2/padhepokan"
+                className="px-3 py-1.5 rounded-full bg-stone-950/85 hover:bg-stone-900 border border-yellow-500/50 text-yellow-300 text-[10px] sm:text-xs font-bold shadow-md"
+              >
+                ⬅ Ngarep Padhepokan
+              </Link>
+              <Link
+                href="/peta"
+                className="px-3 py-1.5 rounded-full bg-stone-950/85 hover:bg-stone-900 border border-yellow-500/50 text-yellow-300 text-[10px] sm:text-xs font-bold shadow-md"
+              >
+                🗺️ Peta
+              </Link>
+            </div>
 
-        {/* Tombol Transparan: Banjur menyang Lv 2 - Mudhun (Tantangan Gegodhongan Jamu) */}
-        <button
-          type="button"
-          onClick={goNextScene}
-          title="Banjur menyang Tantangan Gegodhongan Jamu"
-          aria-label="Banjur"
-          className="absolute left-[80.4%] top-[82.4%] w-[16.4%] h-[9.2%] z-35 rounded-full bg-transparent hover:bg-yellow-400/20 hover:ring-2 hover:ring-yellow-300/80 active:scale-95 transition-all cursor-pointer"
-        >
-          <span className="sr-only">Banjur</span>
-        </button>
+            {/* Tombol Transparan: Banjur menyang Pacelathon ing Njero Padhepokan */}
+            <button
+              type="button"
+              onClick={goNextScene}
+              title="Banjur menyang Pacelathon karo Resi Darmo"
+              aria-label="Banjur"
+              className="absolute left-[80.4%] top-[82.4%] w-[16.4%] h-[9.2%] z-35 rounded-full bg-transparent hover:bg-yellow-400/20 hover:ring-2 hover:ring-yellow-300/80 active:scale-95 transition-all cursor-pointer"
+            >
+              <span className="sr-only">Banjur</span>
+            </button>
+          </>
+        ) : (
+          <>
+            {/* Navigasi Pojok Kiri Step 2 */}
+            <div className="absolute top-4 left-4 z-40 flex items-center gap-2">
+              <button
+                type="button"
+                onClick={goPrevScene}
+                className="px-3 py-1.5 rounded-full bg-stone-950/85 hover:bg-stone-900 border border-yellow-500/50 text-yellow-300 text-[10px] sm:text-xs font-bold shadow-md cursor-pointer"
+              >
+                ⬅ Ngarep Lawang
+              </button>
+              <Link
+                href="/peta"
+                className="px-3 py-1.5 rounded-full bg-stone-950/85 hover:bg-stone-900 border border-yellow-500/50 text-yellow-300 text-[10px] sm:text-xs font-bold shadow-md"
+              >
+                🗺️ Peta
+              </Link>
+            </div>
+
+            {/* Tombol Banjur menyang Lv 2 - Mudhun (Tantangan Gegodhongan Jamu) */}
+            <button
+              type="button"
+              onClick={goNextScene}
+              title="Banjur menyang Tantangan Gegodhongan Jamu"
+              className="absolute right-5 bottom-5 z-35 px-6 py-2.5 rounded-full bg-gradient-to-r from-yellow-400 to-amber-500 hover:from-yellow-300 hover:to-amber-400 text-stone-950 font-black text-sm sm:text-base border-2 border-yellow-200 shadow-[0_0_20px_rgba(250,204,21,0.5)] active:scale-95 transition-all cursor-pointer flex items-center gap-2"
+            >
+              <span>▶</span> Banjur
+            </button>
+          </>
+        )}
 
         {/* Kontroler Analog 360° */}
         <AnalogJoystick
           onChange={({ x, active }) => {
             if (!active) return;
             if (x > 0.72) goNextScene();
-            else if (x < -0.72 && !navLockRef.current) {
-              navLockRef.current = true;
-              router.push('/level2/padhepokan');
-            }
+            else if (x < -0.72) goPrevScene();
           }}
         />
       </div>
