@@ -8,7 +8,7 @@ import { useRouter } from 'next/navigation';
 const DEFAULT_DEV = {
   nama: 'Melani Widyah Dwi Nurreira',
   nim: '23020114056',
-  prodi: 'Pendidikan Bahasa Jawa',
+  prodi: 'Pendidikan Bahasa dan Sastra Jawa',
   fakultas: 'Fakultas Bahasa dan Seni',
   universitas: 'Universitas Negeri Surabaya',
   deskripsi:
@@ -71,7 +71,7 @@ export default function ProfilPengembangPage() {
             value={`:  ${DEFAULT_DEV[r.key]}`}
             aria-label={r.label}
             style={{ top: r.top, fontSize: '2.5cqh' }}
-            className="absolute left-[55.6%] w-[28.2%] h-[4.8%] bg-transparent text-amber-50 font-sans font-semibold px-1 border-none outline-none focus:outline-none focus:ring-0 select-text z-20"
+            className="absolute left-[55.6%] w-[32.0%] h-[4.8%] bg-transparent text-amber-50 font-sans font-semibold px-1 border-none outline-none focus:outline-none focus:ring-0 select-text z-20"
           />
         ))}
 
