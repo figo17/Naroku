@@ -199,16 +199,6 @@ export default function Level2SowanResiPage() {
                 🗺️ Peta
               </Link>
             </div>
-
-            {/* Tombol Banjur menyang Lv 2 - Mudhun (Tantangan Gegodhongan Jamu) */}
-            <button
-              type="button"
-              onClick={goNextScene}
-              title="Banjur menyang Tantangan Gegodhongan Jamu"
-              className="absolute right-5 bottom-5 z-35 px-6 py-2.5 rounded-full bg-gradient-to-r from-yellow-400 to-amber-500 hover:from-yellow-300 hover:to-amber-400 text-stone-950 font-black text-sm sm:text-base border-2 border-yellow-200 shadow-[0_0_20px_rgba(250,204,21,0.5)] active:scale-95 transition-all cursor-pointer flex items-center gap-2"
-            >
-              <span>▶</span> Banjur
-            </button>
           </>
         )}
 
